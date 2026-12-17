@@ -7,6 +7,7 @@ Reps is a personal gym log: one static web page (`index.html`) plus an optional 
 - `index.html` is the whole app: React 18 and Babel standalone from unpkg, JSX compiled in the browser. No build step, no bundler. It must stay at the root (Vercel serves the root).
 - Data lives in the browser: `localStorage` keys starting `fitness_` (workouts, plan, bodyweight, settings) and IndexedDB database `fitness_app`, store `photos`.
 - `api/backup.js` and `api/inbox.js` are Vercel serverless functions on a private Vercel Blob store, guarded by the `BACKUP_KEY` passphrase (header `x-backup-key`). They're optional: the app checks `/api/backup?ping=1` and hides online backup when it isn't there.
+- `api/coach.js` asks Claude (`@anthropic-ai/sdk`, structured JSON output) for exercise suggestions; it needs `ANTHROPIC_API_KEY` and `BACKUP_KEY`. The app falls back to `localCoach()` in `index.html` when `/api/coach?ping=1` isn't ok.
 - `ipod/gym.lua` is a Rockbox Lua plugin. `scripts/ipod_sync.mjs` writes this week's plan to `/.rockbox/gym/plan.txt` on the iPod; `scripts/ipod_logs_up.mjs` reads `/.rockbox/gym/logs/*.txt` and posts them to `/api/inbox`, which the phone merges on open.
 - Programmes are CSV: `Week,Day,Exercise,Sets,Reps,Weight`. "Day" is a session name. `scripts/validate_plan_csv.py` mirrors the app's parser; if you change the parser, change both, plus the format help on the Import screen.
 

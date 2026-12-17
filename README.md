@@ -90,10 +90,36 @@ That's it. Backups are private, and the server keeps a copy for each day so you 
 |---|---|---|---|
 | `BLOB_READ_WRITE_TOKEN` | Vercel project | Only for online backup | Added for you when you connect a Blob store |
 | `BACKUP_KEY` | Vercel project | Only for online backup | A passphrase you make up |
+| `ANTHROPIC_API_KEY` | Vercel project | Only for the Claude coach | Claude Console > API keys |
 | `REPS_URL` | `.env` on your computer | Only for the iPod sync | Your app's address, e.g. `https://reps-gym-app-yourname.vercel.app` |
 | `REPS_BACKUP_KEY` | `.env` on your computer | Only for the iPod sync | The same passphrase as `BACKUP_KEY` |
 
 Without any of these, the app works fully on its own. You just don't get online backup or the iPod sync.
+
+## How-to figures
+
+In a workout, tap the play button on an exercise (or **How** on a coach suggestion) to see an animated figure doing the move. The muscles it works glow orange: bright for the main ones, faint for the helpers. It also gives three short form tips. Every exercise in the app's built-in library (110 of them) has one. Exercises you add yourself don't, unless you add a line for them to `MOVE_OF`. They're drawn in code (`MOVES` and `MOVE_OF` in `index.html`), so there are no image files and they work offline.
+
+### Warm-ups and running
+
+Before your first set, a workout shows a **Warm up** button. It opens its own page with a short warm-up picked from what's in the workout (leg swings and squats for legs, arm circles and band pull-aparts for upper body), plus ramp-up sets for the first heavy lift. Every move animates; tap one for tips. Tap **Done, start the workout** when finished. The button goes away once you log a set.
+
+`examples/4-day-split.csv` includes an optional **Run Day** on the treadmill: a brisk walk, an easy run that builds from 15 to 25 minutes, 1-minute intervals and an incline walk. Treadmill and other cardio moves are typed in minutes; they're stored in seconds like any timed exercise, so nothing about the saved data changes. You can also add the distance (km); the app shows your average speed from it.
+
+A session whose name ends in **(optional)**, like `Run Day (optional)`, can be done any week but doesn't count towards finishing it: the week moves on once the other sessions are done.
+
+### During a workout
+
+- After you log a set, the next sets start at the weight you just used.
+- Beat your best on a lift and a **New best** banner shows at the top for a few seconds.
+- When a rest ends the phone vibrates (Android) and plays a short double beep (all phones, once you've tapped something in the app).
+
+## Exercise coach (optional Claude upgrade)
+
+In a workout, tap **Ask the coach**, say how much energy you have left (Empty to Full) and how much time, and it suggests what to do next. Tap **Add** to put a suggestion in your session.
+
+- **Built in:** works with no setup. It finishes today's plan first, skips heavy barbell lifts when you're low, and otherwise picks muscles you haven't trained for a while.
+- **With Claude:** turn on online backup first (above), then in Vercel add `ANTHROPIC_API_KEY` (from the [Claude Console](https://platform.claude.com)) under **Settings > Environment Variables** and redeploy. The coach then sends a short summary of today and your last two weeks (exercise names, sets and weights, never photos or bodyweight) to Claude, which uses `claude-opus-5-5`. It uses your backup passphrase, so only you can run it. Each suggestion costs a fraction of a penny on your Claude account.
 
 ## Run it on an iPod
 

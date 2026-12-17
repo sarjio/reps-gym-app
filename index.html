@@ -32,9 +32,9 @@
       --t1:      #FFFFFF;
       --t2:      #A4A6AD;   /* 8.6:1 on black */
       --t3:      #84868F;   /* 5.8:1 on black, 5.0:1 on s1. Never on s2 (4.4:1) */
-      --now:     #D2F53C;   /* volt: now and the main action, in solid blocks with black type (16.9:1) */
-      --now-t:   #DDF76A;   /* volt as small text on a dark card */
-      --danger:  #FF8A75;   /* vermilion as text: finish while sets remain, destructive actions, errors */
+      --now:     #FF7A1A;   /* hot orange: now and the main action, in solid blocks with black type (8.4:1) */
+      --now-t:   #FF9A4D;   /* orange as small text on a dark card */
+      --danger:  #FF6B8B;   /* rose as text (kept apart from the orange): finish while sets remain, destructive actions, errors */
       /* Names from the Chalk build, kept as aliases so nothing that still reads them breaks. Don't use them in new code. */
       --ink: var(--bg); --raised: var(--s1); --sunk: var(--s2); --field: var(--s2); --line-soft: var(--line);
       --chalk: #FFFFFF; --on-chalk: #000000; --danger-dim: transparent;
@@ -477,6 +477,29 @@
     .edit-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .edit-name { text-align: left; font-size: 17px; font-weight: 600; min-height: 40px; color: var(--t1); }
     .edit-name small { display: block; font-size: 15px; color: var(--t3); font-weight: 400; margin-top: 2px; }
+    .warm-btn { background: var(--s1); border-radius: var(--r); padding: 12px 16px; margin: 0 0 12px; width: 100%; }
+    .home .warm-btn { margin: 12px 0 4px; }
+    .warm-btn > span { flex: 1; display: flex; flex-direction: column; text-align: left; gap: 2px; }
+    .warm-btn b { color: var(--t1); font-size: 17px; }
+    .warm-btn small { color: var(--t2); font-size: 14px; }
+    .warm-page .meta { color: var(--t2); margin: 4px 0 14px; line-height: 1.4; }
+    .warm-move { display: flex; align-items: center; gap: 14px; width: 100%; background: var(--s1); border-radius: var(--r); padding: 8px 14px 8px 8px; margin-bottom: 10px; text-align: left; color: var(--t1); }
+    .warm-move .wm-fig { width: 96px; height: 96px; flex: none; background: #0B0B0D; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .warm-move .wm-fig svg { width: 100%; height: 100%; }
+    .warm-move .wm-txt { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .warm-move .wm-txt b { font-size: 17px; }
+    .warm-move .wm-txt small { color: var(--t2); font-size: 14px; }
+    .warm-ramp { color: var(--t2); font-size: 14px; margin: 10px 0 0; line-height: 1.4; }
+    .best-pop { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 320; width: calc(100% - 32px); max-width: 420px;
+      background: var(--now); color: #000; border-radius: var(--r); padding: 12px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+      box-shadow: 0 10px 30px rgba(0,0,0,.45); animation: bestIn 320ms var(--ease-out) both; }
+    .best-pop .bp-lab { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
+    .best-pop b { font-size: 19px; }
+    .best-pop span { font-size: 15px; }
+    @keyframes bestIn { from { opacity: 0; transform: translate(-50%, -16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    @media (prefers-reduced-motion: reduce) { .best-pop { animation: none; } }
+    .session .pill.wide.long b { font-size: 17px; letter-spacing: -0.01em; white-space: nowrap; }
+    .reorder-row { justify-content: space-between; cursor: default; }
     .mini { width: 44px; height: 44px; border-radius: 50%; background: var(--s2); color: var(--t2); display: flex; align-items: center; justify-content: center; }
     .mini:disabled { opacity: 0.3; }
     .edit-ctrls { display: flex; align-items: center; gap: 10px; font-size: 15px; }
@@ -550,9 +573,9 @@
        destructive, white = not done yet, grey = secondary.
        Spacing scale 4 8 12 16 24 32 48. Nothing on these screens is under 15px. */
     :root {
-      --done: #D2F53C; --done-t: #DDF76A; --done-bg: rgba(210, 245, 60, .16);   /* done is the same volt, kept calm: a tint and a small filled tick */
-      --red: #F4553C; --red-bg: rgba(244, 85, 60, .16);                           /* vermilion: finish while sets remain, and destructive */
-      --ring-a: #D2F53C; --ring-b: #3DD6F5; --ring-c: #FF8A6B;                    /* the ring trio: sessions, volume, streak */
+      --done: #FF7A1A; --done-t: #FF9A4D; --done-bg: rgba(255, 122, 26, .16);   /* done is the same orange, kept calm: a tint and a small filled tick */
+      --red: #F03E5F; --red-bg: rgba(240, 62, 95, .16);                           /* rose: finish while sets remain, and destructive */
+      --ring-a: #FF7A1A; --ring-b: #3DD6F5; --ring-c: #B48CFF;                    /* the ring trio: sessions, volume, streak */
     }
     .hdr { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--t3); }
     .hdr .date-line, .hdr .date-side { font-size: 15px; font-weight: 500; color: var(--t3); }
@@ -722,6 +745,21 @@
     .session .lb { grid-column: 2 / -1; display: flex; gap: 16px; margin: 0; padding: 0; font-size: 15px; color: var(--t2); }
     .session .lb b { color: var(--t1); }
     .session .add-set { height: 52px; justify-content: center; border-top: 1px solid var(--line); font-size: 15px; color: var(--t1); }
+    .session .coach-btn { margin-top: 8px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--s2); color: var(--now-t); }
+    .coach-lab { margin: 18px 0 10px; font-size: 15px; color: var(--t2); }
+    .howto-fig { background: #0B0B0D; border-radius: 20px; padding: 10px 0; margin-top: 14px; }
+    .howto-muscles { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mus { padding: 6px 12px; border-radius: 99px; font-size: 14px; color: var(--t2); box-shadow: inset 0 0 0 1.5px var(--s3); }
+    .mus.main { background: var(--done-bg); color: var(--now-t); box-shadow: none; font-weight: 600; }
+    .howto-cues { margin: 0; padding-left: 22px; color: var(--t1); font-size: 15.5px; line-height: 1.5; }
+    .howto-cues li + li { margin-top: 6px; }
+    .coach-out { margin-top: 20px; }
+    .coach-head { font-size: 17px; line-height: 1.4; color: var(--t1); margin: 0 0 6px; }
+    .coach-note { font-size: 14px; color: var(--t3); line-height: 1.4; margin: 12px 0 0; }
+    .coach-sug { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; margin-top: 8px; background: var(--s2); border-radius: 16px; }
+    .coach-sug b { display: block; font-size: 16px; color: var(--t1); }
+    .coach-sug span { display: block; font-size: 14px; color: var(--t2); margin-top: 3px; }
+    .coach-sug .coach-why { color: var(--t3); }
     .session .add-ex { height: 56px; justify-content: center; margin-top: 12px; background: var(--s1); border-radius: 18px; font-size: 16px; color: var(--t1); }
     .session .btn.finish { margin-top: 12px; }
     .session .btn.finish.quiet { background: var(--red-bg); color: var(--danger); }
@@ -1230,10 +1268,10 @@ function parseCSV(text) {
 
 // ─────────────────────────────────────────
 // Exercise library
-// One line per exercise: Name | muscle | equipment | t (timed)
+// One line per exercise: Name | muscle | equipment | flags (t = timed, w = warm-up move)
 // ─────────────────────────────────────────
 
-const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Core'];
+const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Core', 'Cardio'];
 const EQUIPMENT = ['Machine', 'Cable', 'Dumbbell', 'Barbell', 'Bodyweight', 'Kettlebell'];
 
 const BUILTIN_EXERCISES = `
@@ -1338,9 +1376,18 @@ Russian Twist|Core|Bodyweight
 Hollow Hold|Core|Bodyweight|t
 Ab Wheel Rollout|Core|Bodyweight
 Farmer's Carry|Core|Dumbbell|t
+Treadmill Run|Cardio|Machine|t
+Treadmill Walk|Cardio|Machine|t
+Treadmill Intervals|Cardio|Machine|t
+Incline Treadmill Walk|Cardio|Machine|t
+Leg Swing|Glutes|Bodyweight|w
+Bodyweight Squat|Quads|Bodyweight|w
+Arm Circles|Shoulders|Bodyweight|w
+Band Pull Apart|Shoulders|Bodyweight|w
+Dead Hang|Back|Bodyweight|tw
 `.trim().split('\n').map(l => {
-  const [name, muscle, equip, t] = l.split('|');
-  return { name, muscle, equip, timed: t === 't', builtin: true };
+  const [name, muscle, equip, f = ''] = l.split('|');
+  return { name, muscle, equip, timed: f.includes('t'), warmup: f.includes('w') || undefined, builtin: true };
 });
 
 // ── Name matching ──
@@ -1450,6 +1497,16 @@ function inferEquip(name) {
 
 const TIMED_RE = /\((s|sec|secs|seconds?)\)|\bseconds?\b|\bsecs?\b|plank|\bhold\b|wall sit|dead hang|carry/i;
 const BUILTIN_BY_ID = new Map(BUILTIN_EXERCISES.map(e => [exKey(e.name), e]));
+function isCardio(name) {
+  const b = BUILTIN_BY_ID.get(canonId(name));
+  return b ? b.muscle === 'Cardio' : /treadmill|\brun\b|running|jog|cycling|\bbike\b|cross ?trainer|elliptical/i.test(String(name));
+}
+// A target like "45s" or, for whole minutes, "20 min".
+function fmtDose(reps, timed) {
+  const v = parseInt(reps, 10);
+  if (!timed || !v) return String(reps ?? '');
+  return v >= 60 && v % 60 === 0 ? `${v / 60} min` : fmtSecs(v);
+}
 function isTimed(name) {
   const b = BUILTIN_BY_ID.get(canonId(name));
   return b ? b.timed : TIMED_RE.test(String(name));
@@ -1772,9 +1829,16 @@ function loadProgState(plan, planImportDate) {
 // Session ids are creation timestamps; fall back to the date for anything odd.
 function sessionTime(s) { const n = Number(s.id); return isNaN(n) ? new Date(s.date + 'T12:00:00').getTime() : n; }
 
-function sessionNames(plan, week) {
+// A session named "... (optional)" can be done any week but doesn't hold the week up.
+function isOptionalDay(name) { return /\(optional\)\s*$/i.test(String(name)); }
+// Every session in the week, optional ones included: for lists you can start from.
+function allSessionNames(plan, week) {
   const wk = plan[String(week)] || {};
   return Object.keys(wk).filter(n => wk[n]?.length);
+}
+// The sessions that count: the week moves on once these are all done.
+function sessionNames(plan, week) {
+  return allSessionNames(plan, week).filter(n => !isOptionalDay(n));
 }
 
 // Sessions that count toward the current programme week. Logs from before the update
@@ -2131,8 +2195,15 @@ function bestInExercise(ex, best, onlyDone = false) {
   });
   return top;
 }
+// Distance on a cardio set, and the average speed it gives: "3.2 km · 9.6 km/h".
+function fmtDistance(km, secs) {
+  const d = parseFloat(km);
+  if (!(d > 0)) return '';
+  const sp = secs > 0 ? d / (secs / 3600) : null;
+  return `${fmtNum(d)} km${sp ? ` · ${fmtNum(Math.round(sp * 10) / 10)} km/h` : ''}`;
+}
 function fmtSetLong(set, timed) {
-  if (timed) { const s = setSecs(set); return s === null ? '' : fmtSecs(s); }
+  if (timed) { const s = setSecs(set); if (s === null) return ''; const d = fmtDistance(set.km, s); return d ? `${fmtSecs(s)} · ${d}` : fmtSecs(s); }
   const w = parseWeight(set.weight), r = set.reps;
   if (w === null && !r) return '';
   if (w === null) return `${r} reps`;
@@ -2321,7 +2392,29 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 // ── Haptics ──
 // Android: the Vibration API. iPhone (Safari 18+): toggling a switch control plays the
 // system haptic, so a hidden one is clicked. Both need to run inside the tap itself.
+// A short double beep for the end of a rest. iPhones don't let web pages vibrate, so this is their alert.
+// Browsers only allow sound after a tap, so the first tap (any haptic) wakes the audio up.
+let AUDIO = null;
+function audioWake() {
+  try {
+    if (!AUDIO) { const A = window.AudioContext || window.webkitAudioContext; if (A) AUDIO = new A(); }
+    if (AUDIO && AUDIO.state === 'suspended') AUDIO.resume();
+  } catch {}
+}
+function restBeep() {
+  try {
+    if (!AUDIO || AUDIO.state !== 'running') return;
+    [0, 0.22].forEach(at => {
+      const o = AUDIO.createOscillator(), g = AUDIO.createGain(), t = AUDIO.currentTime + at;
+      o.type = 'sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      o.connect(g).connect(AUDIO.destination); o.start(t); o.stop(t + 0.18);
+    });
+  } catch {}
+}
+
 function haptic(kind = 'light') {
+  audioWake();
   try {
     // soft: an un-tick. light: a tick, a press. heavy: a commit. success: a stronger double, for a best, a finish, a finished week.
     if (navigator.vibrate) { navigator.vibrate(kind === 'success' ? [12, 60, 24] : kind === 'heavy' ? 22 : kind === 'soft' ? 5 : 9); return; }
@@ -2345,7 +2438,7 @@ function haptic(kind = 'light') {
 // the hero of a finish with bests, an iPod arrival with bests), gone in about 1.3 seconds. The canvas never takes a tap.
 function sparkFrom(el, intensity = 1) { if (!el) return; const r = el.getBoundingClientRect(); celebrate({ mode: 'pop', intensity, origin: { x: r.left + r.width / 2, y: r.top + r.height / 2 } }); }
 const SPARKED = new Set();   // iPod arrivals that have already had their sparks this visit
-const SPECK_COLOURS = ['#D2F53C', '#FFFFFF', '#D2F53C', '#EAF99A', '#FFFFFF', '#A4A6AD'];
+const SPECK_COLOURS = ['#FF7A1A', '#FFFFFF', '#FF7A1A', '#FFB27A', '#FFFFFF', '#A4A6AD'];
 function celebrate({ intensity = 1, origin = null, mode = 'burst' } = {}) {
   if (REDUCED()) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2458,8 +2551,10 @@ const EQUIP_PATHS = {
   Machine:    <><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h6"/></>,
   Bodyweight: <><circle cx="12" cy="5" r="2"/><path d="M12 7.5v6.5M6.5 10.5l5.5-1.5 5.5 1.5M12 14l-3 6M12 14l3 6"/></>,
   Kettlebell: <><path d="M9 9V7.5a3 3 0 0 1 6 0V9"/><circle cx="12" cy="14.5" r="6"/></>,
+  Cardio:     <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10zM5.5 12h3l1.5-2.5 2.5 5 1.5-2.5h4"/>,
 };
-const EquipIcon = ({ kind, size = 22 }) => (<Svg size={size}>{EQUIP_PATHS[kind] || EQUIP_PATHS.Dumbbell}</Svg>);
+// Pass the exercise name too and cardio moves (treadmill and the like) get a heart.
+const EquipIcon = ({ kind, name, size = 22 }) => (<Svg size={size}>{EQUIP_PATHS[name && isCardio(name) ? 'Cardio' : kind] || EQUIP_PATHS.Dumbbell}</Svg>);
 function equipOf(name, library) {
   const e = library && library.find(x => x.id === canonId(name));
   return (e ? e.equip : inferEquip(name)) || null;
@@ -2533,7 +2628,7 @@ function BottomNav({ active, onChange }) {
 
 const GW = 340, GH = 220, GML = 40, GMR = 10, GMT = 22, GMB = 26;
 const GPW = GW - GML - GMR, GPH = GH - GMT - GMB;
-const C_ACCENT = '#D2F53C', C_LINE = '#232428', C_LABEL = '#84868F', C_INK = '#000000', C_CHALK = '#FFFFFF', C_ON_CHALK = '#000000', C_MARK = '#A4A6AD';
+const C_ACCENT = '#FF7A1A', C_LINE = '#232428', C_LABEL = '#84868F', C_INK = '#000000', C_CHALK = '#FFFFFF', C_ON_CHALK = '#000000', C_MARK = '#A4A6AD';
 const G_FONT = 'Familjen Grotesk, system-ui';
 
 function Graph({ points, type, markers = [], byTime = false, unit = '', step: stepped = false }) {
@@ -2706,10 +2801,14 @@ function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, acti
   const active   = hasProg && !finished;
   const weekPlan = active ? getPlanWeekData(plan, prog.week) : {};
   const names    = active ? sessionNames(plan, prog.week) : [];
+  const allNames = active ? allSessionNames(plan, prog.week) : [];
   const done     = active ? weekDoneNames(sessions, plan, prog) : new Set();
   const remaining = suggestOrder(names.filter(n => !done.has(n)), sessions);
   const [picked, setPicked] = useState(null);
-  const current  = picked && remaining.includes(picked) ? picked : remaining[0];
+  const [switching, setSwitching] = useState(false);   // the "different session today" sheet
+  const [warmOpen, setWarmOpen] = useState(false);     // the warm-up page for the session up next
+  const [howTo, setHowTo] = useState(null);
+  const current  = picked && (remaining.includes(picked) || (isOptionalDay(picked) && allNames.includes(picked))) ? picked : remaining[0];
   const gap      = active ? gapDays(sessions, prog) : null;
   const doneToday = sessions.filter(s => s.date === todayISO());
   const lastSession = sessions.length ? sortSessions(sessions)[sessions.length - 1] : null;
@@ -2781,6 +2880,18 @@ function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, acti
         );
       })()}
       {!activeGoal && <button className="link-btn" onClick={() => onOpenPlan('goal')}>Set a bodyweight goal</button>}
+    </>
+  );
+
+  const warmFor = session
+    ? (!session.exercises.some(e => e.sets.some(st => st.done)) && session.exercises.length ? { day: session.day, names: session.exercises.map(e => e.exercise), plan: weekPlan[session.day] || [], go: onResume, verb: 'carry on with' } : null)
+    : upNext && list.length ? { day: current, names: list.map(p => p.exercise), plan: list, go: () => onStartSession(current), verb: 'start' } : null;
+  if (warmOpen && warmFor) return (
+    <>
+      <WarmUpPage day={warmFor.day} names={warmFor.names} sessions={sessions} planList={warmFor.plan} backLabel="Home"
+        doneLabel={`Done, ${warmFor.verb} ${warmFor.day}`} onHowTo={setHowTo} onBack={() => setWarmOpen(false)}
+        onDone={() => { setWarmOpen(false); warmFor.go(); }}/>
+      {howTo && <HowToSheet name={howTo} onClose={() => setHowTo(null)}/>}
     </>
   );
 
@@ -2866,7 +2977,28 @@ function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, acti
           {nudge && <p className="nudge"><IconPeak/>{nudge}</p>}
           {prog.easeBack && <div className="ease-note">Easing back in this week. Suggested weights are about 10% lighter.</div>}
           <button className="btn btn-primary now cta" onClick={() => onStartSession(current)}>Start {current}</button>
+          {allNames.length > 1 && <button className="btn btn-secondary" style={{ marginTop: 8 }} onClick={() => { haptic(); setSwitching(true); }}>Do a different session today</button>}
         </div>
+      )}
+      {warmFor && !gap && (
+        <WarmUpButton names={warmFor.names} label={`Warm up for ${warmFor.day}`} onOpen={() => { setWarmOpen(true); window.scrollTo(0, 0); }}/>
+      )}
+      {switching && (
+        <Sheet onClose={() => setSwitching(false)} label="Pick today’s session">
+          <div className="sheet-title">What are you training today?</div>
+          <div className="sheet-sub">Sessions can be done in any order. The week moves on once they’re all done.</div>
+          <div className="sheet-scroll">
+            {allNames.map(n => {
+              const isDone = done.has(n), isNow = n === current;
+              return (
+                <button key={n} className="choice" onClick={() => { haptic(); setSwitching(false); if (isDone) onStartSession(n); else { setPicked(n); window.scrollTo(0, 0); } }}>
+                  <b>{n}{isNow ? ' (up next)' : ''}</b>
+                  <span>{(weekPlan[n] || []).length} exercises{isOptionalDay(n) ? ', optional: doesn’t count towards the week' : ''}{isDone ? ', already done this week: starts an extra one' : ''}</span>
+                </button>
+              );
+            })}
+          </div>
+        </Sheet>
       )}
 
       {reportYm && !gap && (
@@ -2880,7 +3012,7 @@ function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, acti
           <h2 className="sec-h">In this session</h2>
           <ul className="today-list tile">
             {list.slice(0, 3).map((p, i) => (
-              <li key={i}><span className="eq"><EquipIcon kind={equipOf(p.exercise)}/></span><span className="nm">{p.exercise}</span><span className="st num">{p.sets} × {p.reps}{isTimed(p.exercise) ? 's' : ''}</span></li>
+              <li key={i}><span className="eq"><EquipIcon kind={equipOf(p.exercise)} name={p.exercise}/></span><span className="nm">{p.exercise}</span><span className="st num">{p.sets} × {fmtDose(p.reps, isTimed(p.exercise))}</span></li>
             ))}
             {list.length > 3 && <li className="more"><span>and {list.length - 3} more</span></li>}
           </ul>
@@ -3010,8 +3142,8 @@ function TrainView({ plan, sessions, prog, progHistory, bodyEntries, planImportD
       </div>
       <Resume/>
 
-      {names.map(n => {
-        const isDone = done.has(n);
+      {allSessionNames(plan, prog.week).map(n => {
+        const isDone = done.has(n) || (isOptionalDay(n) && doneList.some(s => s.day === n));
         const log = doneList.filter(s => s.day === n).pop();
         const isNext = n === nextUp && !prog.paused && !session;
         return (
@@ -3023,7 +3155,7 @@ function TrainView({ plan, sessions, prog, progHistory, bodyEntries, planImportD
                 <div className="day-meta">{weekPlan[n].length} exercises · {lastDoneDate(sessions, n) ? `last done ${fmtAgo(lastDoneDate(sessions, n))}` : 'not done yet'}</div>
               </div>
               {isDone ? <span className="tag tag-done">Done <IconCheck size={15}/></span>
-                : <span className={`tag ${isNext ? 'tag-accent' : 'tag-quiet'}`}>{isNext ? 'Up next' : 'Start'}</span>}
+                : <span className={`tag ${isNext ? 'tag-accent' : 'tag-quiet'}`}>{isNext ? 'Up next' : isOptionalDay(n) ? 'Optional' : 'Start'}</span>}
             </div>
             <div className="day-exs">{weekPlan[n].map(e => e.exercise).join(', ')}</div>
             <button className="link-btn" style={{ paddingBottom: 0 }} onClick={e => { e.stopPropagation(); onEditSession(n); }}>Edit {n}</button>
@@ -3239,7 +3371,7 @@ function ExercisePicker({ mode, current, library, onPick, onCreate, onClose }) {
         {widened && <p className="faint" style={{ fontSize: 13, padding: '8px 0 0' }}>Nothing for {muscle.toLowerCase()}. Showing all muscles.</p>}
         {results.map(e => (
           <button key={e.id} className="result" onClick={() => { haptic(); onPick(e.name); }}>
-            <span className="eq"><EquipIcon kind={e.equip || inferEquip(e.name)}/></span>
+            <span className="eq"><EquipIcon kind={e.equip || inferEquip(e.name)} name={e.name}/></span>
             <div>
               <div className="a">{highlight(e.name, query)}</div>
               <div className="b">{[e.equip, e.muscle].filter(Boolean).join(' · ') || 'Your exercise'}</div>
@@ -3306,7 +3438,7 @@ function RestDock({ endsAt, restSecs, next, onAdjust, onSkip }) {
   }, [running]);
   const buzzed = useRef(null);
   useEffect(() => {
-    if (state === 'over' && buzzed.current !== endsAt && endsAt - now > -2000) { buzzed.current = endsAt; try { navigator.vibrate?.([180, 80, 180]); } catch {} }
+    if (state === 'over' && buzzed.current !== endsAt && endsAt - now > -2000) { buzzed.current = endsAt; try { navigator.vibrate?.([180, 80, 180]); } catch {} restBeep(); }
   }, [state, endsAt]);
 
   if (!show && !mounted) return null;
@@ -3341,12 +3473,14 @@ function suggestFor(i, ex, planEx, last, timed, ease) {
   const lastSet = last ? (last.sets[i] || last.sets[last.sets.length - 1]) : null;
   if (timed) {
     const s = lastSet ? setSecs(lastSet) : null;
-    return { secs: s !== null ? fmtNum(s) : (planEx?.reps ? String(planEx.reps) : '') };
+    return { secs: s !== null ? fmtNum(s) : (planEx?.reps ? String(planEx.reps) : ''), km: lastSet && lastSet.km ? String(lastSet.km) : '' };
   }
   // The plan's weight is the target; if last time was already heavier, suggest that instead.
   const lastW = lastSet ? parseWeight(lastSet.weight) : null, planW = parseWeight(planEx?.weight);
   const base = lastW !== null && planW !== null ? Math.max(lastW, planW) : (lastW ?? planW);
-  const w = base === null ? '' : fmtNum(ease ? easeWeight(base) : base);
+  // A weight already logged earlier in this workout wins: the next set starts where the last one was.
+  const prevToday = ex.sets.slice(0, i).reverse().find(st => st.done && parseWeight(st.weight) !== null);
+  const w = prevToday ? fmtNum(parseWeight(prevToday.weight)) : base === null ? '' : fmtNum(ease ? easeWeight(base) : base);
   const r = planEx?.reps ? String(planEx.reps) : (lastSet?.reps ? String(lastSet.reps) : '');
   return { weight: w, reps: r };
 }
@@ -3354,7 +3488,7 @@ function suggestFor(i, ex, planEx, last, timed, ease) {
 const planExFor = (planList, ex) => planList.find(p => canonId(p.exercise) === canonId(ex.exercise)) || planList.find(p => ex.swappedFrom && canonId(p.exercise) === canonId(ex.swappedFrom));
 // What a set will be logged as if it's ticked now: what's typed, or the suggestion.
 function setPreview(st, sug, timed) {
-  if (timed) { const v = st.secs || sug.secs; return v ? fmtSecs(parseFloat(v)) : ''; }
+  if (timed) { const v = st.secs || sug.secs; if (!v) return ''; const d = fmtDistance(st.km, parseFloat(v)); return d ? `${fmtSecs(parseFloat(v))} · ${d}` : fmtSecs(parseFloat(v)); }
   const w = st.weight || sug.weight, r = st.reps || sug.reps;
   if (!w && !r) return '';
   if (!w) return `${r} reps`;
@@ -3415,7 +3549,7 @@ const CheckSvg = ({ size = 18, sw = 2.6 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline pathLength="1" points="5 12.5 10 17 19 7.5"/></svg>
 );
 
-function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isToday, appPrefs, barKg, open, glow, focusSet, resting,
+function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isToday, appPrefs, barKg, open, glow, focusSet, resting, onHowTo,
                         onChange, onOpen, onFocus, onTicked, onSwap, onMenu, onBar }) {
   const [stamped, setStamped] = useState(null);
   const [plates, setPlates] = useState(null);   // set index whose plate sheet is open
@@ -3469,17 +3603,18 @@ function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isT
       restEndsAt: (isToday || movesToToday) && !everythingDone ? Date.now() + appPrefs.restSecs * 1000 : s.restEndsAt,
     }));
     const nextSet = ex.sets.findIndex((x, k) => k > j && !x.done);
-    onTicked(idx, j, finishes, isBest, nextSet >= 0 ? nextSet : ex.sets.findIndex((x, k) => k !== j && !x.done));
+    onTicked(idx, j, finishes, isBest, nextSet >= 0 ? nextSet : ex.sets.findIndex((x, k) => k !== j && !x.done),
+      isBest ? { name: ex.exercise.replace(/\s*\(.*\)\s*$/, ''), set: fmtSetLong(filled, timed), gain: gainWords(after.gain) } : null);
   }
 
   const nameParts = String(ex.exercise).match(/^(.*?\S)\s*(\(.+\))\s*$/);
   const planW = planEx ? parseWeight(planEx.weight) : null;
-  const targetLine = planEx ? `Target ${planEx.sets} × ${planEx.reps}${timed ? 's' : ''}${planEx.weight ? ` at ${planW !== null ? `${fmtNum(planW)} kg` : planEx.weight}` : ''}` : 'Added today';
+  const targetLine = planEx ? `Target ${planEx.sets} × ${fmtDose(planEx.reps, timed)}${planEx.weight ? ` at ${planW !== null ? `${fmtNum(planW)} kg` : planEx.weight}` : ''}` : 'Added today';
 
   if (!open && allDone) {
     return (
       <button id={`ex-${idx}`} className="ex-card ex-folded" onClick={() => { haptic(); onOpen(idx); }} aria-expanded="false">
-        <span className="eq"><EquipIcon kind={equip}/></span>
+        <span className="eq"><EquipIcon kind={equip} name={ex.exercise}/></span>
         <span className="nm">{ex.exercise}</span>
         <span className="ct num">{doneSets} sets{top !== null ? `, ${timed ? fmtSecs(top) : `${fmtNum(top)} kg`}` : ''}</span>
         <span className="dot"><IconCheck size={14}/></span>
@@ -3489,7 +3624,7 @@ function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isT
   if (!open) {
     return (
       <button id={`ex-${idx}`} className="ex-card ex-quiet" onClick={() => { haptic(); onOpen(idx); }} aria-expanded="false">
-        <span className="eq"><EquipIcon kind={equip}/></span>
+        <span className="eq"><EquipIcon kind={equip} name={ex.exercise}/></span>
         <span className="ex-txt">
           <span className="ex-name">{ex.exercise}</span>
           <span className="ex-target">{targetLine}{doneSets ? `, ${doneSets} of ${ex.sets.length} sets done` : ''}</span>
@@ -3501,13 +3636,14 @@ function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isT
   return (
     <div id={`ex-${idx}`} className={`ex-card ex-open${glow ? ' complete' : ''}`}>
       <div className="ex-head">
-        <span className="eq"><EquipIcon kind={equip}/></span>
+        <span className="eq"><EquipIcon kind={equip} name={ex.exercise}/></span>
         <div className="ex-txt" onClick={focusSet === null ? () => onOpen(idx, false) : undefined}>
           {nameParts
             ? <><div className="ex-name">{nameParts[1]}</div><div className="ex-note">{nameParts[2].slice(1, -1)}</div></>
             : <div className="ex-name">{ex.exercise}</div>}
         </div>
         <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+          {onHowTo && figureFor(ex.exercise) && <button className="pill-btn ico" onClick={() => { haptic(); onHowTo(idx); }} aria-label={`How to do ${ex.exercise}`} title="How to do it"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button>}
           <button className="pill-btn" onClick={() => { haptic(); onSwap(idx); }} title="Swap this exercise"><IconSwap size={17}/><span className="vh"> Swap</span></button>
           <button className="pill-btn ico" onClick={() => onMenu(idx)} aria-label={`Options for ${ex.exercise}`}><IconMore size={18}/></button>
         </div>
@@ -3530,7 +3666,7 @@ function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isT
               <div key={j} {...data} className={`set-row q${st.done ? ' done' : ''}${isBest ? ' best' : ''}${stamped === j ? ' just' : ''}`}>
                 <button className="set-hit" onClick={() => { haptic(); onFocus(idx, j); }} aria-label={`Set ${j + 1}, ${text}${st.done ? ', done' : ''}. Tap to edit`}>
                   <span className="set-n num">{j + 1}</span>
-                  {timed ? <span className="pill wide num"><b>{text}</b></span> : (() => {
+                  {timed ? <span className={`pill wide num${text.length > 9 ? ' long' : ''}`}><b>{text}</b></span> : (() => {
                     const wRaw = st.done ? st.weight : (st.weight || sug.weight), pw = parseWeight(wRaw), r = st.done ? st.reps : (st.reps || sug.reps);
                     return <><span className="pill num"><b>{pw !== null ? fmtNum(pw) : (wRaw || '–')}</b>{pw !== null && <i>kg</i>}</span><span className="pill num"><b>{r || '–'}</b><i>reps</i></span></>;
                   })()}
@@ -3547,10 +3683,23 @@ function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isT
             <div key="focus" ref={blockRef} {...data} className={`set-row focus${st.done ? ' done' : ''}${resting && !st.done ? ' wait' : ''}`}>
               <div className="set-n num" aria-label={`Set ${j + 1} of ${ex.sets.length}`}>{j + 1}</div>
               {timed ? (
+                isCardio(ex.exercise) ? (
+                  <>
+                    <label className="cell">
+                      <AutoIn type="text" inputMode="decimal" value={st.secs !== undefined && st.secs !== '' ? fmtNum(parseFloat(st.secs) / 60) : ''} placeholder={sug.secs ? fmtNum(sug.secs / 60) : '–'}
+                        onChange={e => { const m = parseFloat(e.target.value); setField(j, 'secs', isNaN(m) ? '' : String(Math.round(m * 60))); }} aria-label={`${ex.exercise} set ${j + 1} minutes`}/><i>min</i>
+                    </label>
+                    <label className="cell">
+                      <AutoIn type="text" inputMode="decimal" value={st.km ?? ''} placeholder={sug.km || '–'}
+                        onChange={e => setField(j, 'km', e.target.value.replace(',', '.'))} aria-label={`${ex.exercise} set ${j + 1} distance in km (optional)`}/><i>km</i>
+                    </label>
+                  </>
+                ) : (
                 <label className="cell wide">
                   <AutoIn type="text" inputMode="numeric" value={st.secs ?? ''} placeholder={sug.secs || '–'}
                     onChange={e => setField(j, 'secs', e.target.value)} aria-label={`${ex.exercise} set ${j + 1} seconds`}/><i>seconds</i>
                 </label>
+                )
               ) : (
                 <>
                   <label className="cell">
@@ -3587,12 +3736,953 @@ function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isT
   );
 }
 
+// ── Exercise figures: a simple animated body doing each move, with the muscles it works lit up ──
+// Side view: angles in degrees, 0 = straight down, 90 = forward (the way the figure faces), 180 = up, -90 = back.
+// Each move is a start pose and an end pose; the figure eases between them and the muscles glow as they contract.
+const FIG = { torso: 52, upper: 30, fore: 28, thigh: 42, shin: 40, foot: 13, head: 10, ground: 178 };
+const FIG_COL = { near: '#D9DAE0', far: '#5E6069', kit: '#7A7C86', plate: '#3A3B42', line: '#2A2B31' };
+const MUSCLE_COL = '#FF7A1A';
+const fdir = a => { const r = a * Math.PI / 180; return [Math.sin(r), Math.cos(r)]; };
+const fadd = (p, a, len) => { const d = fdir(a); return [p[0] + d[0] * len, p[1] + d[1] * len]; };
+const fperp = a => { const r = a * Math.PI / 180; return [Math.cos(r), -Math.sin(r)]; };
+const flerp = (a, b, t) => a + (b - a) * t;
+
+// Where each muscle sits on a side-view body: which segment, how far along it, and which side (+1 / -1).
+const SIDE_MUSCLES = {
+  Quads:      [{ seg: 'thigh', t: 0.5, side: 1, w: 6, l: 0.75 }],
+  Hamstrings: [{ seg: 'thigh', t: 0.5, side: -1, w: 5.5, l: 0.7 }],
+  Glutes:     [{ seg: 'torso', t: 0.04, side: 1, w: 7, l: 0.3 }],
+  Calves:     [{ seg: 'shin', t: 0.32, side: -1, w: 5.5, l: 0.5 }],
+  Chest:      [{ seg: 'torso', t: 0.78, side: -1, w: 6.5, l: 0.36 }],
+  Back:       [{ seg: 'torso', t: 0.62, side: 1, w: 7, l: 0.55 }],
+  Traps:      [{ seg: 'torso', t: 0.95, side: 1, w: 5, l: 0.25 }],
+  Core:       [{ seg: 'torso', t: 0.38, side: -1, w: 5.5, l: 0.42 }],
+  Shoulders:  [{ seg: 'upper', t: 0.12, side: 0, w: 7.5, l: 0.42 }],
+  Biceps:     [{ seg: 'upper', t: 0.58, side: 1, w: 5, l: 0.6 }],
+  Triceps:    [{ seg: 'upper', t: 0.55, side: -1, w: 5, l: 0.62 }],
+};
+
+function sidePose(k) {
+  // Build the joints from whichever point is fixed: the ankle (standing), the hip (seated, lying) or the hand (dips).
+  let hip, sh;
+  const us = k.us ?? 1, fs = k.fs ?? 1;
+  const rel = k.rel ? k.T - 180 : 0;          // rel: arm angles measured from the body (0 = towards the hips)
+  k = { ...k, UA: k.UA + rel, FA: k.FA + rel, UA2: (k.UA2 ?? k.UA) + rel, FA2: (k.FA2 ?? k.FA) + rel };
+  if (k.anchor === 'foot2') {
+    const knee2 = fadd(k.at, k.SH2, -FIG.shin);
+    hip = fadd(knee2, k.TH2, -FIG.thigh);
+    sh = fadd(hip, k.T, FIG.torso);
+  } else if (k.anchor === 'foot') {
+    const knee = fadd(k.at, k.SH, -FIG.shin);
+    hip = fadd(knee, k.TH, -FIG.thigh);
+    sh = fadd(hip, k.T, FIG.torso);
+  } else if (k.anchor === 'hand') {
+    const el = fadd(k.at, k.FA, -FIG.fore * fs);
+    sh = fadd(el, k.UA, -FIG.upper * us);
+    hip = fadd(sh, k.T, -FIG.torso);
+  } else {
+    hip = k.at;
+    sh = fadd(hip, k.T, FIG.torso);
+  }
+  const head = fadd(sh, k.T, FIG.head + 5);
+  const el = fadd(sh, k.UA, FIG.upper * us), hand = fadd(el, k.FA, FIG.fore * fs);
+  const knee = fadd(hip, k.TH, FIG.thigh), ankle = fadd(knee, k.SH, FIG.shin), toe = fadd(ankle, k.F ?? (k.SH + 90), FIG.foot);
+  // The far limbs: the same unless the move says otherwise.
+  const knee2 = fadd(hip, k.TH2 ?? k.TH, FIG.thigh), ankle2 = fadd(knee2, k.SH2 ?? k.SH, FIG.shin), toe2 = fadd(ankle2, k.F2 ?? k.F ?? ((k.SH2 ?? k.SH) + 90), FIG.foot);
+  const el2 = fadd(sh, k.UA2, FIG.upper * us), hand2 = fadd(el2, k.FA2, FIG.fore * fs);
+  return { hip, sh, head, el, hand, knee, ankle, toe, knee2, ankle2, toe2, el2, hand2, k };
+}
+
+function muscleEllipse(a, b, segAngle, m, op) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const c = [flerp(a[0], b[0], m.t), flerp(a[1], b[1], m.t)];
+  const p = fperp(segAngle);
+  const off = m.side * (m.w * 0.55);
+  const cx = c[0] + p[0] * off, cy = c[1] + p[1] * off;
+  const rot = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+  return { t: 'ellipse', cx, cy, rx: Math.max(4, len * m.l / 2), ry: m.w, transform: `rotate(${rot.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})`, fill: MUSCLE_COL, opacity: op };
+}
+
+function limb(a, b, col, w) { return { t: 'line', x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col, sw: w }; }
+
+function kitShapes(def, P, which) {
+  const out = [];
+  const plate = (p, r = 11) => out.push({ t: 'circle', cx: p[0], cy: p[1], r, fill: FIG_COL.plate, stroke: FIG_COL.kit, sw: 2.5 });
+  const bell = p => { out.push({ t: 'rect', x: p[0] - 7, y: p[1] - 4, w: 14, h: 8, rx: 3, fill: FIG_COL.kit }); };
+  const k = def.kit || {};
+  if (which === 'back') {
+    const pad = (a, b, ang, side, off, from = 0, to = 1) => {
+      const q = fperp(ang), o = [q[0] * side * off, q[1] * side * off];
+      const p1 = [flerp(a[0], b[0], from) + o[0], flerp(a[1], b[1], from) + o[1]], p2 = [flerp(a[0], b[0], to) + o[0], flerp(a[1], b[1], to) + o[1]];
+      out.push({ t: 'line', x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], stroke: FIG_COL.line, sw: 9 });
+      return p1;
+    };
+    if (k.bench) {
+      const base = pad(P.hip, P.sh, P.k.T, 1, 11, -0.15, 1.15);
+      const mid = [flerp(base[0], P.hip[0], 0), Math.max(base[1], P.hip[1] + 11)];
+      if (mid[1] < FIG.ground - 4) out.push({ t: 'line', x1: mid[0], y1: mid[1], x2: mid[0], y2: FIG.ground, stroke: FIG_COL.line, sw: 5 });
+    }
+    if (k.seat) {
+      const s0 = pad(P.hip, P.knee, P.k.TH, -1, 10, -0.2, 0.55);
+      if (s0[1] < FIG.ground - 4) out.push({ t: 'line', x1: s0[0] + 10, y1: s0[1], x2: s0[0] + 10, y2: FIG.ground, stroke: FIG_COL.line, sw: 5 });
+    }
+    if (k.cable) {
+      const c = k.cable;
+      const to = k.cableTo === 'ankle' ? P.ankle : P.hand;
+      out.push({ t: 'line', x1: c[0], y1: c[1], x2: to[0], y2: to[1], stroke: FIG_COL.kit, sw: 1.5, dash: '3 3' });
+      out.push({ t: 'circle', cx: c[0], cy: c[1], r: 4, fill: FIG_COL.kit });
+    }
+    const roller = (p, ang, side, off) => { const q = fperp(ang); out.push({ t: 'circle', cx: p[0] + q[0] * side * off, cy: p[1] + q[1] * side * off, r: 6, fill: FIG_COL.plate, stroke: FIG_COL.kit, sw: 2 }); };
+    if (k.pad === 'ankle-front') roller(P.ankle, P.k.SH, 1, 8);
+    if (k.pad === 'ankle-back') roller(P.ankle, P.k.SH, -1, 8);
+    if (k.pad === 'knee') roller(P.knee, P.k.TH, 1, 10);
+    if (k.pad === 'hip') roller(P.hip, P.k.T, -1, 12);
+    if (k.chestPad) pad(P.hip, P.sh, P.k.T, -1, 11, 0.05, 1);
+    if (k.thighPad) pad(P.hip, P.knee, P.k.TH, 1, 10, 0.05, 0.95);
+    if (k.armPad) pad(P.sh, P.el, P.k.UA, -1, 8, 0.15, 1.15);
+    if (k.forearmPad) pad(P.el, P.hand, P.k.FA, -1, 7, -0.1, 0.9);
+    if (k.treadmill) {
+      out.push({ t: 'rect', x: 22, y: 172, w: 150, h: 7, rx: 3, fill: FIG_COL.line });
+      out.push({ t: 'line', x1: 166, y1: 174, x2: 154, y2: 92, stroke: FIG_COL.line, sw: 5 });
+      out.push({ t: 'line', x1: 154, y1: 92, x2: 138, y2: 96, stroke: FIG_COL.kit, sw: 6 });
+    }
+    if (k.post) out.push({ t: 'line', x1: k.post[0], y1: k.post[1], x2: k.post[0], y2: FIG.ground, stroke: FIG_COL.line, sw: 5 });
+    if (k.box) out.push({ t: 'rect', x: k.box[0], y: k.box[1], w: k.box[2], h: k.box[3], rx: 3, fill: FIG_COL.line });
+    if (k.pullbar) out.push({ t: 'line', x1: P.hand[0] - 30, y1: P.hand[1], x2: P.hand[0] + 30, y2: P.hand[1], stroke: FIG_COL.kit, sw: 4 });
+    if (k.platform) {
+      const d = fdir(k.platform);
+      const c = fadd(P.ankle, k.platform - 90, 5);
+      out.push({ t: 'line', x1: c[0] - d[0] * 18, y1: c[1] - d[1] * 18, x2: c[0] + d[0] * 18, y2: c[1] + d[1] * 18, stroke: FIG_COL.kit, sw: 5 });
+    }
+    if (k.bars) out.push({ t: 'line', x1: P.hand[0] - 12, y1: P.hand[1] + 3, x2: P.hand[0] + 12, y2: P.hand[1] + 3, stroke: FIG_COL.kit, sw: 4 }, { t: 'line', x1: P.hand[0], y1: P.hand[1] + 3, x2: P.hand[0], y2: FIG.ground, stroke: FIG_COL.line, sw: 4 });
+    if (k.step) out.push({ t: 'rect', x: P.ankle[0] - 16, y: FIG.ground - 8, w: 30, h: 8, rx: 2, fill: FIG_COL.line });
+  } else {
+    if (k.bar === 'hand') plate(P.hand);
+    if (k.bar === 'back') plate(fadd(fadd(P.sh, P.k.T + 180, 3), P.k.T + 90, 9));
+    if (k.bar === 'line') out.push({ t: 'line', x1: P.hand[0] - 3, y1: P.hand[1], x2: P.hand[0] + 3, y2: P.hand[1], stroke: FIG_COL.kit, sw: 6 });
+    if (k.dumbbell) bell(P.hand);
+    if (k.bar === 'hip') plate([P.hip[0] + 2, P.hip[1] - 12], 10);
+    if (k.kb) out.push({ t: 'circle', cx: P.hand[0], cy: P.hand[1] + 7, r: 7, fill: FIG_COL.plate, stroke: FIG_COL.kit, sw: 2.5 });
+    if (k.wheel) out.push({ t: 'circle', cx: P.hand[0], cy: P.hand[1] + 3, r: 8, fill: FIG_COL.plate, stroke: FIG_COL.kit, sw: 2.5 });
+    if (k.handle) out.push({ t: 'circle', cx: P.hand[0], cy: P.hand[1], r: 3.5, fill: FIG_COL.kit });
+  }
+  return out;
+}
+
+function sideShapes(def, e, pulse) {
+  const k = {};
+  Object.keys(def.a).forEach(key => {
+    const a = def.a[key], b = def.b[key];
+    if (Array.isArray(a)) k[key] = [flerp(a[0], b[0], e), flerp(a[1], b[1], e)];
+    else k[key] = typeof a === 'number' ? flerp(a, b ?? a, e) : a;
+  });
+  const P = sidePose(k);
+  const s = [];
+  s.push({ t: 'line', x1: 8, y1: FIG.ground + 1, x2: 192, y2: FIG.ground + 1, stroke: FIG_COL.line, sw: 2 });
+  s.push(...kitShapes(def, P, 'back'));
+  // Far limbs first, dimmer.
+  s.push(limb(P.hip, P.knee2, FIG_COL.far, 9), limb(P.knee2, P.ankle2, FIG_COL.far, 8), limb(P.ankle2, P.toe2, FIG_COL.far, 6));
+  s.push(limb(P.sh, P.el2, FIG_COL.far, 7.5), limb(P.el2, P.hand2, FIG_COL.far, 6.5));
+  if (def.kit && def.kit.bar === 'hand2') s.push({ t: 'circle', cx: P.hand2[0], cy: P.hand2[1], r: 11, fill: FIG_COL.plate, stroke: FIG_COL.kit, sw: 2.5 });
+  // Body.
+  s.push(limb(P.hip, P.sh, FIG_COL.near, 15));
+  s.push({ t: 'circle', cx: P.head[0], cy: P.head[1], r: FIG.head, fill: FIG_COL.near });
+  s.push(limb(P.hip, P.knee, FIG_COL.near, 10), limb(P.knee, P.ankle, FIG_COL.near, 8.5), limb(P.ankle, P.toe, FIG_COL.near, 6));
+  // Muscles sit on the body, under the near arm.
+  const op = 0.5 + 0.5 * pulse;
+  const seg = { torso: [P.hip, P.sh, k.T], thigh: [P.hip, P.knee, k.TH], shin: [P.knee, P.ankle, k.SH], upper: [P.sh, P.el, P.k.UA] };
+  const armMuscles = [];
+  [...(def.also || []).map(n => [n, 0.4]), ...(def.muscles || []).map(n => [n, 1])].forEach(([name, f]) => (SIDE_MUSCLES[name] || []).forEach(m => {
+    const g = seg[m.seg];
+    (m.seg === 'upper' ? armMuscles : s).push(muscleEllipse(g[0], g[1], g[2], m, op * f));
+  }));
+  s.push(limb(P.sh, P.el, FIG_COL.near, 8), limb(P.el, P.hand, FIG_COL.near, 7));
+  s.push(...armMuscles);
+  s.push(...kitShapes(def, P, 'front'));
+  return s;
+}
+
+// Front (or back) view, for moves out to the side: lateral raises, flies, shrugs.
+function frontShapes(def, e, pulse) {
+  const v = key => flerp(def.a[key] ?? 0, def.b[key] ?? def.a[key] ?? 0, e);
+  const lift = v('lift');                         // shoulders up, for shrugs
+  const neck = [100, 56 - lift], hipY = 112;
+  const s = [];
+  s.push({ t: 'line', x1: 8, y1: FIG.ground + 1, x2: 192, y2: FIG.ground + 1, stroke: FIG_COL.line, sw: 2 });
+  const arms = [];
+  [-1, 1].forEach(side => {
+    const shp = [100 + side * 19, 60 - lift];
+    // abd: arm angle out from the side (0 down, 90 level, 180 up); bend: elbow; adduct: how far the arms come round to the front (0 none, 1 hands together).
+    const abd = v('abd'), bend = v('bend'), ad = v('adduct');
+    const ua = fdir(abd), uaLen = FIG.upper * (1 - 0.75 * ad * Math.abs(Math.sin(abd * Math.PI / 180)));
+    const el = [shp[0] + side * ua[0] * uaLen, shp[1] + ua[1] * uaLen];
+    const fa = fdir(abd + bend), faLen = FIG.fore * (1 - 0.75 * ad * Math.abs(Math.sin((abd + bend) * Math.PI / 180)));
+    const reach = v('reach');
+    el[0] += reach / 2;
+    const hand = [el[0] + side * fa[0] * faLen + reach / 2, el[1] + fa[1] * faLen];
+    arms.push({ side, shp, el, hand });
+  });
+  const k = def.kit || {};
+  if (k.cables) arms.forEach(a => {
+    const c = [100 + a.side * 88, k.cables];
+    s.push({ t: 'line', x1: c[0], y1: c[1], x2: a.hand[0], y2: a.hand[1], stroke: FIG_COL.kit, sw: 1.5, dash: '3 3' }, { t: 'circle', cx: c[0], cy: c[1], r: 4, fill: FIG_COL.kit });
+  });
+  if (k.cableSide) arms.forEach(a => s.push({ t: 'line', x1: k.cableSide[0], y1: k.cableSide[1], x2: a.hand[0], y2: a.hand[1], stroke: FIG_COL.kit, sw: 1.5, dash: '3 3' }));
+  if (k.cableSide) s.push({ t: 'circle', cx: k.cableSide[0], cy: k.cableSide[1], r: 4, fill: FIG_COL.kit });
+  // Legs and body.
+  const legs = [-1, 1].map(side => {
+    const la = 6 + v('legAbd'), d = fdir(la);
+    const hp = [100 + side * 9, hipY], kn = [hp[0] + side * d[0] * 33, hp[1] + d[1] * 33], an = [kn[0] + side * d[0] * 31, kn[1] + d[1] * 31];
+    s.push(limb(hp, kn, FIG_COL.near, 10), limb(kn, an, FIG_COL.near, 8.5));
+    if (k.kneePads) s.push({ t: 'rect', x: kn[0] + side * 7 - 3, y: kn[1] - 10, w: 6, h: 20, rx: 2, fill: FIG_COL.kit });
+    return { side, hp, kn };
+  });
+  s.push({ t: 'path', d: `M${100 - 21} ${60 - lift} L${100 + 21} ${60 - lift} L${100 + 13} ${hipY} L${100 - 13} ${hipY} Z`, fill: FIG_COL.near, stroke: FIG_COL.near, sw: 6, lj: 'round' });
+  s.push(limb([100, hipY - 50], neck, FIG_COL.near, 7));
+  s.push({ t: 'circle', cx: 100, cy: neck[1] - 15, r: FIG.head, fill: FIG_COL.near });
+  const op = 0.5 + 0.5 * pulse;
+  let f = 1;
+  const M = (cx, cy, rx, ry, rot = 0) => ({ t: 'ellipse', cx, cy, rx, ry, transform: `rotate(${rot} ${cx} ${cy})`, fill: MUSCLE_COL, opacity: op * f });
+  const back = def.view === 'back';
+  const has = n => (def.muscles || []).includes(n) ? 1 : (def.also || []).includes(n) ? 0.4 : 0;
+  [...(def.also || []), ...(def.muscles || [])].forEach(name => {
+    f = has(name);
+    if (name === 'Chest' && !back) s.push(M(91, 72 - lift, 8, 6), M(109, 72 - lift, 8, 6));
+    if (name === 'Core' && !back) s.push(M(100, 96, 7, 11));
+    if (name === 'Glutes') legs.forEach(l => s.push(M(100 + l.side * 15, hipY + 2, 5, 8)));
+    if (name === 'Inner thighs') legs.forEach(l => s.push(M(flerp(l.hp[0], l.kn[0], 0.5) - l.side * 3, flerp(l.hp[1], l.kn[1], 0.5), 3.5, 11, l.side * -8)));
+    if (name === 'Quads' && !back) legs.forEach(l => s.push(M(flerp(l.hp[0], l.kn[0], 0.5) + l.side * 1, flerp(l.hp[1], l.kn[1], 0.5), 5, 12)));
+    if (name === 'Traps') s.push(M(90, 59 - lift, 9, 3.5, 18), M(110, 59 - lift, 9, 3.5, -18));
+    if (name === 'Back' && back) s.push(M(90, 84, 6, 15, 12), M(110, 84, 6, 15, -12), M(100, 68, 10, 5));
+  });
+  arms.forEach(a => {
+    s.push(limb(a.shp, a.el, FIG_COL.near, 8), limb(a.el, a.hand, FIG_COL.near, 7));
+    f = has('Shoulders');
+    if (f) s.push(M(a.shp[0] + a.side * 2, a.shp[1] + 1, 7, 6));
+    f = Math.max(has('Triceps'), has('Biceps'));
+    if (f) {
+      const cx = flerp(a.shp[0], a.el[0], 0.55), cy = flerp(a.shp[1], a.el[1], 0.55);
+      const rot = Math.atan2(a.el[1] - a.shp[1], a.el[0] - a.shp[0]) * 180 / Math.PI;
+      s.push(M(cx, cy, 8, 4, rot));
+    }
+    if (k.dumbbell) s.push({ t: 'rect', x: a.hand[0] - 4, y: a.hand[1] - 7, w: 8, h: 14, rx: 3, fill: FIG_COL.kit });
+    if (k.handle) s.push({ t: 'circle', cx: a.hand[0], cy: a.hand[1], r: 3.5, fill: FIG_COL.kit });
+  });
+  if (k.pads) arms.forEach(a => s.push({ t: 'rect', x: a.hand[0] - 3, y: a.hand[1] - 9, w: 6, h: 18, rx: 2, fill: FIG_COL.kit }));
+  return s;
+}
+
+// ── The moves ──
+const STAND = { anchor: 'foot', at: [95, 172], T: 180, TH: 0, SH: 0 };
+const MOVES = {
+  squat: {
+    muscles: ['Quads', 'Glutes'], also: ['Hamstrings', 'Core'], kit: { bar: 'back' },
+    a: { ...STAND, at: [100, 172], UA: -55, FA: 165 }, b: { ...STAND, at: [100, 172], T: 140, TH: 80, SH: -28, UA: -20, FA: 175 },
+    cues: ['Feet shoulder width, brace your core', 'Sit down and back until thighs are about level', 'Drive up through the whole foot'],
+  },
+  hinge: {
+    muscles: ['Hamstrings', 'Glutes'], also: ['Back'], kit: { bar: 'hand' },
+    a: { ...STAND, SH: -4, TH: 4, UA: 0, FA: 0 }, b: { ...STAND, at: [100, 172], T: 95, TH: 22, SH: -8, UA: 0, FA: 0 },
+    cues: ['Soft knees, push your hips back', 'Keep the bar close to your legs', 'Feel the stretch, then squeeze your glutes to stand'],
+  },
+  legPress: {
+    muscles: ['Quads', 'Glutes'], also: ['Hamstrings'], kit: { bench: true, seat: true, platform: 115 },
+    a: { anchor: 'hip', at: [62, 140], T: 212, TH: 150, SH: 62, UA: 25, FA: 70 }, b: { anchor: 'hip', at: [62, 140], T: 212, TH: 116, SH: 114, UA: 25, FA: 70 },
+    cues: ['Feet flat, about hip width', 'Lower until knees are near your chest', 'Press without locking your knees'],
+  },
+  legCurl: {
+    muscles: ['Hamstrings'], kit: { bench: true, seat: true, pad: 'ankle-back' },
+    a: { anchor: 'hip', at: [70, 128], T: 188, TH: 90, SH: 90, UA: 15, FA: 80 }, b: { anchor: 'hip', at: [70, 128], T: 188, TH: 90, SH: -8, UA: 15, FA: 80 },
+    cues: ['Knees in line with the machine’s pivot', 'Curl your heels down and back', 'Control it on the way up'],
+  },
+  legExt: {
+    muscles: ['Quads'], kit: { bench: true, seat: true, pad: 'ankle-front' },
+    a: { anchor: 'hip', at: [70, 128], T: 188, TH: 90, SH: -2, UA: 15, FA: 80 }, b: { anchor: 'hip', at: [70, 128], T: 188, TH: 90, SH: 88, UA: 15, FA: 80 },
+    cues: ['Back against the pad', 'Straighten your legs and pause at the top', 'Lower slowly'],
+  },
+  calfRaise: {
+    muscles: ['Calves'], kit: { step: true },
+    a: { ...STAND, at: [95, 168], F: 82, UA: 25, FA: 165 }, b: { ...STAND, at: [97, 156], F: 40, UA: 25, FA: 165 },
+    cues: ['Balls of your feet on the edge', 'Drop your heels for a full stretch', 'Rise as high as you can and pause'],
+  },
+  bench: {
+    muscles: ['Chest', 'Triceps'], also: ['Shoulders'], kit: { bench: true, bar: 'hand' },
+    a: { anchor: 'hip', at: [112, 140], T: 270, TH: 58, SH: -8, UA: 32, FA: 180 }, b: { anchor: 'hip', at: [112, 140], T: 270, TH: 58, SH: -8, UA: 178, FA: 180 },
+    cues: ['Shoulder blades back and down, feet planted', 'Lower to mid chest, elbows about 45°', 'Press up and slightly back'],
+  },
+  incline: {
+    muscles: ['Chest', 'Shoulders'], also: ['Triceps'], kit: { bench: true, seat: true, dumbbell: true },
+    a: { anchor: 'hip', at: [100, 140], T: 222, TH: 80, SH: 0, UA: 20, FA: 165 }, b: { anchor: 'hip', at: [100, 140], T: 222, TH: 80, SH: 0, UA: 150, FA: 155 },
+    cues: ['Bench at about 30°', 'Lower to upper chest', 'Press up until arms are straight'],
+  },
+  fly: {
+    view: 'front', muscles: ['Chest'], also: ['Shoulders'], kit: { cables: 24, handle: true },
+    a: { abd: 95, bend: -12, adduct: 0 }, b: { abd: 95, bend: -12, adduct: 1 },
+    cues: ['Slight bend in the elbows, keep it fixed', 'Hug the handles together in front of your chest', 'Open slowly until you feel a stretch'],
+  },
+  dip: {
+    muscles: ['Chest', 'Triceps'], also: ['Shoulders'], kit: { bars: true },
+    a: { anchor: 'hand', at: [104, 112], T: 168, UA: 2, FA: 2, TH: -12, SH: -95 }, b: { anchor: 'hand', at: [104, 112], T: 150, UA: -118, FA: 32, TH: -12, SH: -95 },
+    cues: ['Lean forward a little for more chest', 'Lower until upper arms are level', 'Push up without locking out hard'],
+  },
+  pushdown: {
+    muscles: ['Triceps'], kit: { cable: [150, 18], handle: true },
+    a: { ...STAND, T: 174, UA: 6, FA: 150 }, b: { ...STAND, T: 174, UA: 6, FA: 2 },
+    cues: ['Elbows pinned to your sides', 'Push down until arms are straight', 'Spread the rope at the bottom'],
+  },
+  overheadExt: {
+    muscles: ['Triceps'], kit: { cable: [22, 40], handle: true },
+    a: { ...STAND, TH: -18, TH2: 14, SH: -4, SH2: 0, T: 152, UA: 158, FA: -40 }, b: { ...STAND, TH: -18, TH2: 14, SH: -4, SH2: 0, T: 152, UA: 158, FA: -200 },
+    cues: ['Face away from the cable, staggered stance', 'Keep elbows pointing forward', 'Straighten your arms fully'],
+  },
+  pulldown: {
+    muscles: ['Back', 'Biceps'], also: ['Shoulders'], kit: { seat: true, cable: [98, 6], bar: 'line' },
+    a: { anchor: 'hip', at: [96, 134], T: 192, TH: 90, SH: 0, UA: 176, FA: 176 }, b: { anchor: 'hip', at: [96, 134], T: 196, TH: 90, SH: 0, UA: 338, FA: 168 },
+    cues: ['Lean back slightly, chest up', 'Pull the bar to your upper chest', 'Lead with your elbows, squeeze your back'],
+  },
+  row: {
+    muscles: ['Back', 'Biceps'], also: ['Hamstrings', 'Core'], kit: { bar: 'hand' },
+    a: { ...STAND, at: [100, 172], T: 112, TH: 18, SH: -14, UA: 0, FA: 0 }, b: { ...STAND, at: [100, 172], T: 112, TH: 18, SH: -14, UA: -118, FA: -10 },
+    cues: ['Hinge until your body is nearly level', 'Pull the bar to your belly button', 'Keep your back flat the whole time'],
+  },
+  cableRow: {
+    muscles: ['Back', 'Biceps'], kit: { seat: true, cable: [188, 142], handle: true },
+    a: { anchor: 'hip', at: [70, 146], T: 152, TH: 82, SH: 100, UA: 92, FA: 92 }, b: { anchor: 'hip', at: [70, 146], T: 184, TH: 82, SH: 100, UA: -38, FA: 82 },
+    cues: ['Sit tall, slight bend in the knees', 'Pull the handle to your stomach', 'Squeeze your shoulder blades for a second'],
+  },
+  straightArm: {
+    muscles: ['Back'], also: ['Triceps', 'Core'], kit: { cable: [160, 14], bar: 'line' },
+    a: { ...STAND, T: 160, TH: 10, SH: -6, UA: 150, FA: 150 }, b: { ...STAND, T: 160, TH: 10, SH: -6, UA: -6, FA: -6 },
+    cues: ['Hinge slightly, arms nearly straight', 'Sweep the bar down to your thighs', 'Feel it in your lats, not your arms'],
+  },
+  curl: {
+    muscles: ['Biceps'], kit: { bar: 'hand' },
+    a: { ...STAND, UA: 2, FA: 4 }, b: { ...STAND, UA: 8, FA: 158 },
+    cues: ['Elbows stay by your sides', 'Curl up without swinging', 'Lower all the way down'],
+  },
+  hammer: {
+    muscles: ['Biceps'], kit: { dumbbell: true },
+    a: { ...STAND, UA: 2, FA: 4 }, b: { ...STAND, UA: 8, FA: 158 },
+    cues: ['Palms face each other', 'Curl up without swinging', 'Lower slowly'],
+  },
+  ohp: {
+    muscles: ['Shoulders', 'Triceps'], also: ['Core'], kit: { bar: 'hand' },
+    a: { ...STAND, T: 182, UA: 30, FA: 172 }, b: { ...STAND, T: 182, UA: 178, FA: 180 },
+    cues: ['Squeeze glutes and brace your core', 'Press straight up, move your head out of the way', 'Finish with the bar over your mid foot'],
+  },
+  lateral: {
+    view: 'front', muscles: ['Shoulders'], kit: { dumbbell: true },
+    a: { abd: 8, bend: -6 }, b: { abd: 88, bend: -10 },
+    cues: ['Slight bend in the elbows', 'Raise out to the side to shoulder height', 'Lead with your elbows, no swinging'],
+  },
+  arnold: {
+    view: 'front', muscles: ['Shoulders', 'Triceps'], kit: { dumbbell: true },
+    a: { abd: 14, bend: 150 }, b: { abd: 168, bend: 4 },
+    cues: ['Start with palms facing you at chin height', 'Turn your palms out as you press', 'Finish with arms straight overhead'],
+  },
+  reverseFly: {
+    view: 'back', muscles: ['Shoulders', 'Back'], kit: { handle: true },
+    a: { abd: 92, bend: 0, adduct: 1 }, b: { abd: 92, bend: 0, adduct: 0 },
+    cues: ['Chest against the pad, arms straight', 'Open your arms wide', 'Squeeze between your shoulder blades'],
+  },
+  facePull: {
+    muscles: ['Shoulders', 'Back'], kit: { cable: [180, 52], handle: true },
+    a: { ...STAND, T: 176, UA: 112, FA: 112 }, b: { ...STAND, T: 182, UA: 112, us: 0.25, FA: 150, fs: 0.85 },
+    cues: ['Rope at face height', 'Pull to your forehead, elbows high and wide', 'Turn your hands back at the end'],
+  },
+  shrug: {
+    view: 'front', muscles: ['Traps'], kit: { dumbbell: true },
+    a: { abd: 4, bend: 0, lift: 0 }, b: { abd: 4, bend: 0, lift: 7 },
+    cues: ['Arms straight, stand tall', 'Lift your shoulders to your ears', 'Hold for a second, lower slowly'],
+  },
+  pushUp: {
+    muscles: ['Chest', 'Triceps'], also: ['Shoulders', 'Core'],
+    a: { anchor: 'hand', at: [70, 176], T: 250, UA: 0, FA: 0, TH: 64, SH: 64, F: 150 }, b: { anchor: 'hand', at: [70, 176], T: 258, UA: 90, FA: -30, TH: 76, SH: 76, F: 160 },
+    cues: ['Hands just wider than shoulders', 'Body in one straight line', 'Lower your chest to the floor, then push away'],
+  },
+  pullUp: {
+    muscles: ['Back', 'Biceps'], also: ['Core'], kit: { pullbar: true },
+    a: { anchor: 'hand', at: [100, 8], T: 180, UA: 180, FA: 180, TH: -8, SH: -70 }, b: { anchor: 'hand', at: [100, 8], T: 176, UA: 15, FA: 168, TH: -8, SH: -70 },
+    cues: ['Hang with arms straight', 'Pull your chest towards the bar', 'Lower all the way under control'],
+  },
+  chestRow: {
+    muscles: ['Back', 'Biceps'], kit: { chestPad: true, dumbbell: true },
+    a: { ...STAND, at: [100, 172], T: 130, TH: 25, SH: -10, UA: 0, FA: 0 }, b: { ...STAND, at: [100, 172], T: 130, TH: 25, SH: -10, UA: -115, FA: -10 },
+    cues: ['Chest on the pad the whole time', 'Row the weights to your hips', 'Pause and squeeze your back'],
+  },
+  backExt: {
+    muscles: ['Back', 'Glutes'], also: ['Hamstrings'], kit: { pad: 'hip' },
+    a: { anchor: 'hip', at: [100, 110], T: 35, TH: -45, SH: -45, rel: true, UA: 20, FA: 120 }, b: { anchor: 'hip', at: [100, 110], T: 135, TH: -45, SH: -45, rel: true, UA: 20, FA: 120 },
+    cues: ['Pad just below your hips', 'Lower with a flat back', 'Rise until your body is in a straight line, no further'],
+  },
+  machinePress: {
+    muscles: ['Shoulders', 'Triceps'], kit: { bench: true, seat: true, handle: true },
+    a: { anchor: 'hip', at: [90, 140], T: 182, TH: 90, SH: 0, UA: 30, FA: 172 }, b: { anchor: 'hip', at: [90, 140], T: 182, TH: 90, SH: 0, UA: 178, FA: 180 },
+    cues: ['Handles at shoulder height to start', 'Press up until your arms are straight', 'Lower slowly'],
+  },
+  chestPress: {
+    muscles: ['Chest', 'Triceps'], also: ['Shoulders'], kit: { bench: true, seat: true, handle: true },
+    a: { anchor: 'hip', at: [90, 140], T: 184, TH: 90, SH: 0, UA: -50, FA: 88 }, b: { anchor: 'hip', at: [90, 140], T: 184, TH: 90, SH: 0, UA: 88, FA: 88 },
+    cues: ['Handles level with mid chest', 'Press forward until arms are nearly straight', 'Let them come back slowly'],
+  },
+  frontRaise: {
+    muscles: ['Shoulders'], kit: { dumbbell: true },
+    a: { ...STAND, UA: 4, FA: 4 }, b: { ...STAND, UA: 95, FA: 95 },
+    cues: ['Slight bend in the elbows', 'Raise in front to shoulder height', 'Lower slowly, no swinging'],
+  },
+  uprightRow: {
+    view: 'front', muscles: ['Shoulders', 'Traps'], kit: { handle: true },
+    a: { abd: 6, bend: 0 }, b: { abd: 92, bend: -150 },
+    cues: ['Grip about shoulder width', 'Pull up to chest height, elbows leading', 'Stop if your shoulders pinch'],
+  },
+  inclineCurl: {
+    muscles: ['Biceps'], kit: { bench: true, seat: true, dumbbell: true },
+    a: { anchor: 'hip', at: [100, 140], T: 212, TH: 80, SH: 0, UA: -12, FA: -12 }, b: { anchor: 'hip', at: [100, 140], T: 212, TH: 80, SH: 0, UA: -12, FA: 140 },
+    cues: ['Bench at about 45°, arms hanging straight down', 'Curl without moving your elbows forward', 'Lower to a full stretch'],
+  },
+  preacher: {
+    muscles: ['Biceps'], kit: { seat: true, armPad: true, bar: 'line' },
+    a: { anchor: 'hip', at: [90, 140], T: 175, TH: 90, SH: 0, UA: 40, FA: 40 }, b: { anchor: 'hip', at: [90, 140], T: 175, TH: 90, SH: 0, UA: 40, FA: 165 },
+    cues: ['Backs of your arms flat on the pad', 'Curl up, squeeze at the top', 'Lower until your arms are nearly straight'],
+  },
+  bayesian: {
+    muscles: ['Biceps'], kit: { cable: [20, 160], handle: true },
+    a: { ...STAND, T: 172, TH: 8, TH2: -12, SH2: -4, UA: -28, FA: -28 }, b: { ...STAND, T: 172, TH: 8, TH2: -12, SH2: -4, UA: -28, FA: 130 },
+    cues: ['Face away from a low cable, arm behind you', 'Curl without moving your elbow', 'Feel the stretch at the bottom'],
+  },
+  skull: {
+    muscles: ['Triceps'], kit: { bench: true, bar: 'hand' },
+    a: { anchor: 'hip', at: [112, 140], T: 270, TH: 58, SH: -8, UA: 200, FA: 200 }, b: { anchor: 'hip', at: [112, 140], T: 270, TH: 58, SH: -8, UA: 200, FA: 295 },
+    cues: ['Upper arms still, angled slightly back', 'Lower the bar towards your forehead', 'Straighten your arms to finish'],
+  },
+  dipMachine: {
+    muscles: ['Triceps'], also: ['Chest'], kit: { bench: true, seat: true, handle: true },
+    a: { anchor: 'hip', at: [90, 140], T: 180, TH: 90, SH: 0, UA: -45, FA: 40 }, b: { anchor: 'hip', at: [90, 140], T: 180, TH: 90, SH: 0, UA: -4, FA: -4 },
+    cues: ['Sit tall, handles by your sides', 'Push down until your arms are straight', 'Come back up slowly'],
+  },
+  splitSquat: {
+    muscles: ['Quads', 'Glutes'], kit: { dumbbell: true, box: [22, 140, 40, 38] },
+    a: { anchor: 'foot', at: [110, 172], T: 178, TH: 8, SH: 0, TH2: -28, SH2: -79, UA: 0, FA: 0 }, b: { anchor: 'foot', at: [110, 172], T: 165, TH: 72, SH: -18, TH2: -6, SH2: -130, UA: 0, FA: 0 },
+    cues: ['Back foot up on a bench', 'Drop straight down until the front thigh is level', 'Push up through the front heel'],
+  },
+  lunge: {
+    muscles: ['Quads', 'Glutes'], also: ['Hamstrings'], kit: { dumbbell: true },
+    a: { anchor: 'foot', at: [115, 172], T: 180, TH: 12, SH: -4, TH2: -22, SH2: -22, UA: 0, FA: 0 }, b: { anchor: 'foot', at: [115, 172], T: 176, TH: 78, SH: -14, TH2: -8, SH2: -80, UA: 0, FA: 0 },
+    cues: ['Take a long step', 'Lower until your back knee nearly touches the floor', 'Keep your front knee over your foot'],
+  },
+  stepUp: {
+    muscles: ['Quads', 'Glutes'], kit: { dumbbell: true, box: [70, 140, 60, 38] },
+    a: { anchor: 'foot', at: [100, 140], T: 165, TH: 78, SH: -12, TH2: -10, SH2: -15, UA: 0, FA: 0 }, b: { anchor: 'foot', at: [100, 140], T: 180, TH: 0, SH: 0, TH2: 15, SH2: -25, UA: 0, FA: 0 },
+    cues: ['Whole foot on the box', 'Drive up through that heel, don’t push off the back foot', 'Step down slowly'],
+  },
+  lyingCurl: {
+    muscles: ['Hamstrings'], also: ['Calves'], kit: { chestPad: true, thighPad: true, pad: 'ankle-back', post: [96, 150] },
+    a: { anchor: 'hip', at: [90, 140], T: 90, TH: -90, SH: -90, UA: 30, FA: 60 }, b: { anchor: 'hip', at: [90, 140], T: 90, TH: -90, SH: -195, UA: 30, FA: 60 },
+    cues: ['Hips pressed into the pad', 'Curl your heels towards your glutes', 'Lower slowly, don’t let it drop'],
+  },
+  standingCurl: {
+    muscles: ['Hamstrings'], kit: { pad: 'ankle-back' },
+    a: { anchor: 'foot2', at: [100, 172], T: 170, TH2: 0, SH2: 0, TH: 0, SH: 0, UA: 60, FA: 110 }, b: { anchor: 'foot2', at: [100, 172], T: 170, TH2: 0, SH2: 0, TH: 0, SH: -115, UA: 60, FA: 110 },
+    cues: ['Stand tall, hold the machine', 'Curl one heel up behind you', 'Lower under control'],
+  },
+  nordic: {
+    muscles: ['Hamstrings'], also: ['Glutes'], kit: { pad: 'ankle-back' },
+    a: { anchor: 'foot', at: [55, 172], T: 180, TH: 0, SH: -90, F: 200, UA: 40, FA: 80 }, b: { anchor: 'foot', at: [55, 172], T: 138, TH: -42, SH: -90, F: 200, UA: 100, FA: 100 },
+    cues: ['Kneel with your ankles held down', 'Lower forward as slowly as you can, hips straight', 'Catch yourself with your hands, push back up'],
+  },
+  hipThrust: {
+    muscles: ['Glutes'], also: ['Hamstrings', 'Quads'], kit: { bar: 'hip', box: [10, 140, 42, 38] },
+    a: { anchor: 'foot', at: [128, 172], T: 230, TH: 135, SH: 5, rel: true, UA: 12, FA: 40 }, b: { anchor: 'foot', at: [128, 172], T: 272, TH: 95, SH: 0, rel: true, UA: 12, FA: 40 },
+    cues: ['Upper back on the bench edge, feet flat', 'Drive your hips up until your body is level', 'Squeeze your glutes hard at the top'],
+  },
+  bridge: {
+    muscles: ['Glutes'], also: ['Hamstrings'],
+    a: { anchor: 'foot', at: [130, 172], T: 270, TH: 135, SH: 22.6, rel: true, UA: 0, FA: 0 }, b: { anchor: 'foot', at: [130, 172], T: 301, TH: 100, SH: 10, rel: true, UA: 0, FA: 0 },
+    cues: ['Lie on your back, feet flat near your hips', 'Push through your heels to lift your hips', 'Squeeze at the top, then lower'],
+  },
+  kickback: {
+    muscles: ['Glutes'], kit: { cable: [172, 170], cableTo: 'ankle' },
+    a: { anchor: 'foot2', at: [95, 172], T: 165, TH2: 0, SH2: 0, TH: 4, SH: 0, UA: 60, FA: 90 }, b: { anchor: 'foot2', at: [95, 172], T: 165, TH2: 0, SH2: 0, TH: -50, SH: -35, UA: 60, FA: 90 },
+    cues: ['Strap round your ankle, hold the machine', 'Kick back and up without arching your lower back', 'Squeeze, then return slowly'],
+  },
+  abduction: {
+    view: 'front', muscles: ['Glutes'], kit: { kneePads: true },
+    a: { abd: 10, bend: 60, legAbd: 0 }, b: { abd: 10, bend: 60, legAbd: 22 },
+    cues: ['Sit tall, pads on the outside of your knees', 'Push your knees apart', 'Let them come back slowly'],
+  },
+  adduction: {
+    view: 'front', muscles: ['Inner thighs'], kit: { kneePads: true },
+    a: { abd: 10, bend: 60, legAbd: 22 }, b: { abd: 10, bend: 60, legAbd: 0 },
+    cues: ['Sit tall, pads on the inside of your knees', 'Squeeze your knees together', 'Open back out slowly'],
+  },
+  kbSwing: {
+    muscles: ['Glutes', 'Hamstrings'], also: ['Core', 'Shoulders'], kit: { kb: true },
+    a: { anchor: 'foot', at: [100, 172], T: 110, TH: 22, SH: -10, UA: -25, FA: -25 }, b: { anchor: 'foot', at: [100, 172], T: 180, TH: 0, SH: 0, UA: 95, FA: 95 },
+    cues: ['It’s a hip hinge, not a squat', 'Snap your hips forward to float the bell', 'Arms just guide it to chest height'],
+  },
+  seatedCalf: {
+    muscles: ['Calves'], kit: { seat: true, pad: 'knee' },
+    a: { anchor: 'foot', at: [112, 168], T: 180, TH: 90, SH: 0, F: 82, UA: 40, FA: 100 }, b: { anchor: 'foot', at: [114, 156], T: 180, TH: 90, SH: 0, F: 40, UA: 40, FA: 100 },
+    cues: ['Pad on top of your thighs, balls of feet on the edge', 'Lower your heels for a full stretch', 'Rise as high as you can'],
+  },
+  sidePlank: {
+    muscles: ['Core'], also: ['Shoulders', 'Glutes'], hold: true,
+    a: { anchor: 'hip', at: [110, 161], T: 253, TH: 73, SH: 73, F: 160, UA: 0, FA: 270, UA2: 180, FA2: 180 }, b: { anchor: 'hip', at: [110, 159], T: 253, TH: 73, SH: 73, F: 160, UA: 0, FA: 270, UA2: 180, FA2: 180 },
+    cues: ['Elbow under your shoulder', 'Lift your hips into a straight line', 'Hold without letting them sag'],
+  },
+  deadBug: {
+    muscles: ['Core'],
+    a: { anchor: 'hip', at: [110, 166], T: 270, UA: 180, FA: 180, UA2: 180, FA2: 180, TH: 180, SH: 90, TH2: 180, SH2: 90 }, b: { anchor: 'hip', at: [110, 166], T: 270, UA: 255, FA: 255, UA2: 180, FA2: 180, TH: 180, SH: 90, TH2: 105, SH2: 100 },
+    cues: ['Lower back pressed into the floor', 'Reach one arm back and the opposite leg out', 'Return and switch sides'],
+  },
+  cableCrunch: {
+    muscles: ['Core'], kit: { cable: [130, 10], handle: true },
+    a: { anchor: 'foot', at: [60, 172], T: 165, TH: 0, SH: -90, F: 200, rel: true, UA: 140, FA: 250 }, b: { anchor: 'foot', at: [60, 172], T: 80, TH: 0, SH: -90, F: 200, rel: true, UA: 140, FA: 250 },
+    cues: ['Kneel, rope held by your head', 'Curl your ribs down towards your hips', 'Keep your hips still'],
+  },
+  hangingRaise: {
+    muscles: ['Core'], also: ['Hip flexors'], kit: { pullbar: true },
+    a: { anchor: 'hand', at: [100, 8], T: 180, UA: 180, FA: 180, TH: 0, SH: 0 }, b: { anchor: 'hand', at: [100, 8], T: 180, UA: 180, FA: 180, TH: 92, SH: 92 },
+    cues: ['Hang still, no swinging', 'Lift your legs to hip height', 'Lower slowly'],
+  },
+  captainsChair: {
+    muscles: ['Core'], also: ['Hip flexors'], kit: { bench: true, forearmPad: true },
+    a: { anchor: 'hand', at: [122, 96], T: 180, UA: 0, FA: 90, TH: 0, SH: 0 }, b: { anchor: 'hand', at: [122, 96], T: 180, UA: 0, FA: 90, TH: 95, SH: 20 },
+    cues: ['Forearms on the pads, back against the rest', 'Raise your knees or legs to hip height', 'Lower without swinging'],
+  },
+  abMachine: {
+    muscles: ['Core'], kit: { bench: true, seat: true, handle: true },
+    a: { anchor: 'hip', at: [90, 140], T: 185, TH: 90, SH: 0, rel: true, UA: 25, FA: 150 }, b: { anchor: 'hip', at: [90, 140], T: 135, TH: 90, SH: 0, rel: true, UA: 25, FA: 150 },
+    cues: ['Feet hooked, hands on the handles', 'Crunch your chest towards your hips', 'Return slowly'],
+  },
+  pallof: {
+    view: 'front', muscles: ['Core'], kit: { cableSide: [190, 80], handle: true },
+    a: { abd: 30, bend: 100, adduct: 0.5 }, b: { abd: 80, bend: 0, adduct: 1 },
+    cues: ['Stand side-on to the cable, handle at your chest', 'Press straight out and don’t let it twist you', 'Hold, then bring it back'],
+  },
+  twist: {
+    muscles: ['Core'],
+    a: { anchor: 'hip', at: [90, 170], T: 215, TH: 128, SH: 65, UA: 95, FA: 40 }, b: { anchor: 'hip', at: [90, 170], T: 215, TH: 128, SH: 65, UA: 130, FA: 90 },
+    cues: ['Sit leaning back, feet up or on the floor', 'Turn your shoulders side to side', 'Move slowly, keep your chest up'],
+  },
+  hollow: {
+    muscles: ['Core'], hold: true,
+    a: { anchor: 'hip', at: [110, 170], T: 262, UA: 262, FA: 262, TH: 82, SH: 82, F: 170 }, b: { anchor: 'hip', at: [110, 170], T: 260, UA: 260, FA: 260, TH: 84, SH: 84, F: 170 },
+    cues: ['Lower back pressed into the floor', 'Arms overhead, legs straight and low', 'Hold the banana shape'],
+  },
+  abWheel: {
+    muscles: ['Core'], also: ['Back', 'Shoulders'], kit: { wheel: true },
+    a: { anchor: 'foot', at: [55, 172], T: 120, TH: -30, SH: -90, F: 200, UA: 10, FA: 10 }, b: { anchor: 'foot', at: [55, 172], T: 100, TH: -70, SH: -90, F: 200, UA: 90, FA: 90 },
+    cues: ['Kneel, hands on the wheel under your shoulders', 'Roll out as far as you can with a flat back', 'Pull back using your abs'],
+  },
+  farmer: {
+    muscles: ['Traps', 'Core'], kit: { dumbbell: true },
+    a: { ...STAND, TH: 14, SH: 4, TH2: -14, SH2: -6, UA: 0, FA: 0 }, b: { ...STAND, TH: -14, SH: -6, TH2: 14, SH2: 4, UA: 0, FA: 0 },
+    cues: ['Heavy weight in each hand', 'Stand tall, shoulders back', 'Walk with short, steady steps'],
+  },
+  run: {
+    muscles: ['Heart and lungs', 'Quads', 'Calves'], also: ['Hamstrings', 'Glutes'], kit: { treadmill: true },
+    a: { anchor: 'hip', at: [95, 100], T: 172, TH: 35, SH: -30, TH2: -30, SH2: -95, UA: 35, FA: 120, UA2: -35, FA2: 60 },
+    b: { anchor: 'hip', at: [95, 100], T: 172, TH: -30, SH: -95, TH2: 35, SH2: -30, UA: -35, FA: 60, UA2: 35, FA2: 120 },
+    cues: ['Start with 5 minutes of brisk walking', 'Run tall, short quick steps, land under your hips', 'Easy pace: you should be able to talk in short sentences'],
+  },
+  walk: {
+    muscles: ['Heart and lungs', 'Calves'], also: ['Quads', 'Glutes'], kit: { treadmill: true },
+    a: { anchor: 'hip', at: [95, 95], T: 178, TH: 20, SH: 0, TH2: -20, SH2: -10, UA: -20, FA: -10, UA2: 20, FA2: 30 },
+    b: { anchor: 'hip', at: [95, 95], T: 178, TH: -20, SH: -10, TH2: 20, SH2: 0, UA: 20, FA: 30, UA2: -20, FA2: -10 },
+    cues: ['Brisk pace, about 5 to 6 km/h', 'Swing your arms, don’t hold the rails', 'Stand tall and look ahead'],
+  },
+  legSwing: {
+    muscles: ['Glutes', 'Hamstrings'], also: ['Hip flexors'],
+    a: { anchor: 'foot2', at: [95, 172], T: 180, TH2: 0, SH2: 0, TH: 50, SH: 45, UA: 90, FA: 90 },
+    b: { anchor: 'foot2', at: [95, 172], T: 180, TH2: 0, SH2: 0, TH: -30, SH: -30, UA: 90, FA: 90 },
+    cues: ['Hold something for balance', 'Swing one leg forward and back, relaxed', 'Let the swing get a little bigger each time, then switch legs'],
+  },
+  armCircles: {
+    view: 'front', muscles: ['Shoulders'],
+    a: { abd: 78, bend: 0 }, b: { abd: 102, bend: 0 },
+    cues: ['Arms straight out to the sides', 'Draw small circles, getting bigger', '10 forwards, then 10 backwards'],
+  },
+  plank: {
+    muscles: ['Core'], also: ['Shoulders'], hold: true,
+    a: { anchor: 'hip', at: [104, 150], T: 265, TH: 72, SH: 72, F: 160, UA: 0, FA: 268 }, b: { anchor: 'hip', at: [104, 148], T: 265, TH: 73, SH: 72, F: 160, UA: 0, FA: 268 },
+    cues: ['Elbows under shoulders', 'Body in a straight line, squeeze your glutes', 'Breathe; stop if your hips sag'],
+  },
+};
+// Which move each exercise is. Variants share a move with different kit.
+const MOVE_OF = {
+  'back squat': 'squat', 'front squat': 'squat', 'hack squat machine': 'squat', 'smith machine squat': 'squat', 'goblet squat': ['squat', { bar: null, dumbbell: true }], 'pendulum squat': 'squat',
+  'romanian deadlift': 'hinge', 'dumbbell romanian deadlift': ['hinge', { bar: null, dumbbell: true }], 'stiff leg deadlift': 'hinge', 'deadlift': 'hinge', 'good morning': ['hinge', { bar: 'back' }],
+  'leg press': 'legPress', 'seated leg curl': 'legCurl', 'leg extension': 'legExt',
+  'standing calf raise': 'calfRaise',
+  'barbell bench press': 'bench', 'smith machine bench press': 'bench', 'dumbbell bench press': ['bench', { bar: null, dumbbell: true }], 'close grip bench press': ['bench', null, ['Triceps', 'Chest']],
+  'incline dumbbell press': 'incline', 'incline barbell bench press': ['incline', { dumbbell: false, bar: 'hand' }],
+  'cable fly': 'fly', 'pec deck': ['fly', { cables: null, handle: false, pads: true }], 'dumbbell fly': ['fly', { cables: null, handle: false, dumbbell: true }], 'low to high cable fly': 'fly',
+  'chest dip': 'dip', 'tricep dip': ['dip', null, ['Triceps', 'Chest']],
+  'rope pushdown': 'pushdown', 'tricep pushdown': 'pushdown',
+  'overhead cable tricep extension': 'overheadExt', 'overhead dumbbell tricep extension': ['overheadExt', { cable: null, handle: false, dumbbell: true }],
+  'lat pulldown': 'pulldown', 'close grip lat pulldown': 'pulldown',
+  'barbell row': 'row', 't-bar row': 'row', 'single arm dumbbell row': ['row', { bar: null, dumbbell: true }],
+  'seated cable row': 'cableRow', 'seated row machine': 'cableRow',
+  'straight arm pulldown': 'straightArm',
+  'ez bar curl': 'curl', 'barbell curl': 'curl', 'dumbbell curl': ['curl', { bar: null, dumbbell: true }], 'hammer curl': 'hammer', 'cable curl': ['curl', { bar: 'line', cable: [150, 168] }],
+  'overhead press': 'ohp', 'dumbbell shoulder press': ['ohp', { bar: null, dumbbell: true }],
+  'dumbbell lateral raise': 'lateral', 'cable lateral raise': ['lateral', { dumbbell: false, handle: true, cables: 170 }], 'lateral raise machine': ['lateral', { dumbbell: false, pads: true }],
+  'arnold press': 'arnold', 'reverse pec deck': 'reverseFly', 'rear delt fly': ['reverseFly', { handle: false, dumbbell: true }],
+  'face pull': 'facePull', 'shrug': 'shrug', 'plank hold': 'plank',
+  'treadmill run': 'run', 'treadmill intervals': ['run', null, null, { cues: ['Warm up with 5 minutes of walking first', 'Run fast for the time shown, then walk the same time', 'Fast means hard but steady, not a flat-out sprint'] }],
+  'treadmill walk': 'walk', 'incline treadmill walk': ['walk', null, ['Heart and lungs', 'Glutes', 'Calves'], { a: { T: 172 }, b: { T: 172 }, cues: ['Set the incline, about 8 to 12 percent', 'Don’t hold the rails: slow down instead', 'Push through your heels, lean slightly forward'] }],
+  'leg swing': 'legSwing', 'arm circles': 'armCircles',
+  'bodyweight squat': ['squat', { bar: null }, null, { a: { UA: 90, FA: 90 }, b: { UA: 90, FA: 90 }, also: [], cues: ['Arms out in front for balance', 'Sit down as low as is comfortable', 'Slow and easy, it’s a warm-up'] }],
+  'band pull apart': ['reverseFly', { handle: false }, null, { cues: ['Hold a light band at chest height, arms straight', 'Pull it apart until it touches your chest', 'Squeeze your shoulder blades, return slowly'] }],
+  'dead hang': ['pullUp', null, ['Back', 'Shoulders'], { hold: true, b: { T: 180, UA: 180, FA: 180, TH: -8, SH: -70 }, cues: ['Grip the bar, arms straight', 'Relax and let your shoulders stretch', 'Hold for the time, breathing slowly'] }],
+  'chest press machine': 'chestPress', 'incline chest press machine': ['chestPress', null, null, { a: { UA: -30, FA: 115 }, b: { UA: 115, FA: 115 } }],
+  'push up': 'pushUp', 'pull up': 'pullUp', 'chin up': 'pullUp', 'assisted pull up': 'pullUp',
+  'single arm lat pulldown': ['pulldown', { bar: null, handle: true }],
+  'chest supported row': 'chestRow', 'back extension': 'backExt', 'rack pull': ['hinge', null, ['Back', 'Glutes'], { b: { T: 128, TH: 12 } }],
+  'shoulder press machine': 'machinePress', 'front raise': 'frontRaise', 'upright row': 'uprightRow',
+  'incline dumbbell curl': 'inclineCurl', 'preacher curl': 'preacher', 'bayesian cable curl': 'bayesian',
+  'skull crusher': 'skull', 'dip machine': 'dipMachine',
+  'bulgarian split squat': 'splitSquat', 'walking lunge': 'lunge', 'reverse lunge': 'lunge', 'step up': 'stepUp',
+  'lying leg curl': 'lyingCurl', 'standing leg curl': 'standingCurl', 'nordic curl': 'nordic',
+  'cable pull through': ['hinge', { bar: null, cable: [14, 168], handle: true }, ['Glutes', 'Hamstrings']],
+  'hip thrust': 'hipThrust', 'hip thrust machine': ['hipThrust', { bar: 'hip' }], 'glute bridge': 'bridge', 'cable glute kickback': 'kickback',
+  'hip abduction machine': 'abduction', 'hip adduction machine': 'adduction', 'kettlebell swing': 'kbSwing',
+  'seated calf raise': 'seatedCalf', 'leg press calf raise': ['legPress', null, ['Calves'], { a: { TH: 116, SH: 114, F: 196 }, b: { F: 236 }, also: [] }],
+  'side plank': 'sidePlank', 'dead bug': 'deadBug', 'cable crunch': 'cableCrunch', 'hanging leg raise': 'hangingRaise',
+  "captain's chair leg raise": 'captainsChair', 'ab crunch machine': 'abMachine', 'pallof press': 'pallof', 'russian twist': 'twist',
+  'hollow hold': 'hollow', 'ab wheel rollout': 'abWheel', "farmer's carry": 'farmer',
+};
+function figureFor(name) {
+  const key = String(name || '').replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase();
+  const m = MOVE_OF[key];
+  if (!m) return null;
+  const [id, kit, muscles, over = {}] = Array.isArray(m) ? m : [m];
+  const base = MOVES[id];
+  return { ...base, ...over, id, kit: { ...base.kit, ...(kit || {}) }, muscles: muscles || base.muscles,
+    a: { ...base.a, ...(over.a || {}) }, b: { ...base.b, ...(over.b || {}) } };
+}
+// The shapes for one frame. t runs 0..1 over one rep.
+function figureFrame(def, t) {
+  const e = def.hold ? 0 : (1 - Math.cos(t * 2 * Math.PI)) / 2;
+  const pulse = def.hold ? (1 - Math.cos(t * 2 * Math.PI)) / 2 : e;
+  return def.view ? frontShapes(def, e, pulse) : sideShapes(def, e, pulse);
+}
+
+function figureBox(def) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const take = (x, y, r = 0) => { x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r); };
+  [0, 0.25, 0.5].forEach(t => figureFrame(def, t).forEach(sh => {
+    if (sh.t === 'line' && sh.x1 > 8.5) { take(sh.x1, sh.y1, sh.sw / 2); take(sh.x2, sh.y2, sh.sw / 2); }
+    if (sh.t === 'circle' || sh.t === 'ellipse') take(sh.cx, sh.cy, sh.r || sh.rx);
+    if (sh.t === 'rect') { take(sh.x, sh.y); take(sh.x + sh.w, sh.y + sh.h); }
+  }));
+  y1 = Math.max(y1, FIG.ground + 2);
+  const size = Math.max(x1 - x0, y1 - y0) + 16, cx = (x0 + x1) / 2;
+  return [cx - size / 2, y1 + 6 - size, size, size];
+}
+
+// Draws one exercise figure and plays it on a loop (still, for reduced motion).
+function ExerciseFigure({ name, size = 240 }) {
+  const def = useMemo(() => figureFor(name), [name]);
+  const box = useMemo(() => def ? figureBox(def) : null, [def]);
+  const [t, setT] = useState(def && def.hold ? 0.5 : 0.5);
+  useEffect(() => {
+    if (!def || REDUCED()) return;
+    let raf, start = performance.now();
+    const loop = now => { setT(((now - start) / (def.hold ? 3200 : 2600)) % 1); raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [def]);
+  if (!def) return null;
+  const shapes = figureFrame(def, t);
+  return (
+    <svg viewBox={box.join(' ')} width={size} height={size} role="img" aria-label={`${name}: animated figure`} style={{ display: 'block', margin: '0 auto' }}>
+      {shapes.map((x, i) => {
+        if (x.t === 'line') return <line key={i} x1={x.x1} y1={x.y1} x2={x.x2} y2={x.y2} stroke={x.stroke} strokeWidth={x.sw} strokeLinecap="round" strokeDasharray={x.dash}/>;
+        if (x.t === 'circle') return <circle key={i} cx={x.cx} cy={x.cy} r={x.r} fill={x.fill || 'none'} stroke={x.stroke} strokeWidth={x.sw}/>;
+        if (x.t === 'ellipse') return <ellipse key={i} cx={x.cx} cy={x.cy} rx={x.rx} ry={x.ry} transform={x.transform} fill={x.fill} opacity={x.opacity}/>;
+        if (x.t === 'rect') return <rect key={i} x={x.x} y={x.y} width={x.w} height={x.h} rx={x.rx || 0} fill={x.fill}/>;
+        return <path key={i} d={x.d} fill={x.fill} stroke={x.stroke} strokeWidth={x.sw} strokeLinejoin="round"/>;
+      })}
+    </svg>
+  );
+}
+
+function HowToSheet({ name, onClose }) {
+  const def = figureFor(name);
+  const title = String(name).replace(/\s*\(.*\)\s*$/, '');
+  if (!def) return null;
+  return (
+    <Sheet onClose={onClose} label={`How to do ${title}`} tall>
+      <div className="sheet-title">{title}</div>
+      <div className="sheet-scroll">
+        <div className="howto-fig"><ExerciseFigure name={name}/></div>
+        <div className="coach-lab">Works</div>
+        <div className="howto-muscles">
+          {def.muscles.map(m => <span key={m} className="mus main">{m}</span>)}
+          {(def.also || []).filter(m => !def.muscles.includes(m)).map(m => <span key={m} className="mus">{m}</span>)}
+        </div>
+        <div className="coach-lab">How to do it</div>
+        <ol className="howto-cues">{def.cues.map((c, i) => <li key={i}>{c}</li>)}</ol>
+        <p className="coach-note">The bright orange muscles do most of the work; the faint ones help. A figure is a guide, not a coach: if it hurts, stop.</p>
+      </div>
+    </Sheet>
+  );
+}
+
+// ── Coach: what to do next, given how much energy is left ──
+// Uses Claude through /api/coach when it's set up on Vercel, and simple built-in rules otherwise.
+// Nothing here is stored: the energy check-in lives only as long as the sheet is open.
+const ENERGY_LEVELS = [
+  { v: 1, label: 'Empty' }, { v: 2, label: 'Low' }, { v: 3, label: 'OK' }, { v: 4, label: 'Good' }, { v: 5, label: 'Full' },
+];
+const COACH_MINUTES = [10, 20, 30, 45, 60];
+const DAY_MS = 86400000;
+
+function lastLoggedFor(sessions, name, excludeId) {
+  const last = lastEntryFor(sessions, name, excludeId);
+  if (!last) return null;
+  const timed = isTimed(name);
+  const top = last.sets.reduce((m, st) => {
+    const w = timed ? null : parseWeight(st.weight);
+    return w !== null && (m.w === null || w > m.w) ? { w, r: st.reps } : m;
+  }, { w: null, r: last.sets[0] && (timed ? setSecs(last.sets[0]) : last.sets[0].reps) });
+  return { date: last.date, weightKg: top.w, reps: parseInt(top.r, 10) || null, sets: last.sets.length };
+}
+
+function coachContext(session, sessions, planList, library) {
+  const muscleOf = name => (library.find(l => l.id === canonId(name)) || {}).muscle || inferMuscle(name) || 'Other';
+  const since = Date.now() - 14 * DAY_MS;
+  const recent = sortSessions(sessions).filter(s => s.id !== session.id && new Date(s.date).getTime() >= since).map(s => ({
+    date: s.date, session: s.day || null,
+    exercises: s.exercises.filter(e => e.sets.some(st => st.done)).map(e => ({ exercise: e.exercise, muscle: muscleOf(e.exercise), sets: e.sets.filter(st => st.done).length })),
+  })).filter(s => s.exercises.length);
+  const today = session.exercises.map(e => ({
+    exercise: e.exercise, muscle: muscleOf(e.exercise), setsDone: e.sets.filter(st => st.done).length, setsTotal: e.sets.length,
+  }));
+  const fullyDone = new Set(session.exercises.filter(e => e.sets.length && e.sets.every(st => st.done)).map(e => canonId(e.exercise)));
+  const plannedLeft = planList.filter(p => !fullyDone.has(canonId(p.exercise)))
+    .map(p => ({ exercise: p.exercise, muscle: muscleOf(p.exercise), sets: p.sets || null, reps: p.reps || null, weight: p.weight || null }));
+  const names = [...new Set([...plannedLeft.map(p => p.exercise), ...recent.flatMap(s => s.exercises.map(e => e.exercise)), ...today.map(t => t.exercise)])];
+  const lastTime = {};
+  names.forEach(n => { const l = lastLoggedFor(sessions, n, session.id); if (l) lastTime[n] = l; });
+  return {
+    today: todayISO(), sessionName: session.day || null, minutesIn: session.startedAt ? Math.round((Date.now() - session.startedAt) / 60000) : null,
+    doneToday: today, plannedLeft, recent, lastTime,
+    library: library.map(l => l.name),
+    libraryDetail: library.map(l => ({ name: l.name, muscle: l.muscle, equip: l.equip, timed: l.timed })),
+  };
+}
+
+// The built-in coach: plain rules, no network.
+function localCoach(ctx, energy, minutes) {
+  if (energy <= 1) return { headline: 'You’re running on empty. Call it a day: drink some water, eat well and come back fresh.', stop: true, suggestions: [] };
+  const sets = energy <= 2 ? 2 : energy >= 5 ? 4 : 3;
+  const perEx = sets * 2.5;
+  const maxEx = Math.max(1, Math.min({ 2: 1, 3: 2, 4: 3, 5: 4 }[energy], Math.floor(minutes / perEx)));
+  const now = Date.now();
+  const lastHit = {};
+  ctx.recent.forEach(s => s.exercises.forEach(e => { lastHit[e.muscle] = Math.max(lastHit[e.muscle] || 0, new Date(s.date).getTime()); }));
+  const todayMuscles = new Set(ctx.doneToday.filter(t => t.setsDone > 0).map(t => t.muscle));
+  const used = new Set(ctx.doneToday.map(t => canonId(t.exercise)));
+  const out = [];
+  const push = (name, why, planReps, planW) => {
+    if (out.length >= maxEx || used.has(canonId(name))) return;
+    used.add(canonId(name));
+    const last = ctx.lastTime[name];
+    const timed = isTimed(name);
+    let w = last && last.weightKg !== null ? last.weightKg : parseWeight(planW);
+    if (w !== null && energy <= 2) w = easeWeight(w);
+    const reps = parseInt(planReps, 10) || (last && last.reps) || (timed ? 30 : 10);
+    out.push({ exercise: name, sets, reps, weightKg: timed ? null : w, why });
+  };
+  // What today's plan still has, unless energy is low and it's a heavy barbell lift.
+  ctx.plannedLeft.forEach(p => {
+    const d = ctx.libraryDetail.find(l => canonId(l.name) === canonId(p.exercise));
+    if (energy <= 2 && d && d.equip === 'Barbell') return;
+    push(p.exercise, 'Still in today’s plan.', p.reps, p.weight);
+  });
+  // Then the muscle that has rested longest, with kit that suits the energy.
+  const kit = energy <= 2 ? ['Machine', 'Cable'] : energy >= 4 ? ['Barbell', 'Dumbbell', 'Machine', 'Cable'] : ['Dumbbell', 'Machine', 'Cable'];
+  const fresh = ctx.libraryDetail
+    .filter(l => l.muscle && l.muscle !== 'Cardio' && !l.warmup && !todayMuscles.has(l.muscle) && kit.includes(l.equip) && (now - (lastHit[l.muscle] || 0)) > 2 * DAY_MS)
+    .sort((a, b) => (lastHit[a.muscle] || 0) - (lastHit[b.muscle] || 0) || kit.indexOf(a.equip) - kit.indexOf(b.equip) || (ctx.lastTime[b.name] ? 1 : 0) - (ctx.lastTime[a.name] ? 1 : 0));
+  const seenMuscle = new Set();
+  fresh.forEach(l => {
+    if (seenMuscle.has(l.muscle)) return;
+    seenMuscle.add(l.muscle);
+    const days = lastHit[l.muscle] ? Math.round((now - lastHit[l.muscle]) / DAY_MS) : null;
+    push(l.name, days ? `${l.muscle} last trained ${days} days ago.` : `${l.muscle} hasn’t been trained in the last two weeks.`);
+  });
+  const headline = energy === 2 ? 'Energy’s low, so keep it light: fewer sets and a little under last time.'
+    : energy === 3 ? 'Steady energy. A couple more exercises at your normal weights.'
+    : 'Plenty in the tank. Good time for the harder lifts.';
+  return { headline, stop: false, suggestions: out };
+}
+
+async function claudeCoach(ctx, energy, minutes) {
+  const key = localStorage.getItem(CLOUD_KEY_STORE);
+  const { libraryDetail, ...rest } = ctx;
+  const r = await fetch('/api/coach', { method: 'POST', headers: { 'content-type': 'application/json', 'x-backup-key': key || '' },
+    body: JSON.stringify({ ...rest, energy, minutesLeft: minutes }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Coach error ${r.status}`);
+  return j;
+}
+
+function CoachSheet({ session, sessions, planList, library, onAdd, onClose }) {
+  const [energy, setEnergy]   = useState(null);
+  const [minutes, setMinutes] = useState(30);
+  const [online, setOnline]   = useState(false);
+  const [busy, setBusy]       = useState(false);
+  const [result, setResult]   = useState(null);   // { headline, stop, suggestions, source }
+  const [added, setAdded]     = useState({});
+  const [showHow, setShowHow] = useState(null);
+
+  useEffect(() => {
+    if (!localStorage.getItem(CLOUD_KEY_STORE)) return;
+    fetch('/api/coach?ping=1', { cache: 'no-store' }).then(r => r.ok ? r.json() : { ok: false }).then(j => setOnline(!!j.ok)).catch(() => {});
+  }, []);
+
+  async function ask() {
+    haptic();
+    const ctx = coachContext(session, sessions, planList, library);
+    setBusy(true); setResult(null); setAdded({});
+    try {
+      if (online) { setResult({ ...(await claudeCoach(ctx, energy, minutes)), source: 'claude' }); return; }
+    } catch (e) {
+      setResult({ ...localCoach(ctx, energy, minutes), source: 'local', note: `Claude couldn’t answer (${e.message}), so these are the built-in suggestions.` });
+      return;
+    } finally { setBusy(false); }
+    setResult({ ...localCoach(ctx, energy, minutes), source: 'local' });
+  }
+
+  return (
+    <Sheet onClose={onClose} label="Coach" tall>
+      <div className="sheet-title">How much energy is left?</div>
+      <div className="sheet-sub">The coach looks at today and the last two weeks, then suggests what to do next.</div>
+      <div className="sheet-scroll">
+        <div className="chips" role="radiogroup" aria-label="Energy">
+          {ENERGY_LEVELS.map(l => <button key={l.v} role="radio" aria-checked={energy === l.v} className={`chip${energy === l.v ? ' on' : ''}`} onClick={() => { haptic(); setEnergy(l.v); setResult(null); }}>{l.label}</button>)}
+        </div>
+        <div className="coach-lab">Time left</div>
+        <div className="chips" role="radiogroup" aria-label="Time left">
+          {COACH_MINUTES.map(m => <button key={m} role="radio" aria-checked={minutes === m} className={`chip${minutes === m ? ' on' : ''}`} onClick={() => { haptic(); setMinutes(m); setResult(null); }}>{m === 60 ? '60+ min' : `${m} min`}</button>)}
+        </div>
+        <button className="btn btn-primary" style={{ marginTop: 18, width: '100%' }} disabled={!energy || busy} onClick={ask}>
+          {busy ? 'Thinking…' : 'Suggest what’s next'}
+        </button>
+        {result && (
+          <div className="coach-out">
+            <p className="coach-head">{result.headline}</p>
+            {result.note && <p className="coach-note">{result.note}</p>}
+            {result.suggestions.map((s, i) => (
+              <div key={i} className="coach-sug">
+                <div>
+                  <b>{s.exercise}</b>
+                  <span>{s.sets} × {s.reps}{isTimed(s.exercise) ? ' sec' : ''}{s.weightKg ? ` at ${fmtNum(s.weightKg)} kg` : ''}</span>
+                  <span className="coach-why">{s.why}</span>
+                </div>
+                {figureFor(s.exercise) && <button className="btn btn-secondary btn-sm" onClick={() => setShowHow(s.exercise)}>How</button>}
+                <button className="btn btn-secondary btn-sm" disabled={added[i]} onClick={() => { onAdd(s); setAdded(a => ({ ...a, [i]: true })); }}>{added[i] ? 'Added' : 'Add'}</button>
+              </div>
+            ))}
+            {showHow && <HowToSheet name={showHow} onClose={() => setShowHow(null)}/>}
+            <p className="coach-note">{result.source === 'claude' ? 'Suggested by Claude.' : 'Built-in suggestions. Turn on online backup and add a Claude API key on Vercel for Claude’s.'} Listen to your body: stop if anything hurts.</p>
+          </div>
+        )}
+      </div>
+    </Sheet>
+  );
+}
+
+// ── Warm-up ──
+// A short warm-up picked from what's in today's session, plus ramp-up sets for the first heavy lift.
+const WARMUPS = {
+  pulse: ['Treadmill Walk', '5 min, brisk'],
+  legs:  [['Leg Swing', '10 each leg'], ['Bodyweight Squat', '10 slow'], ['Glute Bridge', '10'], ['Walking Lunge', '6 each leg']],
+  push:  [['Arm Circles', '10 each way'], ['Band Pull Apart', '15'], ['Push Up', '8 easy']],
+  pull:  [['Arm Circles', '10 each way'], ['Band Pull Apart', '15'], ['Dead Hang', '20 sec']],
+  core:  [['Dead Bug', '6 each side']],
+  run:   [['Leg Swing', '10 each leg'], ['Bodyweight Squat', '10 slow'], ['Walking Lunge', '6 each leg']],
+};
+const WARM_GROUP = { Quads: 'legs', Hamstrings: 'legs', Glutes: 'legs', Calves: 'legs', Chest: 'push', Shoulders: 'push', Triceps: 'push', Back: 'pull', Biceps: 'pull', Core: 'core', Cardio: 'run' };
+function muscleOf(name, library) {
+  const id = canonId(name);
+  const hit = (library || []).find(l => canonId(l.name) === id) || BUILTIN_BY_ID.get(id);
+  return hit ? hit.muscle : null;
+}
+function warmUpFor(names, library, sessions, planList) {
+  const groups = [];
+  names.forEach(n => { const g = WARM_GROUP[muscleOf(n, library)]; if (g && !groups.includes(g)) groups.push(g); });
+  if (!groups.length) return null;
+  const cardio = groups[0] === 'run';
+  const out = cardio ? [] : [WARMUPS.pulse];
+  groups.forEach(g => WARMUPS[g].forEach(m => { if (!out.some(o => o[0] === m[0])) out.push(m); }));
+  // Ramp up to the first weighted lift: about 50%, 70% and 85% of the working weight.
+  let ramp = null;
+  const first = names.find(n => !isTimed(n) && ['Barbell', 'Dumbbell', 'Machine', 'Cable'].includes(equipOf(n) || (BUILTIN_BY_ID.get(canonId(n)) || {}).equip));
+  if (first) {
+    const planEx = (planList || []).find(p => canonId(p.exercise) === canonId(first));
+    const planW = planEx ? parseWeight(planEx.weight) : null;
+    const last = lastLoggedFor(sessions, first);
+    const w = planW || (last && last.weightKg);
+    const r = x => x >= 20 ? Math.round(x / 2.5) * 2.5 : Math.round(x);
+    ramp = { name: first, sets: w && w >= 20 ? [[r(w * 0.5), 8], [r(w * 0.7), 5], [r(w * 0.85), 2]] : null };
+  }
+  return { moves: out.slice(0, cardio ? 3 : 5), ramp, cardio };
+}
+
+// The warm-up has its own page, opened from a button at the top of a workout.
+function WarmUpButton({ names, library, onOpen, label }) {
+  const w = warmUpFor(names, library, [], []);
+  if (!w) return null;
+  return (
+    <button className="row warm-btn" onClick={() => { haptic(); onOpen(); }}>
+      <span><b>{label || 'Warm up'}</b><small>{w.moves.length} moves, about {w.cardio ? 4 : 8} min</small></span><IconRight size={16}/>
+    </button>
+  );
+}
+
+function WarmUpPage({ day, names, library, sessions, planList, onHowTo, onDone, onBack, backLabel, doneLabel }) {
+  const w = warmUpFor(names, library, sessions, planList);
+  if (!w) return null;
+  return (
+    <div className="view-enter session warm-page">
+      <div className="session-top"><button className="back-btn" onClick={onBack}><IconLeft/> {backLabel || day || 'Workout'}</button></div>
+      <div className="page-title">Warm up</div>
+      <p className="meta">About {w.cardio ? 4 : 8} minutes for {day || 'this workout'}. Easy effort: you’re getting warm, not tired. Tap a move for tips.</p>
+      {w.moves.map(([n, dose]) => (
+        <button key={n} className="warm-move" onClick={() => { haptic(); onHowTo(n); }} aria-label={`${n}, ${dose}. Tips`}>
+          <span className="wm-fig">{figureFor(n) && <ExerciseFigure name={n} size={96}/>}</span>
+          <span className="wm-txt"><b>{n}</b><small>{dose}</small></span>
+          <IconRight size={16}/>
+        </button>
+      ))}
+      {w.ramp && (
+        <p className="warm-ramp">Then ramp up on {w.ramp.name.replace(/\s*\(.*\)\s*$/, '')}: {w.ramp.sets
+          ? w.ramp.sets.map(([kg, reps]) => `${fmtNum(kg)} kg × ${reps}`).join(', ') + ', then your working sets.'
+          : '2 or 3 lighter sets, adding weight each time, before your working sets.'}</p>
+      )}
+      <button className="btn btn-primary now cta" style={{ marginTop: 16 }} onClick={() => { haptic(); onDone(); }}>{doneLabel || 'Done, start the workout'}</button>
+    </div>
+  );
+}
+
 function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, onBar, onChange, onSave, onDiscard, onBack, onCreateExercise, onSetRest, onPlanSwap, toast }) {
   const [picker,   setPicker]   = useState(null);   // { mode: 'add' } | { mode: 'swap', idx }
   const [menu,     setMenu]     = useState(false);  // session options
   const [exMenu,   setExMenu]   = useState(null);   // index of the exercise whose options are open
   const [confirm,  setConfirm]  = useState(null);   // 'discard' | 'reset' | 'remove'
   const [swapAsk,  setSwapAsk]  = useState(null);   // { from, to }
+  const [coach,    setCoach]    = useState(false);  // the coach sheet
+  const [howTo,    setHowTo]    = useState(null);   // exercise name whose how-to is open
+  const [warmHidden, setWarmHidden] = useState(false);   // set once the warm-up is done
+  const [warmOpen,   setWarmOpen]   = useState(false);   // the warm-up page
+  const [bestPop,    setBestPop]    = useState(null);    // { name, set, gain }: a new best, shown for a few seconds
+  const bestTimer = useRef(null);
+  useEffect(() => () => clearTimeout(bestTimer.current), []);
   const [openOverride, setOpenOverride] = useState({});   // { [idx]: true | false } set by hand
   const [glow,     setGlow]     = useState(null);   // exercise just finished: holds a beat, then folds
   const [focus,    setFocus]    = useState(null);   // { ex, set } chosen by hand or by the last tick; null = the next set due
@@ -3627,7 +4717,11 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
     if (want) { const j = dueIn(i); setFocus(j >= 0 ? { ex: i, set: j } : null); }
     else if (focus && focus.ex === i) setFocus(null);
   }
-  function ticked(i, j, finishes, isBest, nextSet) {
+  function ticked(i, j, finishes, isBest, nextSet, bestInfo) {
+    if (bestInfo) {
+      setBestPop(bestInfo);
+      clearTimeout(bestTimer.current); bestTimer.current = setTimeout(() => setBestPop(null), 3500);
+    }
     if (!finishes) { setFocus(nextSet >= 0 ? { ex: i, set: nextSet } : null); return; }
     // The exercise is finished: hold it open for a beat (longer if the last set was a best, so the line can be read), then fold.
     setFocus(null); setGlow(i);
@@ -3640,9 +4734,9 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
     requestAnimationFrame(() => document.getElementById(`ex-${i}`)?.scrollIntoView({ behavior: REDUCED() ? 'auto' : 'smooth', block: 'start' }));
   }
   function patchAt(i, fn) { onChange(s => ({ ...s, exercises: s.exercises.map((e, k) => k === i ? fn(e) : e) })); }
-  function addExercise(name) {
+  function addExercise(name, sets) {
     const lastE = lastEntryFor(sessions, name, session.id);
-    const n = Math.max(lastE ? lastE.sets.length : 3, 1);
+    const n = Math.max(sets || (lastE ? lastE.sets.length : 3), 1);
     const at = exs.length;
     onChange(s => ({ ...s, exercises: [...s.exercises, { exercise: name, sets: Array.from({ length: n }, () => blankSet(name)) }] }));
     setTimeout(() => { haptic(); setOpenOverride(o => ({ ...o, [at]: true })); setFocus({ ex: at, set: 0 });
@@ -3677,6 +4771,14 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
     return `${lit.ex === lastEx ? `Set ${lit.set + 1}` : e.exercise.replace(/\s*\(.+\)\s*$/, '')}${what ? `, ${what}` : ''}`;
   })();
 
+  if (warmOpen) return (
+    <>
+      <WarmUpPage day={session.day} names={exs.map(e => e.exercise)} library={library} sessions={sessions} planList={planList}
+        onHowTo={setHowTo} onBack={() => setWarmOpen(false)} onDone={() => { setWarmOpen(false); setWarmHidden(true); window.scrollTo(0, 0); }}/>
+      {howTo && <HowToSheet name={howTo} onClose={() => setHowTo(null)}/>}
+    </>
+  );
+
   return (
     <div className="view-enter session">
       <div className="session-top">
@@ -3710,6 +4812,10 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
       </div>
       {ease && isToday && <div className="ease-note">Easing back in. Suggested weights are about 10% lighter than last time.</div>}
 
+      {isToday && !warmHidden && exs.length > 0 && !exs.some(e => e.sets.some(st => st.done)) && (
+        <WarmUpButton names={exs.map(e => e.exercise)} library={library} onOpen={() => { setWarmOpen(true); window.scrollTo(0, 0); }}/>
+      )}
+
       {!exs.length && (
         <div className="empty"><h2>No exercises yet</h2><p>Add the first one to start logging.</p></div>
       )}
@@ -3720,10 +4826,12 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
           focusSet={lit && lit.ex === i ? lit.set : null} resting={resting}
           onChange={onChange} onOpen={openEx} onTicked={ticked}
           onFocus={(ex, set) => setFocus({ ex, set })}
-          onSwap={idx => setPicker({ mode: 'swap', idx })} onMenu={idx => { setConfirm(null); setExMenu(idx); }}/>
+          onSwap={idx => setPicker({ mode: 'swap', idx })} onMenu={idx => { setConfirm(null); setExMenu(idx); }}
+          onHowTo={idx => setHowTo(exs[idx].exercise)}/>
       ))}
 
       <button className="add-ex" onClick={() => { haptic(); setPicker({ mode: 'add' }); }}><IconPlus size={16}/> Add an exercise</button>
+      {isToday && <button className="add-ex coach-btn" onClick={() => { haptic(); setCoach(true); }}>Not sure what’s next? Ask the coach</button>}
       {/* One Finish: the red pill in the header card. When every set is done the same action is also offered here, where the list ends. */}
       {isToday && everythingDone && <button className="btn btn-primary finish now" onClick={onSave}>Finish session</button>}
       {rest !== 'off' && <div style={{ height: 120 }} aria-hidden="true"/>}
@@ -3780,6 +4888,19 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
             )}
           </div>
         </Sheet>
+      )}
+
+      {howTo && <HowToSheet name={howTo} onClose={() => setHowTo(null)}/>}
+      {bestPop && (
+        <button className="best-pop" role="status" onClick={() => setBestPop(null)}>
+          <span className="bp-lab">New best</span>
+          <b>{bestPop.name}</b>
+          <span>{bestPop.set}, {bestPop.gain}</span>
+        </button>
+      )}
+      {coach && (
+        <CoachSheet session={session} sessions={sessions} planList={planList} library={library} onClose={() => setCoach(false)}
+          onAdd={sug => { addExercise(sug.exercise, sug.sets); toast(`Added ${sug.exercise}`); }}/>
       )}
 
       {swapAsk && (
@@ -3886,7 +5007,7 @@ function LoggedPicker({ sessions, onPick, onClose, title = 'Pick an exercise', e
       <div className="sheet-scroll">
         {items.map(h => (
           <button key={h.id} className="result" onClick={() => onPick(h.name)}>
-            <span className="eq"><EquipIcon kind={inferEquip(h.name)}/></span>
+            <span className="eq"><EquipIcon kind={inferEquip(h.name)} name={h.name}/></span>
             <div><div className="a">{highlight(h.name, q)}</div>{h.spellings.size > 1 && <div className="b">Also logged as {[...h.spellings].filter(s => s !== h.name).slice(0, 2).join(', ')}</div>}</div>
             <div className="k">{h.best !== null ? `Best ${fmtVal(h.best, h.timed)}` : ''}<br/>{h.count} session{h.count === 1 ? '' : 's'}</div>
           </button>
@@ -3931,7 +5052,7 @@ function ProgressView({ sessions, lastMonth, onOpenReport }) {
       {exercise && (
         <div className="graph-card">
           <div className="graph-top">
-            <div className="label">{timed ? 'Longest hold each session' : graphType === 'weight' ? 'Top weight' : 'Volume'}</div>
+            <div className="label">{timed ? (isCardio(exercise) ? 'Longest time each session' : 'Longest hold each session') : graphType === 'weight' ? 'Top weight' : 'Volume'}</div>
             {!timed && (
               <div className="segmented">
                 <button className={graphType === 'weight' ? 'on' : ''} onClick={() => setGraphType('weight')}>Top weight</button>
@@ -4546,6 +5667,7 @@ const PLAN_PAGES = { goal: 'Bodyweight goal', import: 'Import a plan', backup: '
 
 function PlanView(p) {
   const { plan, prog, sessions, page, onPage, activeGoal } = p;
+  const [order, setOrder] = useState(null);   // session names while "Change order" is open
   const total  = getTotalProgrammeWeeks(plan);
   const active = !!prog && total > 0;
   const live   = active && prog.week <= total;
@@ -4579,6 +5701,8 @@ function PlanView(p) {
   }
 
   const names  = live ? sessionNames(plan, prog.week) : [];
+  const allNames = live ? allSessionNames(plan, prog.week) : [];
+  const extraDone = new Set(live ? weekSessions(sessions, plan, prog).map(s => s.day).filter(isOptionalDay) : []);
   const done   = live ? weekDoneNames(sessions, plan, prog) : new Set();
   const nextUp = live ? suggestOrder(names.filter(n => !done.has(n)), sessions)[0] : null;
   const weekPlan = live ? getPlanWeekData(plan, prog.week) : {};
@@ -4588,6 +5712,11 @@ function PlanView(p) {
   const blocks = p.goalHistory.length + p.progHistory.length;
   const latest = [...(p.bodyEntries || [])].sort((a, b) => a.date.localeCompare(b.date)).pop() || null;
   const goalPct = goalProgress(activeGoal, latest);
+  function moveSession(i, d) {
+    haptic();
+    const next = [...order]; [next[i], next[i + d]] = [next[i + d], next[i]];
+    setOrder(next); p.onReorder(next);
+  }
 
   return (
     <div className="view-enter plan">
@@ -4618,13 +5747,31 @@ function PlanView(p) {
         )}
       </section>
 
-      {names.length > 0 && (
+      {allNames.length > 0 && (
         <section className="sec wk-rows" data-sec="this week">
-          <div className="sec-top" style={{ marginBottom: 4 }}><h2 className="sec-h">This week</h2><span className="sec-side num">{done.size} of {names.length} done</span></div>
-          {names.map(n => (
-            <button key={n} className={`row${done.has(n) ? ' done' : ''}`} onClick={() => p.onEditSession(n)} aria-label={`Edit ${n}`}>
+          <div className="sec-top" style={{ marginBottom: 4 }}><h2 className="sec-h">This week</h2>
+            {allNames.length > 1
+              ? <button className="link-btn" onClick={() => { haptic(); setOrder(order ? null : allNames); }}>{order ? 'Done' : 'Change order'}</button>
+              : <span className="sec-side num">{done.size} of {names.length} done</span>}
+          </div>
+          {order ? (
+            <>
+              <p className="meta" style={{ margin: '0 0 8px' }}>Move sessions up or down to set the order of your days. This applies to every week of the programme.</p>
+              {order.map((n, i) => (
+                <div key={n} className="row reorder-row">
+                  <span>{n}</span>
+                  <div style={{ display: 'flex', gap: 4 }}>
+                    <button className="mini" onClick={() => moveSession(i, -1)} disabled={i === 0} aria-label={`Move ${n} up`}><IconUp/></button>
+                    <button className="mini" onClick={() => moveSession(i, 1)} disabled={i === order.length - 1} aria-label={`Move ${n} down`}><IconDown size={16}/></button>
+                  </div>
+                </div>
+              ))}
+              <button className="btn btn-secondary" style={{ marginTop: 8 }} onClick={() => { haptic(); const sh = [...order]; for (let k = sh.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [sh[k], sh[j]] = [sh[j], sh[k]]; } setOrder(sh); p.onReorder(sh); }}>Shuffle</button>
+            </>
+          ) : allNames.map(n => (
+            <button key={n} className={`row${done.has(n) || extraDone.has(n) ? ' done' : ''}`} onClick={() => p.onEditSession(n)} aria-label={`Edit ${n}`}>
               <span>{n}</span>
-              <em className={`st${done.has(n) ? ' done' : n === nextUp && !prog.paused ? ' next' : ''}`}>{done.has(n) && <IconCheck size={14}/>}{done.has(n) ? 'Done' : n === nextUp && !prog.paused ? 'Up next' : `${(weekPlan[n] || []).length} exercises`}</em>
+              <em className={`st${done.has(n) || extraDone.has(n) ? ' done' : n === nextUp && !prog.paused ? ' next' : ''}`}>{(done.has(n) || extraDone.has(n)) && <IconCheck size={14}/>}{done.has(n) || extraDone.has(n) ? 'Done' : n === nextUp && !prog.paused ? 'Up next' : isOptionalDay(n) ? 'Optional' : `${(weekPlan[n] || []).length} exercises`}</em>
               <IconRight size={16}/>
             </button>
           ))}
@@ -4948,6 +6095,11 @@ function App() {
     if (action === 'restart')     { setProg({ week: 1, weekSince: now, easeBack: false, paused: false }); pauseEnd(now); showToast('Back to week 1'); }
     if (action === 'repeatLast')  { setProg({ week: total, weekSince: now }); showToast(`Week ${total} again`); }
   }
+  // Session order is the key order inside each week of the plan, so reordering rewrites only that order.
+  function handleReorder(order) {
+    const next = renameSessions(plan, order.map(n => ({ from: n, to: n })));
+    savePlan(next); setPlan(next);
+  }
   function handlePlanSwap(name, fromEx, toEx) {
     const next = applySwap(plan, name, prog.week, fromEx, toEx);
     savePlan(next); setPlan(next);
@@ -5107,7 +6259,7 @@ function App() {
               lastMonth={sessions.some(s => ymOf(s.date) === lastMonth) ? lastMonth : null} onOpenReport={openReport}/>}
             {tab === 'plan' && <PlanView page={planPage} onPage={p => changeTab('plan', p)}
               plan={plan} prog={prog} sessions={sessions} bodyEntries={bodyEntries} activeGoal={activeGoal} goalHistory={goalHistory} progHistory={progHistory} aliases={aliases} cloud={cloud}
-              onEditSession={setEditing} onImport={handleImport} onUpdateGoal={handleUpdateGoal} onNewGoal={handleNewGoal}
+              onEditSession={setEditing} onReorder={handleReorder} onImport={handleImport} onUpdateGoal={handleUpdateGoal} onNewGoal={handleNewGoal}
               onMerge={handleMerge} onUnmerge={handleUnmerge} onRestored={handleRestored}
               onCloudKey={handleCloudKey} onCloudRestore={handleCloudRestore}
               onRemoveProgramme={handleRemoveProgramme} onDeleteAll={handleDeleteAll}/>}
