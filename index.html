@@ -499,6 +499,8 @@
     @keyframes bestIn { from { opacity: 0; transform: translate(-50%, -16px); } to { opacity: 1; transform: translate(-50%, 0); } }
     @media (prefers-reduced-motion: reduce) { .best-pop { animation: none; } }
     .session .pill.wide.long b { font-size: 17px; letter-spacing: -0.01em; white-space: nowrap; }
+    .builtin-plan { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; width: 100%; height: auto; padding: 14px 16px; margin-bottom: 8px; }
+    .builtin-plan span { font-size: 13px; font-weight: 400; line-height: 1.35; }
     .reorder-row { justify-content: space-between; cursor: default; }
     .mini { width: 44px; height: 44px; border-radius: 50%; background: var(--s2); color: var(--t2); display: flex; align-items: center; justify-content: center; }
     .mini:disabled { opacity: 0.3; }
@@ -2587,7 +2589,7 @@ function WeekRings({ done, total, vol, weeks }) {
     <div className="rings">
       {total > 0 && <RingStat frac={done / total} colour="var(--ring-a)" label={`${done} of ${total} sessions this week`} title="Sessions" sub="this week">{done}/{total}</RingStat>}
       <RingStat frac={pct === null ? 0 : pct / 100} colour="var(--ring-b)" label={pct === null ? 'No volume last week' : `Volume is ${pct}% of last week`} title="Volume" sub={pct === null ? 'nothing last week' : 'of last week'}>{pct === null ? '–' : `${pct}%`}</RingStat>
-      <RingStat frac={weeks / (weeks + 1)} colour="var(--ring-c)" label={`${weeks} weeks in a row`} title="Streak" sub={`${weeks + 1} weeks is next`}>{weeks}</RingStat>
+      <RingStat frac={weeks / (weeks + 1)} colour="var(--ring-c)" label={`${weeks} ${weeks === 1 ? "week" : "weeks"} in a row`} title="Streak" sub={weeks === 0 ? "1 week is next" : `${weeks + 1} weeks is next`}>{weeks}</RingStat>
     </div>
   );
 }
@@ -5360,6 +5362,10 @@ function renameSessions(plan, renames) {
   return next;
 }
 
+const BUILTIN_PLANS = [
+  { name: '4-day split', file: 'examples/4-day-split.csv', blurb: 'Legs, chest and triceps, back and biceps, shoulders, plus an optional run. 6 weeks.' },
+  { name: 'Starter programme', file: 'examples/starter-programme.csv', blurb: 'Two simple full-body workouts to alternate. 6 weeks.' },
+];
 function ImportCard({ plan, prog, onImport }) {
   const [over, setOver] = useState(false);
   const [status, setStatus] = useState(null);
@@ -5367,11 +5373,8 @@ function ImportCard({ plan, prog, onImport }) {
   const [pending, setPending] = useState(null);   // { parsed, wks, name }
   const fileRef = useRef();
   const total = getTotalProgrammeWeeks(plan);
-  function processFile(file) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      const parsed = parseCSV(e.target.result);
+  function processText(text, fileName) {
+      const parsed = parseCSV(text);
       const wks = getTotalProgrammeWeeks(parsed);
       if (!wks) { setStatus({ ok: false, msg: 'Couldn’t read that file. Check it matches the format below.' }); setShowFormat(true); return; }
       // Sessions aren't tied to days any more, so a plan named by weekday gets a name
@@ -5382,12 +5385,23 @@ function ImportCard({ plan, prog, onImport }) {
         const order = WEEK_ORDER.filter(d => names.includes(d));
         renamed = order.map((d, i, all) => ({ from: d, to: suggestSessionNames(parsed, all)[i] }));
       }
-      const guess = file.name.replace(/\.[^.]+$/, '').replace(/^\d{4}-\d{2}(-\d{2})?-?/, '').replace(/[-_]+/g, ' ').trim();
+      const guess = fileName.replace(/\.[^.]+$/, '').replace(/^\d{4}-\d{2}(-\d{2})?-?/, '').replace(/[-_]+/g, ' ').trim();
       setPending({ parsed, wks, renamed, name: guess ? guess.charAt(0).toUpperCase() + guess.slice(1) : `${wks}-week programme` });
       setStatus(null);
-    };
+  }
+  function processFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => processText(e.target.result, file.name);
     reader.onerror = () => setStatus({ ok: false, msg: 'Couldn’t read that file. Try again.' });
     reader.readAsText(file);
+  }
+  async function useBuiltIn(b) {
+    try {
+      const r = await fetch(b.file);
+      if (!r.ok) throw new Error();
+      processText(await r.text(), b.name);
+    } catch { setStatus({ ok: false, msg: 'Couldn’t load that plan. Check you’re online and try again.' }); }
   }
   const days = total ? Object.entries(plan[String(Math.min(prog?.week || 1, total))] || plan['1'] || {}) : [];
   return (
@@ -5434,6 +5448,16 @@ function ImportCard({ plan, prog, onImport }) {
         <span className="muted" style={{ fontSize: 14 }}>Tap to pick a CSV file. Your logs always stay.</span>
         <input ref={fileRef} type="file" accept=".csv,.txt,.md" style={{ display: 'none' }} onChange={e => { processFile(e.target.files[0]); e.target.value = ''; }}/>
       </div>
+      {!pending && (
+        <div className="builtin-plans">
+          <p className="faint" style={{ fontSize: 14, margin: '14px 0 8px' }}>Or start with a ready-made plan:</p>
+          {BUILTIN_PLANS.map(b => (
+            <button key={b.file} className="btn btn-secondary builtin-plan" onClick={() => useBuiltIn(b)}>
+              <b>{b.name}</b><span className="faint">{b.blurb}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <button className="link-btn" onClick={() => setShowFormat(!showFormat)}>{showFormat ? 'Hide the CSV format' : 'Show the CSV format'}</button>
       {showFormat && <>
         <div className="code">{`Week,Day,Exercise,Sets,Reps,Weight
