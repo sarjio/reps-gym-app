@@ -868,6 +868,27 @@
     .tag-accent { background: var(--now); color: #000; font-weight: 600; }
     .tag-done { background: var(--done-bg); color: var(--done-t); }
     .day-card .link-btn { margin-top: 14px; min-height: 44px; padding: 0 16px !important; border-radius: 99px; background: var(--s2); color: var(--t1); font-weight: 600; text-decoration: none; }
+    .train-sec { margin: 22px 4px 0; }
+    .wk-dots { display: flex; gap: 6px; margin: 12px 0 8px; }
+    .wk-dots span { flex: 1; height: 26px; border-radius: 8px; background: var(--s2); color: var(--t3); font-size: 13px; display: grid; place-items: center; }
+    .wk-dots span.past { background: var(--s3); color: var(--t2); }
+    .wk-dots span.now { background: var(--now); color: #000; font-weight: 600; }
+    .mus-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .mus-chips span { font-size: 13px; padding: 4px 10px; border-radius: 99px; background: var(--s2); color: var(--t2); }
+    .day-list { list-style: none; margin: 12px 0 0; padding: 0; }
+    .day-list li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+    .day-list .eq, .day-list .st { background: none !important; box-shadow: none !important; width: auto; height: auto; padding: 0 !important; }
+    .day-list .eq { color: var(--t3); display: grid; place-items: center; }
+    .day-list .nm { color: var(--t1); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .day-list .st { color: var(--t3); font-size: 14px; }
+    .more-btn { font-size: 14px; color: var(--t2); padding: 6px 0 0 36px; text-decoration: underline; }
+    .day-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 14px; }
+    .day-actions .btn { height: 48px; }
+    .day-actions .edit-btn { width: auto; padding: 0 20px; }
+    .day-card.day-done { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; width: 100%; padding: 14px 18px; text-align: left; color: var(--t3); }
+    .dd-tick { width: 32px; height: 32px; border-radius: 50%; background: var(--now); color: #000; display: grid; place-items: center; }
+    .dd-txt b { display: block; font-size: 17px; font-weight: 600; color: var(--t1); }
+    .dd-txt small { display: block; font-size: 14px; color: var(--t3); margin-top: 2px; }
     .train > .link-btn { display: flex; justify-content: center; width: 100%; min-height: 56px; margin-top: 12px; background: var(--s1); border-radius: 18px; color: var(--t1); font-size: 16px; text-decoration: none; }
     .resume-banner { background: var(--s1); border: 0; border-radius: 20px; padding: 12px 12px 12px 20px; margin: 12px 0 0; }
     .resume-banner span { color: var(--t2); }
@@ -3147,7 +3168,63 @@ function ProgrammeCompleteView({ plan, sessions, bodyEntries, planImportDate, pr
   );
 }
 
-function TrainView({ plan, sessions, prog, progHistory, bodyEntries, planImportDate, session, onResume, onStartSession, onOpenSession, onOpenPlan, onEditSession, onProgAction }) {
+// ── Train page helpers ──
+const shortName = n => String(n).replace(/\s*\(.*\)\s*$/, '');
+// Rough minutes for a planned session: work plus rest for each set, timed moves by their time.
+function sessionMinutes(list, restSecs) {
+  const secs = list.reduce((n, p) => {
+    const sets = parseInt(p.sets, 10) || 1;
+    return n + (isTimed(p.exercise) ? sets * ((parseFloat(p.reps) || 60) + 30) : sets * (40 + (restSecs || 90)));
+  }, 0);
+  return Math.max(5, Math.round(secs / 60 / 5) * 5);
+}
+function sessionMuscles(list) {
+  const out = [];
+  list.forEach(p => { const def = figureFor(p.exercise); (def && def.muscles ? def.muscles : [muscleOf(p.exercise)]).forEach(m => { if (m && m !== 'Cardio' && !out.includes(m)) out.push(m); }); });
+  return out;
+}
+function DayCard({ n, list, sessions, isDone, isNext, log, restSecs, onStart, onOpenLog, onEdit }) {
+  const [more, setMore] = useState(false);
+  const last = lastDoneDate(sessions, n);
+  const muscles = sessionMuscles(list);
+  const cardio = list.length > 0 && list.every(p => isCardio(p.exercise));
+  if (isDone && log) {
+    const t = sessionTotals(log);
+    return (
+      <button className="day-card tappable is-done day-done" onClick={() => { haptic(); onOpenLog(log); }}>
+        <span className="dd-tick"><IconCheck size={16}/></span>
+        <span className="dd-txt"><b>{n}</b><small>{fmtShort(log.date)} · {t.sets} sets{t.volume ? ` · ${t.volume >= 1000 ? `${fmtNum(Math.round(t.volume / 100) / 10)}k` : fmtNum(Math.round(t.volume))} kg` : ''}{t.mins ? ` · ${t.mins} min` : ''}</small></span>
+        <IconRight size={16}/>
+      </button>
+    );
+  }
+  const shown = more ? list : list.slice(0, 4);
+  return (
+    <div className={`day-card${isNext ? ' is-today' : ''}`}>
+      <div className="day-head">
+        <div>
+          <div className="day-name">{n}</div>
+          <div className="day-meta">{list.length} exercises · about {sessionMinutes(list, restSecs)} min · {last ? `last done ${fmtAgo(last)}` : 'not done yet'}</div>
+        </div>
+        {(isNext || isOptionalDay(n)) && <span className={`tag ${isNext ? 'tag-accent' : 'tag-quiet'}`}>{isNext ? 'Up next' : 'Optional'}</span>}
+      </div>
+      {muscles.length > 0 && !cardio && <div className="mus-chips">{muscles.slice(0, 5).map(m => <span key={m}>{m}</span>)}</div>}
+      <ul className="day-list">
+        {shown.map((p, i) => (
+          <li key={i}><span className="eq"><EquipIcon kind={equipOf(p.exercise)} name={p.exercise} size={18}/></span>
+            <span className="nm">{shortName(p.exercise)}</span><span className="st num">{p.sets} × {fmtDose(p.reps, isTimed(p.exercise))}</span></li>
+        ))}
+      </ul>
+      {list.length > 4 && <button className="more-btn" onClick={() => setMore(!more)}>{more ? 'Show less' : `and ${list.length - 4} more`}</button>}
+      <div className="day-actions">
+        <button className={`btn btn-sm ${isNext ? 'btn-primary now' : 'btn-secondary'}`} onClick={() => { haptic(); onStart(n); }}>Start {n.replace(/\s*\(optional\)\s*$/i, '')}</button>
+        <button className="btn btn-secondary btn-sm edit-btn" onClick={() => onEdit(n)} aria-label={`Edit ${n}`}>Edit</button>
+      </div>
+    </div>
+  );
+}
+
+function TrainView({ plan, sessions, prog, progHistory, bodyEntries, planImportDate, session, appPrefs, onResume, onStartSession, onOpenSession, onOpenPlan, onEditSession, onProgAction }) {
   const [menu, setMenu] = useState(false);
   const total = getTotalProgrammeWeeks(plan);
   const recent = sortSessions(sessions).reverse().slice(0, 8);
@@ -3158,7 +3235,7 @@ function TrainView({ plan, sessions, prog, progHistory, bodyEntries, planImportD
       {recent.map(s => (
         <button key={s.id} className="recent-row" onClick={() => onOpenSession(s)}>
           <span><b>{s.day}</b><small>{fmtShort(s.date)}</small></span>
-          <span className="faint">{s.exercises.length} exercises</span>
+          <span className="faint num">{(() => { const t = sessionTotals(s); return t.volume ? `${t.volume >= 1000 ? `${fmtNum(Math.round(t.volume / 100) / 10)}k` : fmtNum(Math.round(t.volume))} kg` : `${t.sets} sets`; })()}</span>
         </button>
       ))}
     </div>
@@ -3220,29 +3297,30 @@ function TrainView({ plan, sessions, prog, progHistory, bodyEntries, planImportD
         <div className="segs" style={{ margin: '4px 0 0' }}>
           {names.map(n => <div key={n} className="seg"><b><span style={{ width: done.has(n) ? '100%' : '0%' }}/></b></div>)}
         </div>
+        <div className="wk-dots" aria-label={`Week ${prog.week} of ${total}`}>
+          {Array.from({ length: total }, (_, i) => <span key={i} className={i + 1 < prog.week ? 'past' : i + 1 === prog.week ? 'now' : ''}>{i + 1}</span>)}
+        </div>
       </div>
       <Resume/>
 
-      {allSessionNames(plan, prog.week).map(n => {
-        const isDone = done.has(n) || (isOptionalDay(n) && doneList.some(s => s.day === n));
-        const log = doneList.filter(s => s.day === n).pop();
-        const isNext = n === nextUp && !prog.paused && !session;
-        return (
-          <div key={n} className={`day-card tappable${isNext ? ' is-today' : ''}${isDone ? ' is-done' : ''}`} role="button" style={{ cursor: 'pointer' }}
-            onClick={() => isDone ? onOpenSession(log) : onStartSession(n)}>
-            <div className="day-head">
-              <div>
-                <div className="day-name">{n}</div>
-                <div className="day-meta">{weekPlan[n].length} exercises · {lastDoneDate(sessions, n) ? `last done ${fmtAgo(lastDoneDate(sessions, n))}` : 'not done yet'}</div>
-              </div>
-              {isDone ? <span className="tag tag-done">Done <IconCheck size={15}/></span>
-                : <span className={`tag ${isNext ? 'tag-accent' : 'tag-quiet'}`}>{isNext ? 'Up next' : isOptionalDay(n) ? 'Optional' : 'Start'}</span>}
-            </div>
-            <div className="day-exs">{weekPlan[n].map(e => e.exercise).join(', ')}</div>
-            <button className="link-btn" style={{ paddingBottom: 0 }} onClick={e => { e.stopPropagation(); onEditSession(n); }}>Edit {n}</button>
-          </div>
-        );
-      })}
+      {(() => {
+        const all = allSessionNames(plan, prog.week);
+        const card = n => {
+          const isDone = done.has(n) || (isOptionalDay(n) && doneList.some(s => s.day === n));
+          const log = doneList.filter(s => s.day === n).pop();
+          return <DayCard key={n} n={n} list={weekPlan[n]} sessions={sessions} isDone={isDone} log={log} restSecs={appPrefs?.restSecs}
+            isNext={n === nextUp && !prog.paused && !session} onStart={onStartSession} onOpenLog={onOpenSession} onEdit={onEditSession}/>;
+        };
+        const todo = all.filter(n => !isOptionalDay(n) && !done.has(n)), fin = all.filter(n => !isOptionalDay(n) && done.has(n)), extra = all.filter(isOptionalDay);
+        return (<>
+          {todo.length > 0 && <div className="label train-sec">To do this week</div>}
+          {suggestOrder(todo, sessions).map(card)}
+          {fin.length > 0 && <div className="label train-sec">Done this week</div>}
+          {fin.map(card)}
+          {extra.length > 0 && <div className="label train-sec">Extras</div>}
+          {extra.map(card)}
+        </>);
+      })()}
 
       <button className="link-btn" onClick={() => onStartSession(null)}>+ Start an extra session</button>
       <Recent/><Past/>
@@ -6493,7 +6571,7 @@ function App() {
               onStartSession={handleStartSession} onResume={() => setSessionOpen(true)} onOpenSession={handleOpenSession}
               onGoToTab={changeTab} onOpenPlan={openPlan} onCompleteGoal={handleCompleteGoal}
               onGapChoice={handleGapChoice} onProgAction={handleProgAction} onOpenReport={openReport} onArrivalDone={arrivalDone} onImport={handleImport}/>}
-            {tab === 'week' && <TrainView plan={plan} sessions={sessions} prog={prog} progHistory={progHistory} bodyEntries={bodyEntries}
+            {tab === 'week' && <TrainView plan={plan} sessions={sessions} appPrefs={appPrefs} prog={prog} progHistory={progHistory} bodyEntries={bodyEntries}
               planImportDate={planImportDate} session={session} onResume={() => setSessionOpen(true)}
               onStartSession={handleStartSession} onOpenSession={handleOpenSession}
               onOpenPlan={openPlan} onEditSession={setEditing} onProgAction={handleProgAction}/>}
