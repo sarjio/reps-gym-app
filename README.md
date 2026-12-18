@@ -110,6 +110,9 @@ A session whose name ends in **(optional)**, like `Run Day (optional)`, can be d
 
 ### During a workout
 
+- When you hit every rep at the same weight two sessions in a row, the next session starts a step heavier (2.5 kg, or 2 kg for dumbbells) and says why. Miss a rep and the weight holds.
+- Tap the kg box on a barbell lift to see the plates for each side.
+
 - After you log a set, the next sets start at the weight you just used.
 - Beat your best on a lift and a **New best** banner shows at the top for a few seconds.
 - When a rest ends the phone vibrates (Android) and plays a short double beep (all phones, once you've tapped something in the app).
@@ -253,3 +256,9 @@ python3 scripts/validate_plan_csv.py examples/starter-programme.csv
 MIT, see `LICENSE`. The fonts (Bricolage Grotesque and Familjen Grotesk) are under the SIL Open Font Licence, see `fonts/`.
 
 This is a personal project shared as is. It isn't medical or training advice; lift sensibly.
+
+### Progress and weekly summary
+
+- On Home, a **Last week** card sums up sessions, weight lifted, distance run and new bests, against the week before. Tap Got it to hide it until next week.
+- The Progress tab has a **Muscles trained** map (front and back) for this week or last, and lists the muscles you haven't trained.
+- For treadmill moves, Progress shows time, distance or average speed per session, plus a 3, 5 or 10 km goal for one run.

@@ -503,6 +503,20 @@
     .builtin-plan span { font-size: 13px; font-weight: 400; line-height: 1.35; opacity: 0.8; }
     .btn.builtin-plan, .home .btn.builtin-plan.cta, .btn.builtin-plan span, .btn.builtin-plan b { white-space: normal; height: auto; min-height: 0; }
     .builtin-plan:disabled { opacity: 0.6; }
+    .up-note { margin-top: 6px; color: var(--now); font-size: 14px; line-height: 1.35; }
+    .week-sum, .run-goal, .muscle-map { margin-top: 12px; }
+    .ws-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .ws-top .label { margin: 0; }
+    .ws-line { margin: 12px 0 4px; }
+    .segmented.sm { background: var(--s2); }
+    .segmented.sm button { font-size: 13px; height: 32px; padding: 0 10px; }
+    .segmented.sm button.on { background: var(--t1); color: var(--bg); }
+    .rg-bar { height: 12px; border-radius: 6px; background: var(--s2); overflow: hidden; margin: 4px 0 10px; }
+    .rg-bar i { display: block; height: 100%; background: var(--now); border-radius: 6px; transition: width .6s ease; }
+    .mm-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
+    .mm-pair span { display: block; font-size: 13px; margin-top: 2px; }
+    .mm-body { width: 100%; max-width: 150px; height: auto; }
+    .mm-list { margin: 10px 0 4px; color: var(--t1); }
     .reorder-row { justify-content: space-between; cursor: default; }
     .mini { width: 44px; height: 44px; border-radius: 50%; background: var(--s2); color: var(--t2); display: flex; align-items: center; justify-content: center; }
     .mini:disabled { opacity: 0.3; }
@@ -1137,6 +1151,8 @@ const APP_PREFS_KEY = 'fitness_prefs';              // { restSecs }
 const BACKUP_KEY    = 'fitness_backup_meta';        // { lastDownload, lastCloud }
 // New in v6 (Blackout)
 const PAUSES_KEY      = 'fitness_pauses';           // [{ start, end }] in ms, end null while paused: a pause protects the streak
+const WEEK_SEEN_KEY   = 'fitness_week_summary_seen'; // 'YYYY-MM-DD': Monday of the last week whose summary was closed
+const RUN_GOAL_KEY    = 'fitness_run_goal_km';       // distance goal for one treadmill run, default 5
 const REPORT_SEEN_KEY = 'fitness_report_seen';      // 'YYYY-MM': the last monthly report that was opened
 const BAR_KEY         = 'fitness_bar_kg';           // bar weight for plate maths, default 20
 const IPOD_KEY        = 'fitness_ipod_arrivals';    // [{ id, at }]: iPod sessions whose arrival card is still on Home
@@ -1958,7 +1974,7 @@ function fmtClock(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return `${M
 // ─────────────────────────────────────────
 
 const BACKUP_KEYS = ['fitness_programme_state', 'fitness_programmes', PLAN_KEY, SESS_KEY, PLAN_DATE_KEY, DRAFT_KEY, BODY_KEY, GOALS_KEY, PREFS_KEY, GOAL_KEY, GOAL_HIST_KEY, LIB_KEY, ALIAS_KEY, APP_PREFS_KEY,
-  PAUSES_KEY, REPORT_SEEN_KEY, BAR_KEY, IPOD_KEY];
+  PAUSES_KEY, REPORT_SEEN_KEY, BAR_KEY, IPOD_KEY, WEEK_SEEN_KEY, RUN_GOAL_KEY];
 
 function makeSnapshot() {
   const data = {};
@@ -2795,10 +2811,51 @@ function IpodCard({ s, at, sessions, onSee, onDone }) {
   );
 }
 
+// ── Weekly summary: last calendar week against the one before ──
+function sessionKm(s) {
+  return s.exercises.reduce((n, e) => n + e.sets.reduce((m, st) => m + (st.done && parseFloat(st.km) > 0 ? parseFloat(st.km) : 0), 0), 0);
+}
+function weekSummary(sessions, weekStart) {
+  const list = sessionsInWeek(sessions, weekStart), prev = sessionsInWeek(sessions, addDays(weekStart, -7));
+  const vol = l => l.reduce((n, x) => n + (sessionTotals(x).volume || 0), 0);
+  return {
+    n: list.length, prevN: prev.length, volume: vol(list), prevVolume: vol(prev),
+    km: Math.round(list.reduce((n, x) => n + sessionKm(x), 0) * 10) / 10,
+    bests: list.reduce((n, x) => n + sessionBests(x, sessions).length, 0),
+  };
+}
+function WeekSummaryCard({ sessions, onClose }) {
+  const ws = addDays(getWeekStart(new Date()), -7);
+  const w = useMemo(() => weekSummary(sessions, ws), [sessions]);
+  const kgText = v => v >= 1000 ? `${fmtNum(Math.round(v / 100) / 10)}k` : fmtNum(Math.round(v));
+  const lines = [];
+  if (w.prevN) {
+    const d = w.n - w.prevN;
+    lines.push(d === 0 ? 'The same number of sessions as the week before' : `${Math.abs(d)} ${Math.abs(d) === 1 ? 'session' : 'sessions'} ${d > 0 ? 'more' : 'fewer'} than the week before`);
+    if (w.prevVolume && w.volume) { const pct = Math.round((w.volume / w.prevVolume - 1) * 100); if (pct) lines.push(`${Math.abs(pct)}% ${pct > 0 ? 'more' : 'less'} weight lifted`); }
+  } else lines.push('Your first week in the log. Next Monday you’ll see how it compares.');
+  const end = addDays(ws, 6), dm = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return (
+    <section className="card week-sum" data-sec="last week" aria-label="Last week">
+      <div className="ws-top"><div className="label">Last week</div><span className="faint num">{dm(ws)} to {dm(end)}</span></div>
+      <div className="stat-grid">
+        <div className="stat"><div className="stat-k">Sessions</div><div className="stat-v">{w.n}</div></div>
+        <div className="stat"><div className="stat-k">Lifted</div><div className="stat-v">{kgText(w.volume)}<small>kg</small></div></div>
+        <div className="stat"><div className="stat-k">{w.km > 0 ? 'Run' : 'New bests'}</div><div className="stat-v">{w.km > 0 ? <>{fmtNum(w.km)}<small>km</small></> : w.bests}</div></div>
+      </div>
+      <p className="meta ws-line">{lines.join('. ')}.{w.km > 0 && w.bests ? ` ${w.bests} new ${w.bests === 1 ? 'best' : 'bests'}.` : ''}</p>
+      <button className="link-btn" onClick={() => { haptic(); onClose(); }}>Got it</button>
+    </section>
+  );
+}
+
 function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, activeGoal, session, arrivals, reportYm,
                     onStartSession, onResume, onOpenSession, onGoToTab, onOpenPlan, onCompleteGoal, onGapChoice, onProgAction,
                     onOpenReport, onArrivalDone, onImport }) {
   const [loadingPlan, setLoadingPlan] = useState(null);
+  const lastWeekKey = localISO(addDays(getWeekStart(new Date()), -7));
+  const [weekSeen, setWeekSeen] = useState(() => localStorage.getItem(WEEK_SEEN_KEY));
+  const showWeekSum = weekSeen !== lastWeekKey && sessionsInWeek(sessions, addDays(getWeekStart(new Date()), -7)).length > 0;
   const [planErr, setPlanErr] = useState(false);
   async function startBuiltIn(b) {
     setLoadingPlan(b.file); setPlanErr(false);
@@ -3029,6 +3086,7 @@ function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, acti
           <span>{ymName(reportYm)} report</span><em className="num">{sessions.filter(s => ymOf(s.date) === reportYm).length} sessions</em><IconRight size={16}/>
         </button>
       )}
+      {showWeekSum && !gap && <WeekSummaryCard sessions={sessions} onClose={() => { localStorage.setItem(WEEK_SEEN_KEY, lastWeekKey); setWeekSeen(lastWeekKey); }}/>}
       {showRun && !gap && weekSec}
       {upNext && list.length > 0 && (
         <section className="sec" data-sec="in this session">
@@ -3492,7 +3550,34 @@ function RestDock({ endsAt, restSecs, next, onAdjust, onSkip }) {
 
 const REST_OPTIONS = [60, 90, 120, 150, 180];
 
-function suggestFor(i, ex, planEx, last, timed, ease) {
+// Auto progression: when every working set hit the target reps at the same weight in the last two
+// sessions of a lift, the next one starts a step heavier. A miss means the weight holds.
+function recentEntriesFor(sessions, name, excludeId, n) {
+  const id = canonId(name), out = [];
+  for (const s of sortSessions(sessions).reverse()) {
+    if (s.id === excludeId) continue;
+    const ex = s.exercises.find(e => canonId(e.exercise) === id && e.sets.some(st => setHasData(st, false)));
+    if (ex) out.push(ex.sets.filter(st => setHasData(st, false)));
+    if (out.length >= n) break;
+  }
+  return out;
+}
+function progressionFor(sessions, ex, planEx, excludeId, library) {
+  if (!planEx || isTimed(ex.exercise)) return null;
+  const target = parseInt(String(planEx.reps || '').split(/[-–]/).pop(), 10), need = parseInt(planEx.sets, 10) || 1;
+  if (!(target > 0)) return null;
+  const recent = recentEntriesFor(sessions, ex.exercise, excludeId, 2);
+  if (recent.length < 2) return null;
+  const tops = recent.map(sets => { const ws = sets.map(st => parseWeight(st.weight)).filter(w => w !== null && w > 0); return ws.length ? Math.max(...ws) : null; });
+  if (tops[0] === null || tops[0] !== tops[1]) return null;
+  const hitAll = recent.every(sets => { const work = sets.filter(st => parseWeight(st.weight) === tops[0]); return work.length >= need && work.every(st => (parseInt(st.reps, 10) || 0) >= target); });
+  if (!hitAll) return null;
+  const equip = equipOf(ex.exercise, library);
+  const step = tops[0] < 10 ? 1 : equip === 'Dumbbell' || equip === 'Kettlebell' ? 2 : 2.5;
+  return { from: tops[0], to: tops[0] + step, step };
+}
+
+function suggestFor(i, ex, planEx, last, timed, ease, up) {
   const lastSet = last ? (last.sets[i] || last.sets[last.sets.length - 1]) : null;
   if (timed) {
     const s = lastSet ? setSecs(lastSet) : null;
@@ -3500,7 +3585,8 @@ function suggestFor(i, ex, planEx, last, timed, ease) {
   }
   // The plan's weight is the target; if last time was already heavier, suggest that instead.
   const lastW = lastSet ? parseWeight(lastSet.weight) : null, planW = parseWeight(planEx?.weight);
-  const base = lastW !== null && planW !== null ? Math.max(lastW, planW) : (lastW ?? planW);
+  const base0 = lastW !== null && planW !== null ? Math.max(lastW, planW) : (lastW ?? planW);
+  const base = up && !ease ? Math.max(base0 ?? 0, up.to) : base0;
   // A weight already logged earlier in this workout wins: the next set starts where the last one was.
   const prevToday = ex.sets.slice(0, i).reverse().find(st => st.done && parseWeight(st.weight) !== null);
   const w = prevToday ? fmtNum(parseWeight(prevToday.weight)) : base === null ? '' : fmtNum(ease ? easeWeight(base) : base);
@@ -3580,6 +3666,7 @@ function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isT
   const planEx = planExFor(planList, ex);
   const timed  = isTimed(ex.exercise);
   const last   = lastEntryFor(sessions, ex.exercise, session.id);
+  const up     = useMemo(() => progressionFor(sessions, ex, planEx, session.id, library), [sessions, ex.exercise, planEx, session.id, library]);
   const best   = bestSetFor(sessions, ex.exercise, session.id);
   const { top } = exTop(ex);
   const doneSets = ex.sets.filter(s => s.done).length;
@@ -3607,7 +3694,7 @@ function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isT
     const st = ex.sets[j];
     if (st.done) { haptic('soft'); setField(j, 'done', false); return; }
     const finishes = ex.sets.every((x, k) => k === j || x.done);
-    const sug = suggestFor(j, ex, planEx, last, timed, ease);
+    const sug = suggestFor(j, ex, planEx, last, timed, ease, up);
     const filled = timed ? { ...st, secs: st.secs || sug.secs, done: true, at: Date.now() }
                          : { ...st, weight: st.weight || sug.weight, reps: st.reps || sug.reps, done: true, at: Date.now() };
     // A best is known inside the tap, so the haptic for it fires inside the tap too.
@@ -3675,11 +3762,12 @@ function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isT
         {targetLine}
         {ex.swappedFrom && <>, in place of <s>{ex.swappedFrom}</s></>}
         {last && <span className="faint">, last done {fmtLastSession(last.date)}</span>}
+        {up && !ease && <div className="up-note">Up {fmtNum(up.step)} kg to {fmtNum(up.to)} kg: you hit every rep at {fmtNum(up.from)} kg twice in a row.</div>}
       </div>
 
       <div className="sets">
         {ex.sets.map((st, j) => {
-          const sug = suggestFor(j, ex, planEx, last, timed, ease);
+          const sug = suggestFor(j, ex, planEx, last, timed, ease, up);
           const lastSet = last ? last.sets[j] : null;
           const data = { 'data-ex': ex.exercise, 'data-n': j + 1, ...(timed ? { 'data-s': st.secs ?? '', 'data-sp': sug.secs || '–' } : { 'data-w': st.weight ?? '', 'data-wp': sug.weight || '–', 'data-r': st.reps ?? '', 'data-rp': sug.reps || '–' }) };
           if (j !== focusSet) {
@@ -3753,7 +3841,7 @@ function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isT
       <button className="add-set" onClick={() => { haptic(); patch(e => ({ ...e, sets: [...e.sets, blankSet(e.exercise)] })); }}><IconPlus size={16}/> Add set</button>
       {plates !== null && ex.sets[plates] && (
         <PlateSheet title={`${ex.exercise}, set ${plates + 1}`} value={ex.sets[plates].weight ?? ''} barKg={barKg} onBar={onBar}
-          sug={suggestFor(plates, ex, planEx, last, timed, ease).weight} onChange={v => setField(plates, 'weight', v)} onClose={() => setPlates(null)}/>
+          sug={suggestFor(plates, ex, planEx, last, timed, ease, up).weight} onChange={v => setField(plates, 'weight', v)} onClose={() => setPlates(null)}/>
       )}
     </div>
   );
@@ -4789,7 +4877,8 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
   const nextLine = (() => {
     if (!lit || !exs[lit.ex] || exs[lit.ex].sets[lit.set]?.done) return null;
     const e = exs[lit.ex], timed = isTimed(e.exercise);
-    const sug = suggestFor(lit.set, e, planExFor(planList, e), lastEntryFor(sessions, e.exercise, session.id), timed, ease);
+    const pe = planExFor(planList, e);
+    const sug = suggestFor(lit.set, e, pe, lastEntryFor(sessions, e.exercise, session.id), timed, ease, progressionFor(sessions, e, pe, session.id, library));
     const what = setPreview(e.sets[lit.set], sug, timed);
     return `${lit.ex === lastEx ? `Set ${lit.set + 1}` : e.exercise.replace(/\s*\(.+\)\s*$/, '')}${what ? `, ${what}` : ''}`;
   })();
@@ -5041,7 +5130,104 @@ function LoggedPicker({ sessions, onPick, onClose, title = 'Pick an exercise', e
   );
 }
 
-function ProgressView({ sessions, lastMonth, onOpenReport }) {
+// ── Running: distance and speed per session for treadmill moves, and a distance goal for one run ──
+function cardioPoints(sessions, name, kind) {
+  const id = canonId(name), byDate = new Map();
+  sessions.forEach(s => s.exercises.forEach(ex => {
+    if (canonId(ex.exercise) !== id) return;
+    let km = 0, secs = 0, kmSecs = 0;
+    ex.sets.forEach(st => { if (!st.done) return; const k = parseFloat(st.km), t = setSecs(st); if (k > 0) { km += k; if (t > 0) kmSecs += t; } });
+    if (!(km > 0)) return;
+    const v = kind === 'distance' ? km : kmSecs > 0 ? km / (kmSecs / 3600) : null;
+    if (v === null) return;
+    const r = Math.round(v * 10) / 10;
+    byDate.set(s.date, Math.max(byDate.get(s.date) ?? 0, r));
+  }));
+  return [...byDate.entries()].map(([date, value]) => ({ date, value })).sort((a, b) => a.date.localeCompare(b.date));
+}
+function longestRun(sessions) {
+  let best = null;
+  sessions.forEach(s => s.exercises.forEach(ex => {
+    if (!isCardio(ex.exercise)) return;
+    ex.sets.forEach(st => { const k = parseFloat(st.km); if (st.done && k > 0 && (!best || k > best.km)) best = { km: k, secs: setSecs(st), date: s.date, name: ex.exercise.replace(/\s*\(.*\)\s*$/, '') }; });
+  }));
+  return best;
+}
+function RunGoalCard({ sessions }) {
+  const [goal, setGoal] = useState(() => parseFloat(localStorage.getItem(RUN_GOAL_KEY)) || 5);
+  const best = useMemo(() => longestRun(sessions), [sessions]);
+  const pick = g => { haptic(); setGoal(g); localStorage.setItem(RUN_GOAL_KEY, String(g)); };
+  const f = best ? Math.min(1, best.km / goal) : 0, done = best && best.km >= goal;
+  return (
+    <section className="card run-goal" aria-label={`${fmtNum(goal)} km goal`}>
+      <div className="ws-top"><div className="label">{fmtNum(goal)} km goal</div>
+        <div className="segmented sm">{[3, 5, 10].map(g => <button key={g} className={goal === g ? 'on' : ''} onClick={() => pick(g)}>{g} km</button>)}</div></div>
+      <div className="rg-bar" role="img" aria-label={`${Math.round(f * 100)}% of the way`}><i style={{ width: `${f * 100}%` }}/></div>
+      <p className="meta">{!best ? `Add the distance when you log a treadmill set and this fills up towards ${fmtNum(goal)} km in one go.`
+        : done ? `Done: ${fmtNum(best.km)} km on ${fmtAxisDate(best.date)}${best.secs ? ` in ${fmtSecs(best.secs)}` : ''}. Try the next goal up.`
+        : `Longest so far: ${fmtNum(best.km)} km${best.secs ? ` in ${fmtSecs(best.secs)}` : ''}. ${fmtNum(Math.round((goal - best.km) * 10) / 10)} km to go.`}</p>
+    </section>
+  );
+}
+
+// ── Muscle map: sets per muscle in this calendar week, drawn on a front and back body ──
+const MAP_MUSCLES = MUSCLES.filter(m => m !== 'Cardio');
+function muscleSets(sessions, library, weekStart) {
+  const out = {};
+  sessionsInWeek(sessions, weekStart).forEach(s => s.exercises.forEach(ex => {
+    const n = ex.sets.filter(st => st.done).length;
+    if (!n || isCardio(ex.exercise)) return;
+    const def = figureFor(ex.exercise);
+    const main = def && def.muscles ? def.muscles : [muscleOf(ex.exercise, library)].filter(Boolean);
+    const also = def && def.also ? def.also : [];
+    main.forEach(m => { out[m] = (out[m] || 0) + n; });
+    also.forEach(m => { if (!main.includes(m)) out[m] = (out[m] || 0) + n / 2; });
+  }));
+  return out;
+}
+const BODY_SPOTS = {
+  front: [['Shoulders', 33, 50, 8, 7], ['Shoulders', 87, 50, 8, 7], ['Chest', 49, 62, 11, 8], ['Chest', 71, 62, 11, 8], ['Biceps', 27, 75, 5, 10], ['Biceps', 93, 75, 5, 10],
+    ['Core', 60, 92, 10, 17], ['Quads', 50, 142, 8, 20], ['Quads', 70, 142, 8, 20], ['Calves', 49, 188, 5, 12], ['Calves', 71, 188, 5, 12]],
+  back: [['Traps', 60, 47, 15, 6], ['Shoulders', 33, 50, 8, 7], ['Shoulders', 87, 50, 8, 7], ['Back', 48, 76, 10, 18], ['Back', 72, 76, 10, 18], ['Triceps', 27, 75, 5, 10], ['Triceps', 93, 75, 5, 10],
+    ['Glutes', 51, 119, 9, 9], ['Glutes', 69, 119, 9, 9], ['Hamstrings', 50, 150, 7, 17], ['Hamstrings', 70, 150, 7, 17], ['Calves', 50, 186, 6, 13], ['Calves', 70, 186, 6, 13]],
+};
+function BodyOutline({ view, sets }) {
+  const level = m => Math.min(1, (sets[m === 'Traps' ? 'Traps' : m] || (m === 'Traps' ? (sets.Back || 0) / 2 : 0)) / 10);
+  return (
+    <svg viewBox="0 0 120 220" className="mm-body" role="img" aria-label={`${view === 'front' ? 'Front' : 'Back'} of the body`}>
+      <g stroke="#2E2F36" strokeLinecap="round" fill="none">
+        <line x1="36" y1="46" x2="25" y2="98" strokeWidth="13"/><line x1="25" y1="98" x2="21" y2="128" strokeWidth="10"/>
+        <line x1="84" y1="46" x2="95" y2="98" strokeWidth="13"/><line x1="95" y1="98" x2="99" y2="128" strokeWidth="10"/>
+        <line x1="51" y1="118" x2="49" y2="166" strokeWidth="17"/><line x1="49" y1="166" x2="49" y2="208" strokeWidth="12"/>
+        <line x1="69" y1="118" x2="71" y2="166" strokeWidth="17"/><line x1="71" y1="166" x2="71" y2="208" strokeWidth="12"/>
+      </g>
+      <path d="M36 42 Q60 36 84 42 L80 100 Q78 112 72 120 L48 120 Q42 112 40 100 Z" fill="#2E2F36"/>
+      <rect x="54" y="28" width="12" height="12" rx="4" fill="#2E2F36"/><circle cx="60" cy="18" r="11" fill="#2E2F36"/>
+      {BODY_SPOTS[view].map(([m, cx, cy, rx, ry], i) => {
+        const l = level(m);
+        return <ellipse key={i} cx={cx} cy={cy} rx={rx} ry={ry} fill={l > 0 ? C_ACCENT : '#45464E'} opacity={l > 0 ? 0.25 + 0.75 * l : 1}/>;
+      })}
+    </svg>
+  );
+}
+function MuscleMap({ sessions, library }) {
+  const [weeksBack, setWeeksBack] = useState(0);
+  const ws = addDays(getWeekStart(new Date()), -7 * weeksBack);
+  const sets = useMemo(() => muscleSets(sessions, library, ws), [sessions, library, weeksBack]);
+  const missing = MAP_MUSCLES.filter(m => !sets[m]);
+  const top = MAP_MUSCLES.filter(m => sets[m]).sort((a, b) => sets[b] - sets[a]);
+  return (
+    <section className="card muscle-map" aria-label="Muscles trained">
+      <div className="ws-top"><div className="label">Muscles trained</div>
+        <div className="segmented sm"><button className={weeksBack === 0 ? 'on' : ''} onClick={() => setWeeksBack(0)}>This week</button><button className={weeksBack === 1 ? 'on' : ''} onClick={() => setWeeksBack(1)}>Last week</button></div></div>
+      <div className="mm-pair"><div><BodyOutline view="front" sets={sets}/><span className="faint">Front</span></div><div><BodyOutline view="back" sets={sets}/><span className="faint">Back</span></div></div>
+      {top.length > 0 && <p className="meta mm-list">{top.map(m => `${m} ${fmtNum(Math.round(sets[m] * 2) / 2)}`).join(' · ')} sets</p>}
+      <p className="meta">{!top.length ? 'Nothing logged yet. Finish a session and the muscles you worked light up.' : missing.length ? `Not trained: ${missing.join(', ')}.` : 'Every muscle group got some work.'} Brighter means more sets; about 10 a week is plenty for one muscle.</p>
+    </section>
+  );
+}
+
+function ProgressView({ sessions, library, lastMonth, onOpenReport }) {
   const index = useMemo(() => [...exerciseIndex(sessions).values()].filter(h => h.count), [sessions]);
   const defaultEx = index.length ? index.reduce((a, b) => b.count > a.count ? b : a).name : '';
   const [exercise,  setExercise]  = useState(defaultEx);
@@ -5058,13 +5244,17 @@ function ProgressView({ sessions, lastMonth, onOpenReport }) {
   }
 
   const timed  = isTimed(exercise);
-  const type   = timed ? 'time' : graphType;
-  const points = exercise ? getPoints(sessions, exercise, type === 'time' ? 'weight' : type) : [];
+  const cardio = timed && isCardio(exercise);
+  const cKind  = cardio && (graphType === 'distance' || graphType === 'speed') ? graphType : null;
+  const type   = cKind ? 'weight' : timed ? 'time' : graphType;
+  const points = !exercise ? [] : cKind ? cardioPoints(sessions, exercise, cKind) : getPoints(sessions, exercise, type === 'time' ? 'weight' : type);
+  const cUnit  = cKind === 'distance' ? ' km' : cKind === 'speed' ? ' km/h' : '';
+  const anyRun = useMemo(() => sessions.some(s => s.exercises.some(e => isCardio(e.exercise) && e.sets.some(st => st.done))), [sessions]);
   const latest = points.length ? points[points.length - 1].value : null;
   const best   = points.length ? Math.max(...points.map(p => p.value)) : null;
   const pbs    = getRecentPBs(sessions, 6);
   const mi     = getMostImproved(sessions);
-  const fmtV   = v => type === 'volume' ? (v >= 1000 ? `${fmtNum(v / 1000)}k` : fmtNum(Math.round(v))) : timed ? fmtSecs(v) : `${fmtNum(v)} kg`;
+  const fmtV   = v => cKind ? `${fmtNum(v)}${cUnit}` : type === 'volume' ? (v >= 1000 ? `${fmtNum(v / 1000)}k` : fmtNum(Math.round(v))) : timed ? fmtSecs(v) : `${fmtNum(v)} kg`;
   const diff   = points.length > 1 ? latest - points[0].value : 0;
 
   return (
@@ -5075,7 +5265,14 @@ function ProgressView({ sessions, lastMonth, onOpenReport }) {
       {exercise && (
         <div className="graph-card">
           <div className="graph-top">
-            <div className="label">{timed ? (isCardio(exercise) ? 'Longest time each session' : 'Longest hold each session') : graphType === 'weight' ? 'Top weight' : 'Volume'}</div>
+            <div className="label">{cardio ? 'Each session' : timed ? 'Longest hold each session' : graphType === 'weight' ? 'Top weight' : 'Volume'}</div>
+            {cardio && (
+              <div className="segmented">
+                <button className={!cKind ? 'on' : ''} onClick={() => setGraphType('weight')}>Time</button>
+                <button className={cKind === 'distance' ? 'on' : ''} onClick={() => setGraphType('distance')}>Distance</button>
+                <button className={cKind === 'speed' ? 'on' : ''} onClick={() => setGraphType('speed')}>Speed</button>
+              </div>
+            )}
             {!timed && (
               <div className="segmented">
                 <button className={graphType === 'weight' ? 'on' : ''} onClick={() => setGraphType('weight')}>Top weight</button>
@@ -5086,10 +5283,10 @@ function ProgressView({ sessions, lastMonth, onOpenReport }) {
           {points.length ? (
             <>
               <div className="graph-head">
-                <div className="weight-big n">{type === 'weight' ? <>{fmtNum(latest)}<small>kg</small></> : type === 'volume' ? <>{latest >= 1000 ? `${fmtNum(latest / 1000)}k` : fmtNum(Math.round(latest))}<small>kg</small></> : fmtSecs(latest)}</div>
+                <div className="weight-big n">{cKind ? <>{fmtNum(latest)}<small>{cUnit.trim()}</small></> : type === 'weight' ? <>{fmtNum(latest)}<small>kg</small></> : type === 'volume' ? <>{latest >= 1000 ? `${fmtNum(latest / 1000)}k` : fmtNum(Math.round(latest))}<small>kg</small></> : fmtSecs(latest)}</div>
                 {diff !== 0 && <div className="delta num"><IconArrow down={diff < 0}/>{fmtV(Math.abs(diff))} since {fmtAxisDate(points[0].date)}</div>}
               </div>
-              <Graph key={`${exercise}${type}`} points={points} type={type} unit={type === 'weight' ? 'kg' : ''}/>
+              <Graph key={`${exercise}${type}${cKind || ''}`} points={points} type={type} unit={cKind ? cUnit : type === 'weight' ? 'kg' : ''}/>
               {points.length === 1 && <div className="graph-tip">Log it again to see a trend.</div>}
               {points.length > 1 && <div className="graph-tip">Tap a point for the number.</div>}
               <div className="trio q">
@@ -5098,9 +5295,12 @@ function ProgressView({ sessions, lastMonth, onOpenReport }) {
                 <div><b className="n">{points.length}</b><span>sessions</span></div>
               </div>
             </>
-          ) : <p className="faint" style={{ padding: '24px 0 8px' }}>No {graphType === 'volume' ? 'volume' : 'weights'} logged for this one yet.</p>}
+          ) : <p className="faint" style={{ padding: '24px 0 8px' }}>{cKind ? 'No distances logged for this one yet. Add the km when you log a set.' : `No ${graphType === 'volume' ? 'volume' : 'weights'} logged for this one yet.`}</p>}
         </div>
       )}
+
+      <MuscleMap sessions={sessions} library={library}/>
+      {anyRun && <RunGoalCard sessions={sessions}/>}
 
       {pbs.length > 0 && (
         <section className="mb">
@@ -6300,7 +6500,7 @@ function App() {
             {tab === 'body' && <BodyView bodyEntries={bodyEntries} bodyGoals={bodyGoals} photos={photos} bodyPrefs={bodyPrefs}
               onLogWeight={handleLogWeight} onAddGoal={handleAddGoal} onDeleteGoal={handleDeleteGoal}
               onTogglePhotos={handleTogglePhotos} onUploadPhoto={handleUploadPhoto} onDeletePhoto={handleDeletePhoto}/>}
-            {tab === 'progress' && <ProgressView key={Object.keys(aliases).length} sessions={sessions}
+            {tab === 'progress' && <ProgressView key={Object.keys(aliases).length} sessions={sessions} library={library}
               lastMonth={sessions.some(s => ymOf(s.date) === lastMonth) ? lastMonth : null} onOpenReport={openReport}/>}
             {tab === 'plan' && <PlanView page={planPage} onPage={p => changeTab('plan', p)}
               plan={plan} prog={prog} sessions={sessions} bodyEntries={bodyEntries} activeGoal={activeGoal} goalHistory={goalHistory} progHistory={progHistory} aliases={aliases} cloud={cloud}
