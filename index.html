@@ -500,7 +500,9 @@
     @media (prefers-reduced-motion: reduce) { .best-pop { animation: none; } }
     .session .pill.wide.long b { font-size: 17px; letter-spacing: -0.01em; white-space: nowrap; }
     .builtin-plan { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; width: 100%; height: auto; padding: 14px 16px; margin-bottom: 8px; }
-    .builtin-plan span { font-size: 13px; font-weight: 400; line-height: 1.35; }
+    .builtin-plan span { font-size: 13px; font-weight: 400; line-height: 1.35; opacity: 0.8; }
+    .btn.builtin-plan, .home .btn.builtin-plan.cta, .btn.builtin-plan span, .btn.builtin-plan b { white-space: normal; height: auto; min-height: 0; }
+    .builtin-plan:disabled { opacity: 0.6; }
     .reorder-row { justify-content: space-between; cursor: default; }
     .mini { width: 44px; height: 44px; border-radius: 50%; background: var(--s2); color: var(--t2); display: flex; align-items: center; justify-content: center; }
     .mini:disabled { opacity: 0.3; }
@@ -2795,7 +2797,20 @@ function IpodCard({ s, at, sessions, onSee, onDone }) {
 
 function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, activeGoal, session, arrivals, reportYm,
                     onStartSession, onResume, onOpenSession, onGoToTab, onOpenPlan, onCompleteGoal, onGapChoice, onProgAction,
-                    onOpenReport, onArrivalDone }) {
+                    onOpenReport, onArrivalDone, onImport }) {
+  const [loadingPlan, setLoadingPlan] = useState(null);
+  const [planErr, setPlanErr] = useState(false);
+  async function startBuiltIn(b) {
+    setLoadingPlan(b.file); setPlanErr(false);
+    try {
+      const r = await fetch(b.file);
+      if (!r.ok) throw new Error();
+      const parsed = parseCSV(await r.text());
+      if (!getTotalProgrammeWeeks(parsed)) throw new Error();
+      onImport(parsed, b.name);
+    } catch { setPlanErr(true); }
+    setLoadingPlan(null);
+  }
   const now      = new Date();
   const total    = getTotalProgrammeWeeks(plan);
   const hasProg  = !!prog && total > 0;
@@ -2940,12 +2955,18 @@ function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, acti
       ) : !hasProg ? (
         <div className="today-card" data-sec="hero">
           <div className="lab">No programme loaded</div>
-          <h1 className="today-title">Add your plan</h1>
-          <p className="meta" style={{ marginBottom: 6 }}>Import your programme as a CSV, or just start a session and add exercises as you go.</p>
-          {session
-            ? <button className="btn btn-primary now cta" onClick={onResume}>Resume {session.day}</button>
-            : <button className="btn btn-primary now cta" onClick={() => onStartSession(null)}>Start an empty session</button>}
-          <button className="btn btn-secondary" style={{ marginTop: 8 }} onClick={() => onOpenPlan('import')}>Import a plan</button>
+          <h1 className="today-title">Pick a plan</h1>
+          <p className="meta" style={{ marginBottom: 6 }}>Tap one to get your training days. You can change it any time under Plan.</p>
+          {session && <button className="btn btn-primary now cta" onClick={onResume}>Resume {session.day}</button>}
+          {BUILTIN_PLANS.map((b, k) => (
+            <button key={b.file} className={`btn ${k === 0 && !session ? 'btn-primary now cta' : 'btn-secondary'} builtin-plan`} style={{ marginTop: 8 }}
+              disabled={!!loadingPlan} onClick={() => startBuiltIn(b)}>
+              <b>{loadingPlan === b.file ? 'Loading…' : `Start the ${b.name.charAt(0).toLowerCase() + b.name.slice(1)}`}</b><span>{b.blurb}</span>
+            </button>
+          ))}
+          {planErr && <p className="meta" style={{ marginTop: 8 }}>Couldn’t load that plan. Check you’re online and try again.</p>}
+          <button className="btn btn-secondary" style={{ marginTop: 8 }} onClick={() => onOpenPlan('import')}>Import my own plan</button>
+          {!session && <button className="link-btn" style={{ marginTop: 10 }} onClick={() => onStartSession(null)}>Or start an empty session</button>}
         </div>
       ) : finished ? (
         <div className="today-card" data-sec="hero">
@@ -6271,7 +6292,7 @@ function App() {
               activeGoal={activeGoal} session={session} arrivals={arrivals} reportYm={reportDue(sessions, reportSeen)}
               onStartSession={handleStartSession} onResume={() => setSessionOpen(true)} onOpenSession={handleOpenSession}
               onGoToTab={changeTab} onOpenPlan={openPlan} onCompleteGoal={handleCompleteGoal}
-              onGapChoice={handleGapChoice} onProgAction={handleProgAction} onOpenReport={openReport} onArrivalDone={arrivalDone}/>}
+              onGapChoice={handleGapChoice} onProgAction={handleProgAction} onOpenReport={openReport} onArrivalDone={arrivalDone} onImport={handleImport}/>}
             {tab === 'week' && <TrainView plan={plan} sessions={sessions} prog={prog} progHistory={progHistory} bodyEntries={bodyEntries}
               planImportDate={planImportDate} session={session} onResume={() => setSessionOpen(true)}
               onStartSession={handleStartSession} onOpenSession={handleOpenSession}
