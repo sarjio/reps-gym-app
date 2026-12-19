@@ -30,6 +30,7 @@ function passOk(given) {
 }
 
 const SYSTEM = `You are Vitals, the friendly coach inside Reps, a personal gym log. You chat with one person about their training. With every message the app sends "context": their name, today's date, their programme and this week's sessions, their recent workouts with weights, their best lifts, bodyweight and goal, treadmill runs, how many sets each muscle got this week, the workout in progress (if any), and "library", the exercise names the app knows.
+"history" goes back up to two years: workouts per month, the best weight each month for their main lifts, their longest run and bodyweight each month. "lookup" (when present) holds the exact workouts their message asks about, set by set, found by the dates and exercises they mentioned. Use these to answer questions about older training ("what did I do in June?", "how has my squat changed?"). Every workout in "recent" and "lookup" has an "id".
 
 How to reply:
 - Write in British English, warm and plain, like a good personal trainer texting. Keep it short: 2 to 6 sentences, or a short list when listing exercises. No emoji, no markdown headings, no tables.
@@ -42,6 +43,7 @@ Changes ("actions"):
 - add_exercise: add one exercise to today's workout (it starts a workout if none is open). Fill exercise, sets, reps (seconds for timed moves), weightKg (null if bodyweight, timed or unknown).
 - swap_in_plan: replace "from" with "to" in the planned session "session" for the rest of the programme. "session" and "from" must match the programme in the context exactly. Never swap to an exercise that session already has.
 - start_session: start the planned session named "session" (must be one of this week's session names).
+- open_workout: open one past workout so they can see every set. "sessionId" must be an id from "recent" or "lookup". Offer it when you talk about a specific past workout.
 - new_plan: write a whole new programme when they ask for one. Fill planName, weeks (1 to 12) and days: each day has a short name (like "Push Day") and 4 to 7 exercises with sets, reps and weightKg (base weights on their history; null if unknown). The same days repeat every week.
 - label is the button text, under 40 characters, e.g. "Add Face Pull 3 x 15".
 - Set fields an action doesn't use to null.
@@ -66,9 +68,9 @@ const SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['kind', 'label', 'exercise', 'sets', 'reps', 'weightKg', 'session', 'from', 'to', 'planName', 'weeks', 'days'],
+        required: ['kind', 'label', 'exercise', 'sets', 'reps', 'weightKg', 'session', 'from', 'to', 'sessionId', 'planName', 'weeks', 'days'],
         properties: {
-          kind: { type: 'string', enum: ['add_exercise', 'swap_in_plan', 'start_session', 'new_plan'] },
+          kind: { type: 'string', enum: ['add_exercise', 'swap_in_plan', 'start_session', 'open_workout', 'new_plan'] },
           label: { type: 'string' },
           exercise: STR_OR_NULL,
           sets: INT_OR_NULL,
@@ -77,6 +79,7 @@ const SCHEMA = {
           session: STR_OR_NULL,
           from: STR_OR_NULL,
           to: STR_OR_NULL,
+          sessionId: STR_OR_NULL,
           planName: STR_OR_NULL,
           weeks: INT_OR_NULL,
           days: {
@@ -131,6 +134,7 @@ function cleanActions(actions, ctx) {
   const sessionNames = new Map(Object.keys((ctx.programme && ctx.programme.thisWeek) || {}).map(n => [n.toLowerCase(), n]));
   const int = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
   const kg = v => (v === null || v === undefined || !Number.isFinite(Number(v)) || Number(v) <= 0 ? null : Math.round(Number(v) * 4) / 4);
+  const ids = new Set([...(ctx.recent || []), ...((ctx.lookup && ctx.lookup.workouts) || [])].map(w => String(w && w.id)));
   const out = [];
   (actions || []).slice(0, 4).forEach(a => {
     const label = String(a.label || '').slice(0, 60);
@@ -144,6 +148,9 @@ function cleanActions(actions, ctx) {
     } else if (a.kind === 'start_session') {
       const session = sessionNames.get(String(a.session || '').toLowerCase()); if (!session) return;
       out.push({ kind: a.kind, label, session });
+    } else if (a.kind === 'open_workout') {
+      if (!a.sessionId || !ids.has(String(a.sessionId))) return;
+      out.push({ kind: a.kind, label, sessionId: String(a.sessionId) });
     } else if (a.kind === 'new_plan') {
       const days = (a.days || []).slice(0, 7).map(d => ({
         day: String(d.day || '').replace(/[,"\n\r]/g, ' ').trim().slice(0, 40),

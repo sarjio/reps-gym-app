@@ -129,11 +129,14 @@ In a workout, tap **Ask the coach**, say how much energy you have left (Empty to
 
 Tap **Ask Vitals** on Home, or **Chat with Vitals** in a workout. Ask anything about your training: what to do today, what to do with 30 minutes, how a lift is going, what to swap when something is sore, or for a whole new plan. Vitals sees your plan, your recent workouts, best lifts, bodyweight trend, runs and which muscles you've trained this week, and answers with your real numbers.
 
+It can look back too. It always has your best weight each month on your main lifts (up to two years), and when you ask about a date or a lift ("what did I do in June?", "my last squat session", "show my last 3 workouts", "last Tuesday") it gets those exact workouts, set by set, and offers **Open** to see or edit one.
+
 When it suggests a change it shows a button. Nothing changes until you tap it:
 
 - **Add an exercise** to today's workout (it starts one if none is open).
 - **Swap an exercise** in a planned session, from this week on. Weeks you've done stay as they were.
 - **Start a session** from your plan.
+- **Open a past workout** it talked about.
 - **Start a new plan** it wrote for you. Your old programme moves to Previous blocks; logged workouts are never touched.
 
 Setting it up:
@@ -142,6 +145,15 @@ Setting it up:
 - **For the full chat**, add two settings in Vercel under **Settings > Environment Variables**, then redeploy: `ANTHROPIC_API_KEY` from the [Claude Console](https://platform.claude.com), and `VITALS_PASSCODE`, a passcode you make up. The first time someone opens Vitals on a phone, they tap **Passcode** and type it. Anyone without it gets the built-in tips, so strangers who find your link can't run up your bill.
 - Each message sends a summary of that person's training (exercise names, sets, weights, bodyweight trend; never photos) and the last few messages to Claude (`claude-opus-5-5`). It costs roughly 2 to 5 US cents a message on your Claude account.
 - Vitals is not a doctor. If you mention pain or injury it tells you to stop and get it checked.
+
+## Export my workouts
+
+**Plan > Backup > Export my workouts** gives you a copy to read or share:
+
+- **Excel spreadsheet** (.xlsx): sheets for Workouts (one row each), Sets (every set with weight, reps, time and distance), Best lifts, Bodyweight and Runs. Opens in Excel, Numbers and Google Sheets.
+- **PDF report**: totals, best lifts, best weight each month, bodyweight, longest run and your recent workouts. Tap **Save as PDF**; on iPhone, use the share button at the top of the print screen, then **Save to Files**.
+
+The **Download backup** file is different: it's a .json file the app reads back to restore everything on a new phone. Keep doing that too. Exports only ever hold the person training now.
 
 ## People on this phone
 
