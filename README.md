@@ -90,7 +90,8 @@ That's it. Backups are private, and the server keeps a copy for each day so you 
 |---|---|---|---|
 | `BLOB_READ_WRITE_TOKEN` | Vercel project | Only for online backup | Added for you when you connect a Blob store |
 | `BACKUP_KEY` | Vercel project | Only for online backup | A passphrase you make up |
-| `ANTHROPIC_API_KEY` | Vercel project | Only for the Claude coach | Claude Console > API keys |
+| `ANTHROPIC_API_KEY` | Vercel project | Only for the Claude coach and Vitals | Claude Console > API keys |
+| `VITALS_PASSCODE` | Vercel project | Only for the full Vitals chat | A passcode you make up and give to the people you let use it |
 | `REPS_URL` | `.env` on your computer | Only for the iPod sync | Your app's address, e.g. `https://reps-gym-app-yourname.vercel.app` |
 | `REPS_BACKUP_KEY` | `.env` on your computer | Only for the iPod sync | The same passphrase as `BACKUP_KEY` |
 
@@ -123,6 +124,44 @@ In a workout, tap **Ask the coach**, say how much energy you have left (Empty to
 
 - **Built in:** works with no setup. It finishes today's plan first, skips heavy barbell lifts when you're low, and otherwise picks muscles you haven't trained for a while.
 - **With Claude:** turn on online backup first (above), then in Vercel add `ANTHROPIC_API_KEY` (from the [Claude Console](https://platform.claude.com)) under **Settings > Environment Variables** and redeploy. The coach then sends a short summary of today and your last two weeks (exercise names, sets and weights, never photos or bodyweight) to Claude, which uses `claude-opus-5-5`. It uses your backup passphrase, so only you can run it. Each suggestion costs a fraction of a penny on your Claude account.
+
+## Vitals: chat with your coach (optional Claude upgrade)
+
+Tap **Ask Vitals** on Home, or **Chat with Vitals** in a workout. Ask anything about your training: what to do today, what to do with 30 minutes, how a lift is going, what to swap when something is sore, or for a whole new plan. Vitals sees your plan, your recent workouts, best lifts, bodyweight trend, runs and which muscles you've trained this week, and answers with your real numbers.
+
+It can look back too. It always has your best weight each month on your main lifts (up to two years), and when you ask about a date or a lift ("what did I do in June?", "my last squat session", "show my last 3 workouts", "last Tuesday") it gets those exact workouts, set by set, and offers **Open** to see or edit one.
+
+When it suggests a change it shows a button. Nothing changes until you tap it:
+
+- **Add an exercise** to today's workout (it starts one if none is open).
+- **Swap an exercise** in a planned session, from this week on. Weeks you've done stay as they were.
+- **Start a session** from your plan.
+- **Open a past workout** it talked about.
+- **Start a new plan** it wrote for you. Your old programme moves to Previous blocks; logged workouts are never touched.
+
+Setting it up:
+
+- **Without anything set up**, Vitals gives built-in tips: today's session, a shorter version for when you're short of time, your best lifts, and rest advice if something hurts.
+- **For the full chat**, add two settings in Vercel under **Settings > Environment Variables**, then redeploy: `ANTHROPIC_API_KEY` from the [Claude Console](https://platform.claude.com), and `VITALS_PASSCODE`, a passcode you make up. The first time someone opens Vitals on a phone, they tap **Passcode** and type it. Anyone without it gets the built-in tips, so strangers who find your link can't run up your bill.
+- Each message sends a summary of that person's training (exercise names, sets, weights, bodyweight trend; never photos) and the last few messages to Claude (`claude-opus-5-5`). It costs roughly 2 to 5 US cents a message on your Claude account.
+- Vitals is not a doctor. If you mention pain or injury it tells you to stop and get it checked.
+
+## Export my workouts
+
+**Plan > Backup > Export my workouts** gives you a copy to read or share:
+
+- **Excel spreadsheet** (.xlsx): sheets for Workouts (one row each), Sets (every set with weight, reps, time and distance), Best lifts, Bodyweight and Runs. Opens in Excel, Numbers and Google Sheets.
+- **PDF report**: totals, best lifts, best weight each month, bodyweight, longest run and your recent workouts. Tap **Save as PDF**; on iPhone, use the share button at the top of the print screen, then **Save to Files**.
+
+The **Download backup** file is different: it's a .json file the app reads back to restore everything on a new phone. Keep doing that too. Exports only ever hold the person training now.
+
+## People on this phone
+
+Several people can share one phone (or one browser). In **Plan > People on this phone**, add someone: the app switches to them as a fresh start, with their own plan, workouts, bodyweight, photos and Vitals chat. When more than one person is set up, Home shows who's training (tap it to switch), and the app asks **Who's training?** when it's opened after an hour away.
+
+- The first person on the phone keeps the online backup. Everyone else can use **Download backup**, which only ever contains their own training.
+- **Start fresh** with several people set up wipes only the person training now.
+- Friends on their own phones just open your Reps link: their data stays on their phone. They need the Vitals passcode for the full chat.
 
 ## Run it on an iPod
 
@@ -249,6 +288,8 @@ python3 scripts/validate_plan_csv.py examples/starter-programme.csv
 - Workouts, plans, bodyweight and settings are saved in your browser's storage. Progress photos are saved in the browser's database. None of it leaves your phone unless you switch on the online backup.
 - The online backup goes to a private store on your own Vercel account. Nobody else, including Sam, can see it.
 - Progress photos are never sent to the online backup. They're only in the downloaded backup file.
+- Vitals (if you set it up) sends a summary of your training and the chat to Claude when you send a message. Nothing is sent when you just open the app.
+- With several people on one phone, everyone's data is on that phone. Anyone who can unlock the phone can switch person, so only share a phone with people you'd share your log with.
 - No analytics, no ads, no tracking.
 
 ## Licence

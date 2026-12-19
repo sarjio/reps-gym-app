@@ -868,6 +868,91 @@
     .tag-accent { background: var(--now); color: #000; font-weight: 600; }
     .tag-done { background: var(--done-bg); color: var(--done-t); }
     .day-card .link-btn { margin-top: 14px; min-height: 44px; padding: 0 16px !important; border-radius: 99px; background: var(--s2); color: var(--t1); font-weight: 600; text-decoration: none; }
+    /* Printable report (Export > PDF report) */
+    .report-host { position: fixed; inset: 0; z-index: 400; background: #f4f4f2; overflow-y: auto; -webkit-overflow-scrolling: touch; color: #111; -webkit-user-select: text; user-select: text; }
+    .report-bar { position: sticky; top: 0; display: flex; justify-content: space-between; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; background: #f4f4f2; z-index: 1; }
+    .report-bar .btn { width: auto; padding: 0 18px; }
+    .report-bar .btn-secondary { background: #e2e2de; color: #111; }
+    .report-tip { margin: 0 16px 10px; font-size: 14px; color: #555; line-height: 1.45; }
+    .report { max-width: 760px; margin: 0 auto 40px; background: #fff; padding: 28px 24px; border-radius: 12px; font: 14px/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+    .report h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    .report header p { margin: 4px 0 0; color: #555; }
+    .report h2 { font-size: 16px; margin: 24px 0 8px; border-bottom: 2px solid #FF7A1A; padding-bottom: 4px; }
+    .report h3 { font-size: 14px; margin: 12px 0 2px; }
+    .report table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .report th, .report td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #e5e5e5; }
+    .report th { font-weight: 600; color: #444; }
+    .report .r-num td:not(:first-child), .report .r-num th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+    .report .r-sum td { font-weight: 600; border-top: 1px solid #bbb; }
+    .report .r-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .report .r-stats div { flex: 1 1 100px; background: #fbf3ec; border-radius: 8px; padding: 10px 12px; }
+    .report .r-stats b { display: block; font-size: 22px; }
+    .report .r-stats span { color: #555; font-size: 12.5px; }
+    .report ul { margin: 0; padding-left: 18px; }
+    .report li { margin: 1px 0; }
+    .report footer { margin-top: 28px; color: #888; font-size: 12px; }
+    .report section, .report .r-sess, .report tr { break-inside: avoid; }
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      body.printing-report > *:not(.report-host) { display: none !important; }
+      body.printing-report { background: #fff !important; }
+      .report-host { position: static; background: #fff; overflow: visible; }
+      .report-host .no-print { display: none !important; }
+      .report { max-width: none; margin: 0; padding: 0; border-radius: 0; }
+    }
+    /* Vitals chat coach */
+    .vt-entry { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--s1); border-radius: 22px; padding: 14px 16px; margin: 4px 0 12px; color: var(--t3); }
+    .vt-entry b { display: block; color: var(--t1); font-size: 17px; font-weight: 600; }
+    .vt-entry small { display: block; color: var(--t2); font-size: 14px; margin-top: 2px; }
+    .vt-badge { width: 40px; height: 40px; border-radius: 50%; background: var(--now); color: #000; display: grid; place-items: center; flex-shrink: 0; }
+    .vt-head { display: flex; align-items: center; gap: 10px; padding: 4px 0 12px; }
+    .vt-title { flex: 1; min-width: 0; }
+    .vt-title b { display: block; font-family: var(--display); font-size: 24px; letter-spacing: -0.03em; color: var(--t1); }
+    .vt-title small { display: block; font-size: 13.5px; color: var(--t3); }
+    .vt-title small.on { color: var(--now-t); }
+    .vt-mini { width: auto !important; height: 36px !important; padding: 0 14px !important; font-size: 14px !important; }
+    .vt-pass { background: var(--s2); border-radius: 18px; padding: 14px; margin-bottom: 10px; }
+    .vt-pass-t { font-weight: 600; color: var(--t1); }
+    .vt-pass p { margin: 4px 0 10px; font-size: 14px; color: var(--t2); }
+    .vt-pass-row, .who-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+    .vt-pass-row input, .who-add input { height: 44px; border-radius: 12px; background: var(--s1); border: 1px solid var(--line); color: var(--t1); padding: 0 12px; font-size: 16px; min-width: 0; }
+    .vt-pass-row .btn, .who-add .btn { width: auto; height: 44px; padding: 0 18px; }
+    .vt-pass-m { color: var(--now-t) !important; }
+    .vt-scroll { display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; -webkit-user-select: text; user-select: text; }
+    .vt-intro p { color: var(--t2); font-size: 15.5px; line-height: 1.5; margin: 4px 0 14px; }
+    .vt-starters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .vt-starters .chip { height: auto; min-height: 40px; padding: 8px 14px; text-align: left; }
+    .vt-msg { display: flex; flex-direction: column; max-width: 86%; }
+    .vt-msg.me { align-self: flex-end; align-items: flex-end; }
+    .vt-msg.them { align-self: flex-start; align-items: flex-start; }
+    .vt-bubble { white-space: pre-wrap; padding: 10px 14px; border-radius: 20px; font-size: 15.5px; line-height: 1.45; }
+    .vt-msg.me .vt-bubble { background: var(--now); color: #000; border-bottom-right-radius: 6px; }
+    .vt-msg.them .vt-bubble { background: var(--s2); color: var(--t1); border-bottom-left-radius: 6px; }
+    .vt-note { font-size: 12.5px; color: var(--t3); margin-top: 4px; }
+    .vt-action { margin-top: 6px; }
+    .vt-action .btn { width: auto; height: 40px; padding: 0 16px; font-size: 14.5px; }
+    .vt-done { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--now-t); }
+    .vt-typing { display: inline-flex; gap: 5px; padding: 14px 16px; }
+    .vt-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--t3); animation: vtDot 1s infinite ease-in-out; }
+    .vt-typing i:nth-child(2) { animation-delay: .15s; } .vt-typing i:nth-child(3) { animation-delay: .3s; }
+    @keyframes vtDot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+    @media (prefers-reduced-motion: reduce) { .vt-typing i { animation: none; } }
+    .vt-open { align-self: center; margin: 2px 0 4px; }
+    .vt-input { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; padding-top: 10px; border-top: 1px solid var(--line); }
+    .vt-input textarea { resize: none; min-height: 46px; max-height: 120px; border-radius: 16px; background: var(--s2); border: 1px solid var(--line); color: var(--t1); padding: 12px 14px; font: inherit; font-size: 16px; -webkit-user-select: text; user-select: text; }
+    .vt-input .btn { width: auto; height: 46px; padding: 0 18px; }
+    .vt-sess { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    /* People on this phone */
+    .hdr .date-side { white-space: nowrap; }
+    .who-chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 4px; border-radius: 99px; background: var(--s1); color: var(--t1); font-size: 14.5px; font-weight: 500; flex-shrink: 0; }
+    .who-av { width: 28px; height: 28px; border-radius: 50%; background: var(--now); color: #000; display: inline-grid; place-items: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+    .who-row { display: flex !important; align-items: center; gap: 12px; }
+    .who-row .who-nm { flex: 1; text-align: left; }
+    .who-row small { color: var(--now-t); }
+    .who-add { margin-top: 10px; }
+    .people-row { align-items: center; gap: 10px; flex-wrap: wrap; }
+    .people-btns { display: flex; gap: 14px; }
+    .people-note { font-size: 14px; line-height: 1.5; margin: 10px 4px; }
     .train-sec { margin: 22px 4px 0; }
     .wk-dots { display: flex; gap: 6px; margin: 12px 0 8px; }
     .wk-dots span { flex: 1; height: 26px; border-radius: 8px; background: var(--s2); color: var(--t3); font-size: 13px; display: grid; place-items: center; }
@@ -1215,7 +1300,7 @@ function loadBackupMeta() { return readJSON(BACKUP_KEY, {}); }
 function saveBackupMeta(m){ writeJSON(BACKUP_KEY, m); }
 
 // ── IndexedDB photo storage (base64 images blow the localStorage quota) ──
-const IDB_NAME = 'fitness_app', IDB_VER = 1, PHOTO_STORE = 'photos';
+const IDB_NAME = 'fitness_app', IDB_VER = 2, PHOTO_STORE = 'photos';   // v2 adds photos_parked (other people's photos)
 
 function openDB() {
   return new Promise((res, rej) => {
@@ -1223,6 +1308,7 @@ function openDB() {
     req.onupgradeneeded = e => {
       const db = e.target.result;
       if (!db.objectStoreNames.contains(PHOTO_STORE)) db.createObjectStore(PHOTO_STORE, { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('photos_parked')) db.createObjectStore('photos_parked', { keyPath: 'pid' });
     };
     req.onsuccess = e => res(e.target.result);
     req.onerror   = e => rej(e.target.error);
@@ -1994,8 +2080,86 @@ function fmtClock(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return `${M
 // Everything except photos (they stay on the phone; they're too big to round-trip).
 // ─────────────────────────────────────────
 
+// Vitals chat and people on this phone
+const VITALS_CHAT_KEY   = 'fitness_vitals_chat';      // per person: [{ role, text, actions, applied, at }]
+const VITALS_PASS_KEY   = 'fitness_vitals_pass';      // per device: the passcode for Vitals, never in backups
+const PROFILES_KEY      = 'fitness_profiles';         // per device: { active, list: [{ id, name }], lastAt }
+const PROFILE_STORE_KEY = 'fitness_profile_store';    // per device: { [id]: { [key]: raw value } } for the people not active now
+// Device keys stay put when the person changes, and stay out of backups: a backup is one person's
+// training, and must never carry someone else's.
+const DEVICE_KEYS = new Set([VITALS_PASS_KEY, PROFILES_KEY, PROFILE_STORE_KEY, 'fitness_cloud_key']);
+
 const BACKUP_KEYS = ['fitness_programme_state', 'fitness_programmes', PLAN_KEY, SESS_KEY, PLAN_DATE_KEY, DRAFT_KEY, BODY_KEY, GOALS_KEY, PREFS_KEY, GOAL_KEY, GOAL_HIST_KEY, LIB_KEY, ALIAS_KEY, APP_PREFS_KEY,
-  PAUSES_KEY, REPORT_SEEN_KEY, BAR_KEY, IPOD_KEY, WEEK_SEEN_KEY, RUN_GOAL_KEY];
+  PAUSES_KEY, REPORT_SEEN_KEY, BAR_KEY, IPOD_KEY, WEEK_SEEN_KEY, RUN_GOAL_KEY, VITALS_CHAT_KEY];
+
+// ── People on this phone ──
+// The person training now always uses the normal fitness_* keys, so a phone with one person works exactly as
+// before and nothing is renamed. Switching person parks the current person's keys (and photos) and brings the
+// other person's back, then reloads.
+function loadProfiles() {
+  const p = readJSON(PROFILES_KEY, null);
+  if (p && Array.isArray(p.list) && p.list.length && p.list.some(x => x.id === p.active)) return p;
+  return { active: 'me', list: [{ id: 'me', name: 'Me' }], lastAt: 0 };
+}
+function saveProfiles(p) { writeJSON(PROFILES_KEY, p); }
+function activePerson() { const p = loadProfiles(); return p.list.find(x => x.id === p.active) || p.list[0]; }
+function isMainPerson() { const p = loadProfiles(); return p.active === p.list[0].id; }
+function personKeys() { return Object.keys(localStorage).filter(k => k.startsWith('fitness_') && !DEVICE_KEYS.has(k)); }
+const PARKED_STORE = 'photos_parked';
+function movePhotos(fromId, toId) {
+  return openDB().then(db => new Promise((res, rej) => {
+    if (!db.objectStoreNames.contains(PARKED_STORE)) return res();
+    const tx = db.transaction([PHOTO_STORE, PARKED_STORE], 'readwrite');
+    const live = tx.objectStore(PHOTO_STORE), parked = tx.objectStore(PARKED_STORE);
+    live.getAll().onsuccess = e => {
+      e.target.result.forEach(ph => parked.put({ pid: fromId + '|' + ph.id, profile: fromId, photo: ph }));
+      live.clear();
+      parked.getAll().onsuccess = e2 => e2.target.result.filter(r => r.profile === toId).forEach(r => { live.put(r.photo); parked.delete(r.pid); });
+    };
+    tx.oncomplete = res; tx.onerror = e => rej(e.target.error);
+  }));
+}
+function dropParkedPhotos(id) {
+  return openDB().then(db => new Promise(res => {
+    if (!db.objectStoreNames.contains(PARKED_STORE)) return res();
+    const tx = db.transaction(PARKED_STORE, 'readwrite'), st = tx.objectStore(PARKED_STORE);
+    st.getAll().onsuccess = e => e.target.result.filter(r => r.profile === id).forEach(r => st.delete(r.pid));
+    tx.oncomplete = res; tx.onerror = () => res();
+  })).catch(() => {});
+}
+async function switchPerson(toId) {
+  const profiles = loadProfiles();
+  if (toId === profiles.active || !profiles.list.some(x => x.id === toId)) return false;
+  const store = readJSON(PROFILE_STORE_KEY, {});
+  const out = {}; personKeys().forEach(k => { out[k] = localStorage.getItem(k); });
+  store[profiles.active] = out;
+  const incoming = store[toId] || {};
+  try { localStorage.setItem(PROFILE_STORE_KEY, JSON.stringify(store)); }
+  catch { alert('This phone’s storage is full, so the switch was stopped. Nothing was changed.'); return false; }
+  personKeys().forEach(k => localStorage.removeItem(k));
+  Object.entries(incoming).forEach(([k, v]) => { if (k.startsWith('fitness_') && !DEVICE_KEYS.has(k)) localStorage.setItem(k, v); });
+  delete store[toId];
+  localStorage.setItem(PROFILE_STORE_KEY, JSON.stringify(store));
+  saveProfiles({ ...profiles, active: toId, lastAt: Date.now() });
+  try { await movePhotos(profiles.active, toId); } catch {}
+  location.reload();
+  return true;
+}
+function addPerson(name) {
+  const p = loadProfiles(); const id = 'u' + Date.now().toString(36);
+  saveProfiles({ ...p, list: [...p.list, { id, name: name.trim().slice(0, 24) }] });
+  return switchPerson(id);
+}
+function renamePerson(id, name) {
+  const p = loadProfiles(); const n = name.trim().slice(0, 24); if (!n) return p;
+  const next = { ...p, list: p.list.map(x => x.id === id ? { ...x, name: n } : x) }; saveProfiles(next); return next;
+}
+function removePerson(id) {
+  const p = loadProfiles(); if (id === p.active) return p;
+  const store = readJSON(PROFILE_STORE_KEY, {}); delete store[id]; writeJSON(PROFILE_STORE_KEY, store);
+  dropParkedPhotos(id);
+  const next = { ...p, list: p.list.filter(x => x.id !== id) }; saveProfiles(next); return next;
+}
 
 function makeSnapshot() {
   const data = {};
@@ -2872,7 +3036,7 @@ function WeekSummaryCard({ sessions, onClose }) {
 
 function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, activeGoal, session, arrivals, reportYm,
                     onStartSession, onResume, onOpenSession, onGoToTab, onOpenPlan, onCompleteGoal, onGapChoice, onProgAction,
-                    onOpenReport, onArrivalDone, onImport }) {
+                    onOpenReport, onArrivalDone, onImport, person, multiPeople, onWho, onVitals }) {
   const [loadingPlan, setLoadingPlan] = useState(null);
   const lastWeekKey = localISO(addDays(getWeekStart(new Date()), -7));
   const [weekSeen, setWeekSeen] = useState(() => localStorage.getItem(WEEK_SEEN_KEY));
@@ -2994,7 +3158,13 @@ function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, acti
     <div className="view-enter home">
       <div className="hdr" data-sec="header">
         <div><span className="date-line">{fmtDate(now)}</span>{active && <span className="date-side num">Week {prog.week} of {total}</span>}</div>
+        {multiPeople && <button className="who-chip" onClick={onWho} aria-label={`Training as ${person}. Change person`}><span className="who-av">{person.charAt(0).toUpperCase()}</span>{person}<IconDown size={14}/></button>}
       </div>
+      <button className="vt-entry" onClick={() => { haptic(); onVitals(); }}>
+        <span className="vt-badge" aria-hidden="true"><IconPulse size={18}/></span>
+        <span><b>Ask Vitals</b><small>Your coach: suggestions, swaps, plans and questions</small></span>
+        <IconRight size={16}/>
+      </button>
 
       {arrival && !gap ? (
         <>
@@ -4859,7 +5029,7 @@ function WarmUpPage({ day, names, library, sessions, planList, onHowTo, onDone, 
   );
 }
 
-function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, onBar, onChange, onSave, onDiscard, onBack, onCreateExercise, onSetRest, onPlanSwap, toast }) {
+function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, onBar, onChange, onSave, onDiscard, onBack, onCreateExercise, onSetRest, onPlanSwap, toast, onVitals }) {
   const [picker,   setPicker]   = useState(null);   // { mode: 'add' } | { mode: 'swap', idx }
   const [menu,     setMenu]     = useState(false);  // session options
   const [exMenu,   setExMenu]   = useState(null);   // index of the exercise whose options are open
@@ -5022,6 +5192,7 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
 
       <button className="add-ex" onClick={() => { haptic(); setPicker({ mode: 'add' }); }}><IconPlus size={16}/> Add an exercise</button>
       {isToday && <button className="add-ex coach-btn" onClick={() => { haptic(); setCoach(true); }}>Not sure what’s next? Ask the coach</button>}
+      {onVitals && <button className="add-ex coach-btn vt-sess" onClick={() => { haptic(); onVitals(); }}><IconPulse size={16}/> Chat with Vitals</button>}
       {/* One Finish: the red pill in the header card. When every set is done the same action is also offered here, where the list ends. */}
       {isToday && everythingDone && <button className="btn btn-primary finish now" onClick={onSave}>Finish session</button>}
       {rest !== 'off' && <div style={{ height: 120 }} aria-hidden="true"/>}
@@ -5986,7 +6157,548 @@ function GoalHistory({ history }) {
 
 // Plan is the fifth tab. The programme leads; the goal, Backup, Exercise names, Previous blocks and Start fresh are rows,
 // each opening its own page.
-const PLAN_PAGES = { goal: 'Bodyweight goal', import: 'Import a plan', backup: 'Backup', names: 'Exercise names', blocks: 'Previous blocks', fresh: 'Start fresh' };
+// ─────────────────────────────────────────
+// Vitals: the chat coach. Uses Claude through /api/vitals when it's set up on Vercel and this
+// phone has the passcode; answers with simple built-in tips otherwise.
+// ─────────────────────────────────────────
+
+const IconPulse = ({ size = 20 }) => (<Svg size={size}><polyline points="3 12 7 12 9.5 6 13.5 18 16 12 21 12"/></Svg>);
+const VITALS_STARTERS = ['What should I train today?', 'I only have 30 minutes', 'How am I progressing?', 'What did I do last week?', 'Something feels sore', 'Build me a 3-day plan'];
+
+function vSetLine(ex) {
+  const done = ex.sets.filter(st => st.done);
+  if (!done.length) return null;
+  if (isCardio(ex.exercise)) {
+    const secs = done.reduce((n, st) => n + (setSecs(st) || 0), 0), km = done.reduce((n, st) => n + (parseFloat(st.km) || 0), 0);
+    return `${Math.round(secs / 60)} min${km ? `, ${Math.round(km * 10) / 10} km` : ''}`;
+  }
+  if (isTimed(ex.exercise)) return `${done.length} x ${fmtSecs(Math.max(...done.map(st => setSecs(st) || 0)))}`;
+  const top = done.reduce((m, st) => { const w = parseWeight(st.weight); return w !== null && (!m || w > m.w) ? { w, r: st.reps } : m; }, null);
+  return top ? `${done.length} sets, best ${fmtNum(top.w)} kg x ${top.r || '?'}` : `${done.length} sets of ${done[0].reps || '?'}`;
+}
+
+// ── Vitals: older training. A compact month-by-month history goes with every message; the
+// workouts a message asks about ("in June", "last Tuesday", "my last deadlift") go in full. ──
+const VT_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const VT_DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const VT_GENERIC = new Set(['barbell', 'dumbbell', 'machine', 'cable', 'seated', 'standing', 'incline', 'decline', 'press', 'raise', 'single', 'lying', 'smith']);
+const vtShort = n => String(n).replace(/\s*\(.*\)\s*$/, '');
+const vtMonthKey = d => d.slice(0, 7);
+
+function vSetList(ex) {
+  const timed = isTimed(ex.exercise), cardio = isCardio(ex.exercise);
+  return ex.sets.filter(st => st.done || setHasData(st, timed)).map(st => {
+    if (cardio) return `${fmtSecs(setSecs(st) || 0)}${parseFloat(st.km) > 0 ? `, ${st.km} km` : ''}`;
+    if (timed) return fmtSecs(setSecs(st) || 0);
+    const w = parseWeight(st.weight);
+    return `${w !== null ? `${fmtNum(w)} kg` : 'bodyweight'} x ${st.reps || '?'}${st.done ? '' : ' (not ticked)'}`;
+  });
+}
+// "40 kg x 8, 40 kg x 8, 40 kg x 8" reads as "40 kg x 8, 3 sets".
+function vCompact(list) {
+  const out = []; list.forEach(x => { const l = out[out.length - 1]; if (l && l.v === x) l.n++; else out.push({ v: x, n: 1 }); });
+  return out.map(o => o.n > 1 ? `${o.v}, ${o.n} sets` : o.v).join('; ');
+}
+function vSessionFull(s, onlyNames) {
+  const exs = s.exercises.filter(e => !onlyNames || onlyNames.some(n => canonId(n) === canonId(e.exercise)));
+  return { id: s.id, date: s.date, weekday: new Date(s.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long' }), session: s.day || null,
+    exercises: exs.map(e => ({ exercise: e.exercise, sets: vSetList(e) })).filter(e => e.sets.length) };
+}
+
+function vitalsHistory(sessions, bodyEntries) {
+  const sorted = sortSessions(sessions);
+  if (!sorted.length) return null;
+  const cut = vtMonthKey(localISO(addDays(new Date(), -730)));
+  const best = {}, count = {}, perMonth = {}, runs = {};
+  sorted.forEach(s => {
+    const m = vtMonthKey(s.date); if (m < cut) return;
+    perMonth[m] = (perMonth[m] || 0) + 1;
+    s.exercises.forEach(e => {
+      if (isCardio(e.exercise)) { e.sets.forEach(st => { const k = parseFloat(st.km); if (st.done && k > 0) runs[m] = Math.max(runs[m] || 0, k); }); return; }
+      if (isTimed(e.exercise)) return;
+      e.sets.forEach(st => { const w = parseWeight(st.weight); if (!st.done || w === null) return;
+        const n = vtShort(e.exercise); count[n] = (count[n] || 0) + 1; best[n] = best[n] || {}; best[n][m] = Math.max(best[n][m] || 0, w); });
+    });
+  });
+  const lifts = Object.keys(best).sort((a, b) => count[b] - count[a]).slice(0, 25).map(n => ({ exercise: n, bestKgByMonth: best[n] }));
+  const bw = {}; [...bodyEntries].filter(b => b.weight && vtMonthKey(b.date) >= cut).sort((a, b) => a.date.localeCompare(b.date)).forEach(b => { bw[vtMonthKey(b.date)] = b.weight; });
+  return { firstWorkout: sorted[0].date, totalWorkouts: sorted.length, workoutsByMonth: perMonth, lifts, longestRunKmByMonth: runs, bodyweightKgByMonth: bw };
+}
+
+// The workouts a message is about, in full (with ids, so Vitals can offer to open one).
+function vitalsLookup(text, sessions) {
+  const t = ` ${String(text || '').toLowerCase().replace(/[^a-z0-9\-\s]/g, ' ')} `;
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  const ranges = [];
+  const day = d => { const x = localISO(d); ranges.push([x, x]); };
+  const pastMonth = (mi, year) => { let y = year || today.getFullYear(); if (!year && mi > today.getMonth()) y--; return [y, mi]; };
+  (t.match(/\b\d{4}-\d{2}-\d{2}\b/g) || []).forEach(x => ranges.push([x, x]));
+  if (/\byesterday\b/.test(t)) day(addDays(today, -1));
+  if (/\btoday\b/.test(t)) day(today);
+  if (/\blast week\b/.test(t)) { const ws = getWeekStart(today); ranges.push([localISO(addDays(ws, -7)), localISO(addDays(ws, -1))]); }
+  if (/\bthis week\b/.test(t)) { const ws = getWeekStart(today); ranges.push([localISO(ws), localISO(today)]); }
+  if (/\blast month\b/.test(t)) { const d = new Date(today.getFullYear(), today.getMonth() - 1, 1); ranges.push([localISO(d), localISO(new Date(d.getFullYear(), d.getMonth() + 1, 0))]); }
+  VT_DAYS.forEach((dn, di) => { if (new RegExp(`\\b(last|on) ${dn}\\b`).test(t)) { let d = addDays(today, -1); while (d.getDay() !== di) d = addDays(d, -1); day(d); } });
+  VT_MONTHS.forEach((mn, mi) => {
+    const re = new RegExp(`\\b(?:(\\d{1,2})(?:st|nd|rd|th)? )?(?:${mn}|${mn.slice(0, 3)})(?: (\\d{1,2})(?:st|nd|rd|th)?\\b)?(?: (\\d{4}))?\\b`, 'g');
+    let m; while ((m = re.exec(t))) {
+      if (mn === 'may' && !m[1] && !m[2] && !m[3] && !/\bin may\b/.test(t)) continue;   // "may" is usually the verb
+      const dd = parseInt(m[1] || m[2], 10), [y, mm] = pastMonth(mi, m[3] ? parseInt(m[3], 10) : null);
+      if (dd >= 1 && dd <= 31) day(new Date(y, mm, dd, 12));
+      else ranges.push([localISO(new Date(y, mm, 1)), localISO(new Date(y, mm + 1, 0))]);
+    }
+  });
+  // Exercises named in the message: the whole name, or a distinctive word from it ("deadlift", "squat").
+  const names = [...new Set(sessions.flatMap(s => s.exercises.map(e => e.exercise)))];
+  const named = names.filter(n => {
+    const sh = vtShort(n).toLowerCase();
+    if (t.includes(` ${sh} `) || t.includes(` ${sh}s `)) return true;
+    return sh.split(/[\s-]+/).some(w => w.length >= 5 && !VT_GENERIC.has(w) && new RegExp(`\\b${w}s?\\b`).test(t));
+  });
+  const sorted = sortSessions(sessions);
+  const lastN = t.match(/\b(?:last|previous|latest|recent|most recent)\s+(?:(\d{1,2}|two|three|four|five|few)\s+)?(?:[a-z]+\s+){0,2}?(?:workouts?|sessions?|trainings?|times?)\b/);
+  if (lastN && !ranges.length) {
+    const w = { two: 2, three: 3, four: 4, five: 5, few: 3 }[lastN[1]] || parseInt(lastN[1], 10) || (/s\b/.test(lastN[0]) && !/\btimes?\b/.test(lastN[0]) ? 3 : 1);
+    let pool = sorted;
+    if (named.length) pool = sorted.filter(s => s.exercises.some(e => named.some(n => canonId(n) === canonId(e.exercise)) && e.sets.some(st => st.done)));
+    const pick = pool.slice(-Math.min(10, w));
+    if (pick.length) return { askedAbout: { dates: [], exercises: named.map(vtShort), lastWorkouts: pick.length }, workouts: pick.map(x => vSessionFull(x, null)) };
+  }
+  let hits = ranges.length ? sorted.filter(s => ranges.some(([a, b]) => s.date >= a && s.date <= b)) : [];
+  if (named.length) {
+    const has = s => s.exercises.some(e => named.some(n => canonId(n) === canonId(e.exercise)) && e.sets.some(st => st.done));
+    hits = ranges.length ? hits.filter(has) : sorted.filter(has);
+    if (!ranges.length) hits = /\b(first|earliest|start(ed)?|began)\b/.test(t) ? hits.slice(0, 4) : hits.slice(-6);
+  }
+  if (!hits.length) return null;
+  return { askedAbout: { dates: ranges, exercises: named.map(vtShort) }, workouts: hits.slice(-10).map(s => vSessionFull(s, ranges.length ? null : named)) };
+}
+
+function vitalsContext({ person, plan, prog, sessions, bodyEntries, activeGoal, session, library, appPrefs, text }) {
+  const now = new Date();
+  const total = getTotalProgrammeWeeks(plan);
+  let programme = null;
+  if (prog && total && prog.week <= total) {
+    const wk = getPlanWeekData(plan, prog.week), thisWeek = {};
+    allSessionNames(plan, prog.week).forEach(n => { thisWeek[n] = (wk[n] || []).map(p => ({ exercise: p.exercise, sets: p.sets, reps: p.reps, weight: p.weight || null })); });
+    const done = weekDoneNames(sessions, plan, prog);
+    const todo = sessionNames(plan, prog.week).filter(n => !done.has(n));
+    programme = { name: prog.name, week: prog.week, of: total, paused: !!prog.paused, easingBack: !!prog.easeBack, thisWeek, doneThisWeek: [...done], nextUp: suggestOrder(todo, sessions)[0] || null };
+  }
+  const since = Date.now() - 28 * DAY_MS;
+  const sorted = sortSessions(sessions);
+  const recent = sorted.slice().reverse().filter(s => new Date(s.date + 'T12:00:00').getTime() >= since && (!session || s.id !== session.id)).slice(0, 16)
+    .map(s => ({ id: s.id, date: s.date, session: s.day || null, exercises: s.exercises.map(e => { const l = vSetLine(e); return l ? `${e.exercise}: ${l}` : null; }).filter(Boolean) }))
+    .filter(s => s.exercises.length);
+  const best = {}, count = {};
+  sorted.forEach(s => s.exercises.forEach(e => {
+    if (isCardio(e.exercise) || isTimed(e.exercise)) return;
+    e.sets.forEach(st => { const w = parseWeight(st.weight); if (!st.done || w === null) return; count[e.exercise] = (count[e.exercise] || 0) + 1;
+      if (!best[e.exercise] || w > best[e.exercise].kg) best[e.exercise] = { kg: w, reps: parseInt(st.reps, 10) || null, date: s.date }; });
+  }));
+  const bests = Object.keys(best).sort((a, b) => count[b] - count[a]).slice(0, 20).map(n => ({ exercise: n, ...best[n] }));
+  const bw = [...bodyEntries].filter(b => b.weight).sort((a, b) => a.date.localeCompare(b.date));
+  const bwLast = bw[bw.length - 1], bwMonth = bw.filter(b => new Date(b.date + 'T12:00:00').getTime() <= since).pop();
+  const run = longestRun(sessions);
+  const ws = getWeekStart(now);
+  const inProgress = session ? { session: session.day, startedMinutesAgo: session.startedAt ? Math.round((Date.now() - session.startedAt) / 60000) : null,
+    exercises: session.exercises.map(e => ({ exercise: e.exercise, setsDone: e.sets.filter(st => st.done).length, setsPlanned: e.sets.length, logged: vSetLine(e) })) } : null;
+  return {
+    name: person && person !== 'Me' ? person : null,
+    today: `${now.toLocaleDateString('en-GB', { weekday: 'long' })} ${todayISO()}`,
+    programme, recent, bests,
+    history: vitalsHistory(sessions.filter(s => !session || s.id !== session.id), bodyEntries),
+    lookup: vitalsLookup(text, sessions.filter(s => !session || s.id !== session.id)),
+    bodyweight: bwLast ? { latestKg: bwLast.weight, date: bwLast.date, changeLast4WeeksKg: bwMonth ? Math.round((bwLast.weight - bwMonth.weight) * 10) / 10 : null } : null,
+    goal: activeGoal ? { type: activeGoal.type, startKg: activeGoal.startWeight || null, targetKg: activeGoal.targetWeight || null, endDate: activeGoal.endDate || null } : null,
+    longestRun: run ? { km: run.km, minutes: Math.round((run.secs || 0) / 60), date: run.date } : null,
+    muscleSetsThisWeek: muscleSets(sessions, library, ws),
+    sessionsLast4Weeks: sessions.filter(s => new Date(s.date + 'T12:00:00').getTime() >= since).length,
+    inProgress,
+    restSeconds: appPrefs?.restSecs || 90,
+    library: library.map(l => l.name),
+  };
+}
+
+// The built-in Vitals: plain rules, no network.
+function vitalsOffline(text, ctx) {
+  const t = text.toLowerCase(), p = ctx.programme;
+  const listOf = n => (p && p.thisWeek[n] || []).map(e => `${e.exercise.replace(/\s*\(.*\)\s*$/, '')} ${e.sets} x ${fmtDose(e.reps, isTimed(e.exercise))}`);
+  if (/(pain|hurt|injur|sore|dizz|chest|sprain|ache|twinge)/.test(t))
+    return { reply: 'Stop anything that hurts for today. Sharp pain, swelling, numbness, dizziness or chest pain need a doctor or physio, not a workout. Mild muscle soreness a day or two after training is normal: light movement and sleep help it pass.', actions: [] };
+  if (ctx.lookup && ctx.lookup.workouts.length) {
+    const w = ctx.lookup.workouts, last = w[w.length - 1];
+    const line = x => `${fmtShort(x.date)}${x.session ? `, ${x.session}` : ''}\n${x.exercises.map(e => `  ${vtShort(e.exercise)}: ${vCompact(e.sets)}`).join('\n')}`;
+    const head = w.length === 1 ? 'Here’s that workout' : w.length > 5 ? `Found ${w.length} workouts. The last 5` : `Found ${w.length} workouts`;
+    return { reply: `${head}:\n\n${w.slice(-5).map(line).join('\n\n')}`,
+      actions: [{ kind: 'open_workout', sessionId: last.id, label: `Open ${fmtShort(last.date)}` }] };
+  }
+  const mins = t.match(/(\d+)\s*(min|minute)/);
+  if (mins && p && p.nextUp) {
+    const m = parseInt(mins[1], 10), keep = Math.max(2, Math.min(5, Math.floor(m / 9)));
+    return { reply: `With ${m} minutes, do the first ${keep} exercises of ${p.nextUp}, with one set fewer each:\n${listOf(p.nextUp).slice(0, keep).join('\n')}`,
+      actions: [{ kind: 'start_session', session: p.nextUp, label: `Start ${p.nextUp}` }] };
+  }
+  if (/(progress|stronger|best|improv|going)/.test(t)) {
+    if (!ctx.bests.length) return { reply: 'Log a few workouts with weights and I can show you how you’re getting on.', actions: [] };
+    return { reply: `Your best lifts so far:\n${ctx.bests.slice(0, 5).map(b => `${b.exercise.replace(/\s*\(.*\)\s*$/, '')}: ${fmtNum(b.kg)} kg${b.reps ? ` x ${b.reps}` : ''}`).join('\n')}\nYou’ve trained ${ctx.sessionsLast4Weeks} times in the last 4 weeks. The Progress tab has the graphs.`, actions: [] };
+  }
+  if (/(plan|programme|program)/.test(t) && /(build|make|new|create|write)/.test(t))
+    return { reply: 'Building a new plan needs the full Vitals chat. Meanwhile, the Plan tab has ready-made plans you can start with one tap.', actions: [] };
+  if (p && p.nextUp)
+    return { reply: `Next up is ${p.nextUp}:\n${listOf(p.nextUp).join('\n')}`, actions: [{ kind: 'start_session', session: p.nextUp, label: `Start ${p.nextUp}` }] };
+  if (p && !p.nextUp) return { reply: 'You’ve done every session this week. Nice work. Rest, or go for a run if you’re itching to move.', actions: [] };
+  return { reply: 'Pick a plan on the Home screen and I can tell you what to train each day.', actions: [] };
+}
+
+function VitalsSheet({ person, hasSession, buildContext, onApply, onOpenWorkout, onClose }) {
+  const [msgs, setMsgs]     = useState(() => readJSON(VITALS_CHAT_KEY, []));
+  const [text, setText]     = useState('');
+  const [busy, setBusy]     = useState(false);
+  const [server, setServer] = useState(null);          // null: checking; true: /api/vitals is set up
+  const [pass, setPass]     = useState(() => localStorage.getItem(VITALS_PASS_KEY) || '');
+  const [askPass, setAskPass] = useState(false);
+  const [passIn, setPassIn] = useState('');
+  const [passMsg, setPassMsg] = useState('');
+  const endRef = useRef(null), inRef = useRef(null);
+  const live = server && !!pass;
+
+  useEffect(() => { fetch('/api/vitals?ping=1', { cache: 'no-store' }).then(r => r.ok ? r.json() : { ok: false }).then(j => setServer(!!j.ok)).catch(() => setServer(false)); }, []);
+  useEffect(() => { writeJSON(VITALS_CHAT_KEY, msgs.slice(-60)); endRef.current?.scrollIntoView({ block: 'end' }); }, [msgs, busy]);
+
+  async function checkPass() {
+    const v = passIn.trim(); if (!v) return;
+    setPassMsg('Checking…');
+    try {
+      const r = await fetch('/api/vitals?check=1', { headers: { 'x-vitals-pass': v }, cache: 'no-store' });
+      if (r.ok) { localStorage.setItem(VITALS_PASS_KEY, v); setPass(v); setAskPass(false); setPassIn(''); setPassMsg(''); haptic('success'); return; }
+      setPassMsg(r.status === 401 ? 'That passcode didn’t work.' : 'Vitals isn’t reachable right now.');
+    } catch { setPassMsg('No connection. Try again when you’re online.'); }
+  }
+
+  async function send(raw) {
+    const t = String(raw || '').trim(); if (!t || busy) return;
+    haptic(); setText('');
+    const mine = { role: 'user', text: t, at: Date.now() };
+    const next = [...msgs, mine]; setMsgs(next); setBusy(true);
+    const ctx = buildContext(t);
+    let reply;
+    try {
+      if (!live) throw null;
+      const r = await fetch('/api/vitals', { method: 'POST', headers: { 'content-type': 'application/json', 'x-vitals-pass': pass },
+        body: JSON.stringify({ history: next.slice(-14).map(m => ({ role: m.role, text: m.text })), context: ctx }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401) { localStorage.removeItem(VITALS_PASS_KEY); setPass(''); throw new Error('the passcode has changed'); }
+      if (!r.ok) throw new Error(j.error || `error ${r.status}`);
+      reply = { role: 'assistant', text: j.reply || '…', actions: j.actions || [], source: 'claude' };
+    } catch (e) {
+      const off = vitalsOffline(t, ctx);
+      reply = { role: 'assistant', text: off.reply, actions: off.actions, source: 'local', note: e && e.message ? `Couldn’t reach the full Vitals (${e.message}), so this is a built-in tip.` : null };
+    } finally { setBusy(false); }
+    setMsgs(m => [...m, { ...reply, applied: {}, at: Date.now() }]);
+  }
+
+  function apply(mi, ai) {
+    const a = msgs[mi].actions[ai];
+    let res;
+    try { res = onApply(a) || {}; } catch (e) { res = { error: e.message }; }
+    if (res.cancelled) return;
+    setMsgs(m => m.map((x, i) => i === mi ? { ...x, applied: { ...x.applied, [ai]: res.error ? `Couldn’t do that: ${res.error}` : (res.msg || 'Done') } } : x));
+    haptic(res.error ? 'light' : 'success');
+    if (res.close) onClose();
+  }
+
+  const status = server === null ? 'Connecting…' : live ? `Here to help${person && person !== 'Me' ? `, ${person}` : ''}` : server ? 'Built-in tips. Add the passcode for the full chat' : 'Built-in tips. The full chat isn’t set up';
+  return (
+    <Sheet onClose={onClose} tall label="Vitals">
+      <div className="vt-head">
+        <span className="vt-badge" aria-hidden="true"><IconPulse size={18}/></span>
+        <div className="vt-title"><b>Vitals</b><small className={live ? 'on' : ''}>{status}</small></div>
+        {server && !pass && <button className="btn btn-secondary btn-sm vt-mini" onClick={() => setAskPass(true)}>Passcode</button>}
+        {msgs.length > 0 && <button className="btn btn-secondary btn-sm vt-mini" onClick={() => { if (confirm('Clear this chat?')) setMsgs([]); }}>Clear</button>}
+      </div>
+      {askPass && (
+        <div className="vt-pass">
+          <div className="vt-pass-t">Enter the Vitals passcode</div>
+          <p>Ask the person who set up this app. You only need it once on this phone.</p>
+          <div className="vt-pass-row">
+            <input type="password" value={passIn} onChange={e => setPassIn(e.target.value)} onKeyDown={e => e.key === 'Enter' && checkPass()} aria-label="Vitals passcode" autoComplete="off"/>
+            <button className="btn btn-primary now btn-sm" onClick={checkPass}>OK</button>
+          </div>
+          {passMsg && <p className="vt-pass-m" role="status">{passMsg}</p>}
+          <button className="link-btn" onClick={() => { setAskPass(false); setPassMsg(''); }}>Not now</button>
+        </div>
+      )}
+      <div className="sheet-scroll vt-scroll" aria-live="polite">
+        {msgs.length === 0 && (
+          <div className="vt-intro">
+            <p>Ask me anything about your training. I can see your plan, your workouts and your progress, and I can change things for you when you tap <b>Apply</b>.</p>
+            <div className="vt-starters">{VITALS_STARTERS.map(s => <button key={s} className="chip" onClick={() => send(s)}>{s}</button>)}</div>
+          </div>
+        )}
+        {msgs.map((m, mi) => (
+          <div key={mi} className={`vt-msg ${m.role === 'user' ? 'me' : 'them'}`}>
+            <div className="vt-bubble">{m.text}</div>
+            {m.note && <div className="vt-note">{m.note}</div>}
+            {(m.actions || []).map((a, ai) => (
+              <div key={ai} className="vt-action">
+                {m.applied && m.applied[ai]
+                  ? <span className="vt-done"><IconCheck size={15}/> {m.applied[ai]}</span>
+                  : <button className="btn btn-secondary btn-sm" onClick={() => apply(mi, ai)}>{a.label || 'Apply'}</button>}
+              </div>
+            ))}
+          </div>
+        ))}
+        {busy && <div className="vt-msg them"><div className="vt-bubble vt-typing" aria-label="Vitals is typing"><i/><i/><i/></div></div>}
+        <div ref={endRef}/>
+      </div>
+      {hasSession && <button className="link-btn vt-open" onClick={onOpenWorkout}>Open today’s workout</button>}
+      <div className="vt-input">
+        <textarea ref={inRef} rows={1} value={text} placeholder="Message Vitals" aria-label="Message Vitals" maxLength={1500}
+          onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text); } }}/>
+        <button className="btn btn-primary now btn-sm" disabled={!text.trim() || busy} onClick={() => send(text)}>Send</button>
+      </div>
+    </Sheet>
+  );
+}
+
+// ── People on this phone ──
+function WhoSheet({ profiles, onClose, canClose = true }) {
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState('');
+  const pick = id => { haptic(); if (id === profiles.active) return onClose(); switchPerson(id); };
+  return (
+    <Sheet onClose={onClose} label="Who’s training?">
+      <div className="sheet-title">Who’s training?</div>
+      <div className="sheet-sub">Everyone has their own plan, workouts, progress and Vitals chat.</div>
+      <div className="sheet-scroll">
+        {profiles.list.map(x => (
+          <button key={x.id} className={`menu-item who-row${x.id === profiles.active ? ' on' : ''}`} onClick={() => pick(x.id)}>
+            <span className="who-av">{x.name.charAt(0).toUpperCase()}</span><span className="who-nm">{x.name}</span>
+            {x.id === profiles.active && <small>training now</small>}
+          </button>
+        ))}
+        {adding ? (
+          <div className="who-add">
+            <input value={name} onChange={e => setName(e.target.value)} placeholder="Their name" aria-label="Name" maxLength={24} autoFocus
+              onKeyDown={e => e.key === 'Enter' && name.trim() && addPerson(name)}/>
+            <button className="btn btn-primary now btn-sm" disabled={!name.trim()} onClick={() => addPerson(name)}>Add</button>
+          </div>
+        ) : <button className="menu-item" onClick={() => setAdding(true)}>+ Add someone</button>}
+      </div>
+    </Sheet>
+  );
+}
+
+function PeopleCard({ profiles, onChange }) {
+  const [edit, setEdit] = useState(null);   // { id, name }
+  const [adding, setAdding] = useState('');
+  const main = profiles.list[0];
+  return (
+    <>
+      <div className="card">
+        <div className="label">People on this phone</div>
+        {profiles.list.map(x => (
+          <div key={x.id} className="plan-row people-row">
+            {edit && edit.id === x.id ? (
+              <span className="who-add" style={{ flex: 1 }}>
+                <input value={edit.name} onChange={e => setEdit({ ...edit, name: e.target.value })} maxLength={24} aria-label="Name" autoFocus/>
+                <button className="btn btn-primary now btn-sm" onClick={() => { onChange(renamePerson(x.id, edit.name)); setEdit(null); }}>Save</button>
+              </span>
+            ) : (<>
+              <span><b>{x.name}</b>{x.id === profiles.active ? ' · training now' : ''}{x.id === main.id ? ' · main' : ''}</span>
+              <span className="people-btns">
+                <button className="link-btn" onClick={() => setEdit({ id: x.id, name: x.name })}>Rename</button>
+                {x.id !== profiles.active && <button className="link-btn" onClick={() => { if (confirm(`Remove ${x.name} and all their workouts from this phone? This can’t be undone.`)) onChange(removePerson(x.id)); }}>Remove</button>}
+                {x.id !== profiles.active && <button className="link-btn" onClick={() => switchPerson(x.id)}>Switch</button>}
+              </span>
+            </>)}
+          </div>
+        ))}
+        <div className="who-add" style={{ marginTop: 12 }}>
+          <input value={adding} onChange={e => setAdding(e.target.value)} placeholder="Add someone: their name" aria-label="New person’s name" maxLength={24}/>
+          <button className="btn btn-primary now btn-sm" disabled={!adding.trim()} onClick={() => addPerson(adding)}>Add</button>
+        </div>
+      </div>
+      <p className="faint people-note">Each person gets their own plan, workouts, bodyweight, photos and Vitals chat. Adding someone switches to them straight away, as a fresh start. Online backup stays with {main.name}; anyone else can use Download backup.</p>
+    </>
+  );
+}
+
+// ─────────────────────────────────────────
+// Export my workouts: an Excel spreadsheet (.xlsx, built here with no library) and a printable
+// report for "Save as PDF". Only the person training now is ever in an export.
+// ─────────────────────────────────────────
+
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+// A plain zip (stored, not compressed): all an .xlsx needs.
+function zipFiles(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+  const u16 = n => [n & 255, (n >>> 8) & 255], u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  files.forEach(f => {
+    const name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+    const head = [...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)];
+    parts.push(new Uint8Array(head), name, data);
+    central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)]), name);
+    offset += head.length + name.length + data.length;
+  });
+  const cdSize = central.reduce((n, p) => n + p.length, 0);
+  const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cdSize), ...u32(offset), ...u16(0)]);
+  return new Blob([...parts, ...central, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const xmlEsc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+const colName = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+// sheets: [{ name, widths: [..], rows: [[header...], [cell...], ...] }]; numbers stay numbers, the first row is bold.
+function buildXlsx(sheets) {
+  const sheetXml = sh => {
+    const rows = sh.rows.map((r, ri) => `<row r="${ri + 1}">${r.map((v, ci) => {
+      const ref = `${colName(ci)}${ri + 1}`, st = ri === 0 ? ' s="1"' : '';
+      if (v === null || v === undefined || v === '') return '';
+      if (typeof v === 'number' && Number.isFinite(v)) return `<c r="${ref}"${st}><v>${v}</v></c>`;
+      return `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+    }).join('')}</row>`).join('');
+    const cols = (sh.widths || []).map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols ? `<cols>${cols}</cols>` : ''}<sheetData>${rows}</sheetData></worksheet>`;
+  };
+  const files = [
+    { name: '[Content_Types].xml', text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>` },
+    { name: '_rels/.rels', text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: 'xl/workbook.xml', text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((sh, i) => `<sheet name="${xmlEsc(sh.name.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>` },
+    { name: 'xl/_rels/workbook.xml.rels', text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name: 'xl/styles.xml', text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` },
+    ...sheets.map((sh, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, text: sheetXml(sh) })),
+  ];
+  return zipFiles(files);
+}
+
+const numOrBlank = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : ''; };
+function exportSheets(sessions, bodyEntries) {
+  const sorted = sortSessions(sessions);
+  const sets = [['Date', 'Session', 'Exercise', 'Set', 'Weight (kg)', 'Reps', 'Time', 'Distance (km)', 'Ticked']];
+  const list = [['Date', 'Session', 'Exercises', 'Sets', 'Weight lifted (kg)', 'Minutes', 'Distance (km)']];
+  const runs = [['Date', 'Exercise', 'Time', 'Distance (km)', 'Speed (km/h)']];
+  const best = {};
+  sorted.forEach(s => {
+    const t = sessionTotals(s), km = sessionKm(s);
+    list.push([s.date, s.day || '', s.exercises.length, t.sets, Math.round(t.volume), t.mins || '', km ? Math.round(km * 100) / 100 : '']);
+    s.exercises.forEach(e => {
+      const timed = isTimed(e.exercise), cardio = isCardio(e.exercise);
+      e.sets.forEach((st, i) => {
+        if (!st.done && !setHasData(st, timed)) return;
+        const secs = timed ? setSecs(st) : 0, w = parseWeight(st.weight);
+        sets.push([s.date, s.day || '', e.exercise, i + 1, timed ? '' : (w ?? ''), timed ? '' : numOrBlank(st.reps), secs ? fmtSecs(secs) : '', numOrBlank(st.km), st.done ? 'Yes' : 'No']);
+        if (cardio && st.done && (secs || parseFloat(st.km) > 0)) { const k = parseFloat(st.km) || 0; runs.push([s.date, e.exercise, secs ? fmtSecs(secs) : '', k || '', k && secs ? Math.round(k / (secs / 3600) * 10) / 10 : '']); }
+        if (!timed && st.done && w !== null) { const b = best[e.exercise] || (best[e.exercise] = { kg: -1, reps: '', date: '', times: 0 }); b.times++; if (w > b.kg) Object.assign(b, { kg: w, reps: numOrBlank(st.reps), date: s.date }); }
+      });
+    });
+  });
+  const bests = [['Exercise', 'Best weight (kg)', 'Reps', 'Date', 'Sets logged'], ...Object.entries(best).sort((a, b) => b[1].times - a[1].times).map(([n, b]) => [n, b.kg, b.reps, b.date, b.times])];
+  const bw = [['Date', 'Bodyweight (kg)'], ...[...bodyEntries].filter(b => b.weight).sort((a, b) => a.date.localeCompare(b.date)).map(b => [b.date, b.weight])];
+  return [
+    { name: 'Workouts', widths: [12, 18, 8, 6, 18, 9, 13], rows: list },
+    { name: 'Sets', widths: [12, 18, 38, 5, 12, 7, 9, 13, 8], rows: sets },
+    { name: 'Best lifts', widths: [38, 16, 7, 12, 12], rows: bests },
+    { name: 'Bodyweight', widths: [12, 16], rows: bw },
+    { name: 'Runs', widths: [12, 38, 9, 13, 13], rows: runs },
+  ];
+}
+function saveBlobFile(blob, filename) {
+  try {
+    const file = new File([blob], filename, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
+  } catch {}
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+const fileSafe = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// ── The printable report ──
+function reportData(sessions, bodyEntries) {
+  const sorted = sortSessions(sessions);
+  const tot = sorted.reduce((a, s) => { const t = sessionTotals(s); a.sets += t.sets; a.kg += t.volume; a.km += sessionKm(s); return a; }, { sets: 0, kg: 0, km: 0 });
+  const months = []; for (let i = 5; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); months.push(localISO(d).slice(0, 7)); }
+  const best = {}, count = {}, byMonth = {}, perMonth = {};
+  sorted.forEach(s => {
+    const m = s.date.slice(0, 7); perMonth[m] = (perMonth[m] || 0) + 1;
+    s.exercises.forEach(e => { if (isTimed(e.exercise)) return; e.sets.forEach(st => { const w = parseWeight(st.weight); if (!st.done || w === null) return;
+      const n = vtShort(e.exercise); count[n] = (count[n] || 0) + 1;
+      if (!best[n] || w > best[n].kg) best[n] = { kg: w, reps: st.reps || '', date: s.date };
+      byMonth[n] = byMonth[n] || {}; byMonth[n][m] = Math.max(byMonth[n][m] || 0, w); }); });
+  });
+  const top = Object.keys(best).sort((a, b) => count[b] - count[a]);
+  const bw = [...bodyEntries].filter(b => b.weight).sort((a, b) => a.date.localeCompare(b.date));
+  const weeks = new Set(sorted.map(s => localISO(getWeekStart(new Date(s.date + 'T12:00:00'))))).size;
+  return { sorted, tot, months, best, top, byMonth, perMonth, bw, weeks, run: longestRun(sessions) };
+}
+const fmtMonth = m => `${new Date(m + '-15T12:00:00').toLocaleDateString('en-GB', { month: 'short' })} ’${m.slice(2, 4)}`;
+const fmtDateY = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function ReportPrint({ person, sessions, bodyEntries, onClose }) {
+  const d = useMemo(() => reportData(sessions, bodyEntries), [sessions, bodyEntries]);
+  useEffect(() => { document.body.classList.add('printing-report'); return () => document.body.classList.remove('printing-report'); }, []);
+  const first = d.sorted[0], last = d.sorted[d.sorted.length - 1];
+  const kg = v => v >= 1000 ? `${fmtNum(Math.round(v / 100) / 10)}k` : fmtNum(Math.round(v));
+  return ReactDOM.createPortal(
+    <div className="report-host" role="dialog" aria-label="Training report">
+      <div className="report-bar no-print">
+        <button className="btn btn-secondary btn-sm" onClick={onClose}>Close</button>
+        <button className="btn btn-primary now btn-sm" onClick={() => window.print()}>Save as PDF</button>
+      </div>
+      <p className="report-tip no-print">Tap <b>Save as PDF</b>. On iPhone, tap the share button at the top of the print screen, then <b>Save to Files</b>. On a computer, choose <b>Save as PDF</b> as the printer.</p>
+      <article className="report">
+        <header><h1>Training report</h1><p>{person && person !== 'Me' ? `${person} · ` : ''}{first ? `${fmtDateY(first.date)} to ${fmtDateY(last.date)}` : 'No workouts yet'} · made {fmtDateY(todayISO())}</p></header>
+        <section className="r-stats">
+          <div><b>{d.sorted.length}</b><span>workouts</span></div>
+          <div><b>{d.weeks}</b><span>weeks trained</span></div>
+          <div><b>{d.tot.sets}</b><span>sets</span></div>
+          <div><b>{kg(d.tot.kg)}</b><span>kg lifted</span></div>
+          {d.tot.km > 0 && <div><b>{fmtNum(Math.round(d.tot.km * 10) / 10)}</b><span>km run</span></div>}
+        </section>
+        {d.top.length > 0 && (<section><h2>Best lifts</h2><table><thead><tr><th>Exercise</th><th>Best</th><th>Date</th></tr></thead><tbody>
+          {d.top.slice(0, 15).map(n => <tr key={n}><td>{n}</td><td>{fmtNum(d.best[n].kg)} kg{d.best[n].reps ? ` x ${d.best[n].reps}` : ''}</td><td>{fmtDateY(d.best[n].date)}</td></tr>)}
+        </tbody></table></section>)}
+        {d.top.length > 0 && (<section><h2>Best weight each month (kg)</h2><table className="r-num"><thead><tr><th>Exercise</th>{d.months.map(m => <th key={m}>{fmtMonth(m)}</th>)}</tr></thead><tbody>
+          {d.top.slice(0, 8).map(n => <tr key={n}><td>{n}</td>{d.months.map(m => <td key={m}>{d.byMonth[n][m] ? fmtNum(d.byMonth[n][m]) : '–'}</td>)}</tr>)}
+          <tr className="r-sum"><td>Workouts</td>{d.months.map(m => <td key={m}>{d.perMonth[m] || 0}</td>)}</tr>
+        </tbody></table></section>)}
+        {d.bw.length > 0 && (<section><h2>Bodyweight</h2><p>{fmtNum(d.bw[0].weight)} kg on {fmtDateY(d.bw[0].date)} to {fmtNum(d.bw[d.bw.length - 1].weight)} kg on {fmtDateY(d.bw[d.bw.length - 1].date)}{d.bw.length > 1 ? ` (${d.bw[d.bw.length - 1].weight - d.bw[0].weight > 0 ? '+' : ''}${fmtNum(Math.round((d.bw[d.bw.length - 1].weight - d.bw[0].weight) * 10) / 10)} kg)` : ''}.</p></section>)}
+        {d.run && (<section><h2>Running</h2><p>Longest run: {fmtNum(d.run.km)} km in {fmtSecs(d.run.secs || 0)} on {fmtDateY(d.run.date)}.</p></section>)}
+        {d.sorted.length > 0 && (<section><h2>Recent workouts</h2>
+          {d.sorted.slice(-12).reverse().map(s => (
+            <div key={s.id} className="r-sess"><h3>{fmtDateY(s.date)}{s.day ? ` · ${s.day}` : ''}</h3>
+              <ul>{s.exercises.map((e, i) => { const l = vSetList(e); return l.length ? <li key={i}><b>{vtShort(e.exercise)}</b> {vCompact(l)}</li> : null; })}</ul></div>
+          ))}</section>)}
+        <footer>Made with Reps. Not medical advice.</footer>
+      </article>
+    </div>, document.body);
+}
+
+function ExportCard({ person, sessions, bodyEntries }) {
+  const [report, setReport] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const none = !sessions.length && !bodyEntries.length;
+  const stamp = `${fileSafe(person && person !== 'Me' ? person : 'reps')}-workouts-${todayISO()}`;
+  function excel() {
+    haptic(); setBusy(true);
+    setTimeout(() => { try { saveBlobFile(buildXlsx(exportSheets(sessions, bodyEntries)), `${stamp}.xlsx`); } finally { setBusy(false); } }, 30);
+  }
+  return (
+    <div className="card">
+      <div className="label">Export my workouts</div>
+      <p className="faint" style={{ margin: '0 0 12px', fontSize: 15, lineHeight: 1.5 }}>A copy to read, share or keep. To move the app to a new phone, use Download backup above instead.{person && person !== 'Me' ? ` Only ${person}’s training is included.` : ''}</p>
+      <div className="btn-row">
+        <button className="btn btn-secondary btn-sm" disabled={none || busy} onClick={excel}>{busy ? 'Preparing…' : 'Excel spreadsheet'}</button>
+        <button className="btn btn-secondary btn-sm" disabled={none} onClick={() => { haptic(); setReport(true); }}>PDF report</button>
+      </div>
+      {none && <p className="faint" style={{ fontSize: 14, margin: '10px 0 0' }}>Log a workout first.</p>}
+      {report && <ReportPrint person={person} sessions={sessions} bodyEntries={bodyEntries} onClose={() => setReport(false)}/>}
+    </div>
+  );
+}
+
+const PLAN_PAGES = { goal: 'Bodyweight goal', import: 'Import a plan', backup: 'Backup', names: 'Exercise names', blocks: 'Previous blocks', fresh: 'Start fresh', people: 'People' };
 
 function PlanView(p) {
   const { plan, prog, sessions, page, onPage, activeGoal } = p;
@@ -6002,8 +6714,10 @@ function PlanView(p) {
         <div className="page-title">{PLAN_PAGES[page]}</div>
         {page === 'goal'   && <GoalCard key={activeGoal?.id || 'none'} activeGoal={activeGoal} onUpdateGoal={p.onUpdateGoal} onNewGoal={p.onNewGoal}/>}
         {page === 'import' && <ImportCard plan={plan} prog={prog} onImport={p.onImport}/>}
+        {page === 'people' && <PeopleCard profiles={p.profiles} onChange={p.onProfiles}/>}
         {page === 'names'  && <NamesCard sessions={sessions} aliases={p.aliases} onMerge={p.onMerge} onUnmerge={p.onUnmerge}/>}
         {page === 'backup' && <BackupCard onRestored={p.onRestored} cloud={p.cloud} onCloudKey={p.onCloudKey} onCloudRestore={p.onCloudRestore}/>}
+        {page === 'backup' && <ExportCard person={(p.profiles.list.find(x => x.id === p.profiles.active) || p.profiles.list[0]).name} sessions={sessions} bodyEntries={p.bodyEntries}/>}
         {page === 'blocks' && (
           <>
             <GoalHistory history={p.goalHistory}/>
@@ -6120,6 +6834,7 @@ function PlanView(p) {
             <span className="eq"><IconCloud/></span><span>Backup</span>
             <em>{p.cloud.available && p.cloud.hasKey ? 'Online, on' : meta.lastDownload ? `Last downloaded ${day(meta.lastDownload)}` : 'Not downloaded yet'}</em><IconRight size={16}/>
           </button>
+          <button className="row" onClick={() => onPage('people')}><span className="eq"><IconPerson size={20}/></span><span>People on this phone</span><em>{p.profiles.list.length > 1 ? `${p.profiles.list.length} people` : 'Just you'}</em><IconRight size={16}/></button>
           <button className="row" onClick={() => onPage('names')}><span className="eq"><IconTag/></span><span>Exercise names</span><em>{merged ? `${merged} merged` : ''}</em><IconRight size={16}/></button>
           <button className="row" onClick={() => onPage('blocks')}><span className="eq"><IconBox/></span><span>Previous blocks</span><em className="num">{blocks || ''}</em><IconRight size={16}/></button>
           <button className="row" onClick={() => onPage('fresh')}><span className="eq"><IconRefresh/></span><span>Start fresh</span><em/><IconRight size={16}/></button>
@@ -6169,6 +6884,22 @@ function App() {
   const [prog,        setProgRaw]     = useState(() => loadProgState(loadPlan(), loadPlanImportDate()));
   const [progHistory, setProgHistory] = useState(loadProgHistory);
   const [editing,     setEditing]     = useState(null);   // session name open in the editor
+  const [profiles,    setProfiles]    = useState(loadProfiles);
+  const [whoOpen,     setWhoOpen]     = useState(() => { const p = loadProfiles(); return p.list.length > 1 && Date.now() - (p.lastAt || 0) > 3600000; });
+  const [vitalsOpen,  setVitalsOpen]  = useState(false);
+  const activePersonName = (profiles.list.find(x => x.id === profiles.active) || profiles.list[0]).name;
+  // Ask "Who's training?" when the app is opened after an hour away, only if several people share it.
+  useEffect(() => {
+    const mark = () => { const p = loadProfiles(); if (p.list.length > 1) saveProfiles({ ...p, lastAt: Date.now() }); };
+    mark();
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') return mark();
+      const p = loadProfiles();   // back after an hour with the app left open in the background
+      if (p.list.length > 1 && Date.now() - (p.lastAt || 0) > 3600000) setWhoOpen(true);
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
   const [toast,       setToast]       = useState(null);
   const [summary,     setSummary]     = useState(null);
   const [bodyEntries, setBodyEntries] = useState(loadBodyEntries);
@@ -6190,7 +6921,8 @@ function App() {
 
   useEffect(() => { loadAllPhotos().then(setPhotos).catch(() => {}); }, []);
   useEffect(() => { if (session) saveDraftSession(session); else clearDraftSession(); }, [session]);
-  useEffect(() => { cloudPing().then(ok => setCloud(c => ({ ...c, available: ok }))); }, []);
+  // Online backup is one snapshot, so only the first person on the phone uses it; others download theirs.
+  useEffect(() => { cloudPing().then(ok => setCloud(c => ({ ...c, available: ok && isMainPerson() }))); }, []);
 
   // Online backup: push a snapshot a few seconds after anything changes.
   useEffect(() => {
@@ -6434,6 +7166,55 @@ function App() {
   }
   function handleDiscard() { setSession(null); setSessionOpen(false); showToast('Session discarded'); }
 
+  // ── Vitals: apply a change the coach suggested. Returns { msg } or { error }, or { cancelled }. ──
+  function vitalsApply(a) {
+    if (a.kind === 'add_exercise') {
+      const ex = { exercise: a.exercise, sets: Array.from({ length: Math.max(1, a.sets || 3) }, () => isTimed(a.exercise) ? { secs: '' } : { reps: '', weight: '' }) };
+      const had = !!session;
+      setSession(prev => prev ? { ...prev, exercises: [...prev.exercises, ex] }
+        : { id: Date.now().toString(), date: todayISO(), day: 'Vitals session', startedAt: Date.now(), cursor: 0, exercises: [ex] });
+      const dose = `${a.sets || 3} x ${isTimed(a.exercise) ? fmtSecs(a.reps || 30) : a.reps || 10}${a.weightKg ? ` at ${fmtNum(a.weightKg)} kg` : ''}`;
+      return { msg: had ? `Added to ${session.day}: ${dose}` : `Added to a new workout: ${dose}` };
+    }
+    if (a.kind === 'open_workout') {
+      const s = sessions.find(x => x.id === a.sessionId);
+      if (!s) return { error: 'that workout isn’t on this phone' };
+      if (session && session.id !== s.id) return { error: `finish or discard ${session.day} first` };
+      handleOpenSession(s);
+      return { msg: `Opened ${fmtShort(s.date)}`, close: true };
+    }
+    if (a.kind === 'start_session') {
+      if (session) return { error: `finish or discard ${session.day} first` };
+      handleStartSession(a.session);
+      return { msg: `Started ${a.session}`, close: true };
+    }
+    if (a.kind === 'swap_in_plan') {
+      if (!prog) return { error: 'there’s no programme to change' };
+      const total = getTotalProgrammeWeeks(plan);
+      const orig = plan[String(prog.week)]?.[a.session] || [];
+      const short = n => String(n).replace(/\s*\(.*\)\s*$/, '').toLowerCase();
+      let i = orig.findIndex(x => canonId(x.exercise) === canonId(a.from));
+      if (i < 0) i = orig.findIndex(x => short(x.exercise) === short(a.from));
+      if (i < 0) return { error: `${a.from} isn’t in ${a.session} any more` };
+      if (orig.some((x, j) => j !== i && (canonId(x.exercise) === canonId(a.to) || short(x.exercise) === short(a.to)))) return { error: `${a.to} is already in ${a.session}` };
+      const rows = orig.map((x, j) => ({ ...x, orig: x.exercise, origSets: x.sets, origReps: x.reps, ...(j === i ? { exercise: a.to } : {}) }));
+      const next = applySessionEdit(plan, a.session, prog.week, total, rows, orig);
+      savePlan(next); setPlan(next);
+      return { msg: `${a.session}: ${short(orig[i].exercise) === short(a.to) ? a.to : `${orig[i].exercise.replace(/\s*\(.*\)\s*$/, '')} swapped for ${a.to}`}, from this week on` };
+    }
+    if (a.kind === 'new_plan') {
+      const cell = v => /[",]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+      const lines = ['Week,Day,Exercise,Sets,Reps,Weight'];
+      for (let w = 1; w <= (a.weeks || 6); w++) (a.days || []).forEach(d => d.exercises.forEach(e => lines.push([w, cell(d.day), cell(e.exercise), e.sets, e.reps, e.weightKg ?? ''].join(','))));
+      const parsed = parseCSV(lines.join('\n'));
+      if (!getTotalProgrammeWeeks(parsed)) return { error: 'that plan couldn’t be read' };
+      if (!confirm(`Start “${a.planName}”?${prog ? ' Your current programme moves to Previous blocks. Your logged workouts stay as they are.' : ''}`)) return { cancelled: true };
+      handleImport(parsed, a.planName);
+      return { msg: `${a.planName} is ready on the Train tab` };
+    }
+    return { error: 'Vitals asked for something this app can’t do yet' };
+  }
+
   function handleCreateExercise(name) {
     if (library.some(e => e.id === canonId(name))) return;
     const next = [...customLib, { name, muscle: inferMuscle(name), equip: inferEquip(name) }];
@@ -6473,6 +7254,13 @@ function App() {
     showToast('Programme removed. Your logs are all still here');
   }
   function handleDeleteAll() {
+    if (loadProfiles().list.length > 1) {
+      // Several people on this phone: wipe only the person training now. Everyone else stays.
+      personKeys().forEach(k => localStorage.removeItem(k));
+      openDB().then(db => new Promise(res => { const tx = db.transaction(PHOTO_STORE, 'readwrite'); tx.objectStore(PHOTO_STORE).clear(); tx.oncomplete = res; tx.onerror = res; }))
+        .catch(() => {}).finally(() => location.reload());
+      return;
+    }
     // Every key this app owns, including the online-backup passphrase, so an empty phone
     // can't push itself over the online backup.
     Object.keys(localStorage).filter(k => k.startsWith('fitness_')).forEach(k => localStorage.removeItem(k));
@@ -6561,7 +7349,7 @@ function App() {
         ) : inSession ? (
           <ActiveSession session={session} sessions={sessions} library={library} appPrefs={appPrefs} barKg={barKg} onBar={setBarKg}
             weekPlan={getPlanWeekData(plan, session.week || prog?.week || 1)} onPlanSwap={handlePlanSwap}
-            onChange={updateSession} onSave={handleSave} onDiscard={handleDiscard}
+            onChange={updateSession} onSave={handleSave} onDiscard={handleDiscard} onVitals={() => setVitalsOpen(true)}
             onBack={() => { setSessionOpen(false); setTab('week'); setPlanPage(null); }}
             onCreateExercise={handleCreateExercise} onSetRest={handleSetRest} toast={showToast}/>
         ) : (
@@ -6570,7 +7358,8 @@ function App() {
               activeGoal={activeGoal} session={session} arrivals={arrivals} reportYm={reportDue(sessions, reportSeen)}
               onStartSession={handleStartSession} onResume={() => setSessionOpen(true)} onOpenSession={handleOpenSession}
               onGoToTab={changeTab} onOpenPlan={openPlan} onCompleteGoal={handleCompleteGoal}
-              onGapChoice={handleGapChoice} onProgAction={handleProgAction} onOpenReport={openReport} onArrivalDone={arrivalDone} onImport={handleImport}/>}
+              onGapChoice={handleGapChoice} onProgAction={handleProgAction} onOpenReport={openReport} onArrivalDone={arrivalDone} onImport={handleImport}
+              person={activePersonName} multiPeople={profiles.list.length > 1} onWho={() => setWhoOpen(true)} onVitals={() => setVitalsOpen(true)}/>}
             {tab === 'week' && <TrainView plan={plan} sessions={sessions} appPrefs={appPrefs} prog={prog} progHistory={progHistory} bodyEntries={bodyEntries}
               planImportDate={planImportDate} session={session} onResume={() => setSessionOpen(true)}
               onStartSession={handleStartSession} onOpenSession={handleOpenSession}
@@ -6585,13 +7374,17 @@ function App() {
               onEditSession={setEditing} onReorder={handleReorder} onImport={handleImport} onUpdateGoal={handleUpdateGoal} onNewGoal={handleNewGoal}
               onMerge={handleMerge} onUnmerge={handleUnmerge} onRestored={handleRestored}
               onCloudKey={handleCloudKey} onCloudRestore={handleCloudRestore}
-              onRemoveProgramme={handleRemoveProgramme} onDeleteAll={handleDeleteAll}/>}
+              onRemoveProgramme={handleRemoveProgramme} onDeleteAll={handleDeleteAll} profiles={profiles} onProfiles={setProfiles}/>}
           </>
         )}
       </main>
 
       {!hideNav && <BottomNav active={tab} onChange={id => changeTab(id)}/>}
       {toast && <div className="toast" role="status">{toast.msg}{toast.action && <button onClick={toast.action.fn}>{toast.action.label}</button>}</div>}
+      {vitalsOpen && <VitalsSheet person={activePersonName} hasSession={!!session}
+        buildContext={text => vitalsContext({ person: activePersonName, plan, prog, sessions, bodyEntries, activeGoal, session, library, appPrefs, text })}
+        onApply={vitalsApply} onOpenWorkout={() => { setVitalsOpen(false); setSessionOpen(true); }} onClose={() => setVitalsOpen(false)}/>}
+      {whoOpen && <WhoSheet profiles={profiles} onClose={() => setWhoOpen(false)}/>}
       {editing && prog && <SessionEditor name={editing} plan={plan} prog={prog} library={library}
         onClose={() => setEditing(null)} onSave={handleSessionEdit} onCreateExercise={handleCreateExercise}/>}
     </div>
