@@ -22,12 +22,14 @@ Screenshots to add (put them in `docs/screenshots/` and link them here):
 
 | Folder or file | What it is |
 |---|---|
-| `index.html` | The whole app. React and Babel load from a CDN, so there's nothing to build. |
+| `index.html` | The whole app. React and Babel are in `vendor/`, so there's nothing to build. |
 | `manifest.webmanifest`, `icons/`, `fonts/` | Makes it installable on your home screen, with its own icon and fonts. |
 | `api/` | Two small serverless functions for the optional online backup and the iPod inbox. Only used on Vercel. |
 | `ipod/gym.lua` | The iPod app (a Rockbox Lua plugin). |
 | `scripts/` | Helpers you run on your computer: put your plan on the iPod, send iPod workouts back, check a plan file, run the tests. |
 | `examples/starter-programme.csv` | A 6 week, 3 day full body starter programme. |
+| `examples/4-day-split.csv` | A 6 week split: legs, chest, back, shoulders, plus an optional run. |
+| `examples/5-day-split.csv` | A 6 week split: push, pull, legs, upper, lower. Suggested days are Monday to Wednesday, Friday and Saturday. |
 
 ## Quick start
 

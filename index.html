@@ -502,6 +502,12 @@
     .builtin-plan { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; width: 100%; height: auto; padding: 14px 16px; margin-bottom: 8px; }
     .builtin-plan span { font-size: 13px; font-weight: 400; line-height: 1.35; opacity: 0.8; }
     .btn.builtin-plan, .home .btn.builtin-plan.cta, .btn.builtin-plan span, .btn.builtin-plan b { white-space: normal; height: auto; min-height: 0; }
+    .plan-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; }
+    .btn.builtin-plan .plan-week { opacity: 1; margin-top: 6px; }
+    .plan-week > span, .btn.builtin-plan .plan-week > span { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0; border-radius: 8px; background: var(--s3); color: var(--t1); font-size: 12px; line-height: 1.3; font-weight: 600; opacity: 1; white-space: nowrap; }
+    .plan-week > span.off, .btn.builtin-plan .plan-week > span.off { background: transparent; box-shadow: inset 0 0 0 1px var(--s3); color: var(--t2); font-weight: 400; }
+    .plan-week small { font-size: 12px; font-weight: 400; color: var(--t2); }
+    @media (max-width: 359px) { .plan-week { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .builtin-plan:disabled { opacity: 0.6; }
     .up-note { margin-top: 6px; color: var(--now); font-size: 14px; line-height: 1.35; }
     .week-sum, .run-goal, .muscle-map { margin-top: 12px; }
@@ -3677,7 +3683,8 @@ function sessionFigure(list) {
     const def = figureFor(p.exercise), n = parseInt(p.sets) || 1;
     (def && def.muscles ? def.muscles : [muscleOf(p.exercise)].filter(Boolean)).forEach(m => { out[m] = (out[m] || 0) + n; });
   });
-  const score = v => [...new Set(BODY_SPOTS[v].map(b => b[0]))].reduce((n, m) => n + (out[m] || 0), 0);
+  const small = ['Triceps', 'Biceps', 'Calves'];   // count half, so a push day shows the chest
+  const score = v => [...new Set(BODY_SPOTS[v].map(b => b[0]))].reduce((n, m) => n + (out[m] || 0) * (small.includes(m) ? 0.5 : 1), 0);
   return Object.keys(out).length ? { sets: out, view: score('back') > score('front') ? 'back' : 'front' } : null;
 }
 
@@ -3998,7 +4005,7 @@ function HomeView({ library, sessions, bodyEntries, plan, prog, progHistory, pau
           {BUILTIN_PLANS.map((b, k) => (
             <button key={b.file} className={`btn ${k === 0 && !session ? 'btn-primary now cta' : 'btn-secondary'} builtin-plan`} style={{ marginTop: 8 }}
               disabled={!!loadingPlan} onClick={() => startBuiltIn(b)}>
-              <b>{loadingPlan === b.file ? 'Loading…' : `Start the ${b.name.charAt(0).toLowerCase() + b.name.slice(1)}`}</b><span>{b.blurb}</span>
+              <b>{loadingPlan === b.file ? 'Loading…' : `Start the ${b.name.charAt(0).toLowerCase() + b.name.slice(1)}`}</b><span>{b.blurb}</span>{b.week && <PlanWeek week={b.week}/>}
             </button>
           ))}
           {planErr && <p className="meta" style={{ marginTop: 8 }}>Couldn’t load that plan. Check you’re online and try again.</p>}
@@ -6907,8 +6914,18 @@ function renameSessions(plan, renames) {
 
 const BUILTIN_PLANS = [
   { name: '4-day split', file: 'examples/4-day-split.csv', blurb: 'Legs, chest and triceps, back and biceps, shoulders, plus an optional run. 6 weeks.' },
+  { name: '5-day split', file: 'examples/5-day-split.csv', blurb: 'Push, pull, legs, then upper and lower with core. Two rest days. 6 weeks.',
+    week: [['Mon', 'Push'], ['Tue', 'Pull'], ['Wed', 'Legs'], ['Thu', 'Off'], ['Fri', 'Upper'], ['Sat', 'Lower'], ['Sun', 'Off']] },
   { name: 'Starter programme', file: 'examples/starter-programme.csv', blurb: 'Two simple full-body workouts to alternate. 6 weeks.' },
 ];
+// A plan's suggested week at a glance: Monday to Sunday, rest days dimmed.
+function PlanWeek({ week }) {
+  return (
+    <span className="plan-week" role="img" aria-label={`Suggested week: ${week.map(([d, s]) => `${d} ${s}`).join(', ')}`}>
+      {week.map(([d, s]) => <span key={d} className={s === 'Off' ? 'off' : ''}><small>{d}</small>{s}</span>)}
+    </span>
+  );
+}
 function ImportCard({ plan, prog, onImport }) {
   const [over, setOver] = useState(false);
   const [status, setStatus] = useState(null);
@@ -6916,7 +6933,7 @@ function ImportCard({ plan, prog, onImport }) {
   const [pending, setPending] = useState(null);   // { parsed, wks, name }
   const fileRef = useRef();
   const total = getTotalProgrammeWeeks(plan);
-  function processText(text, fileName) {
+  function processText(text, fileName, week) {
       const parsed = parseCSV(text);
       const wks = getTotalProgrammeWeeks(parsed);
       if (!wks) { setStatus({ ok: false, msg: 'Couldn’t read that file. Check it matches the format below.' }); setShowFormat(true); return; }
@@ -6929,7 +6946,7 @@ function ImportCard({ plan, prog, onImport }) {
         renamed = order.map((d, i, all) => ({ from: d, to: suggestSessionNames(parsed, all)[i] }));
       }
       const guess = fileName.replace(/\.[^.]+$/, '').replace(/^\d{4}-\d{2}(-\d{2})?-?/, '').replace(/[-_]+/g, ' ').trim();
-      setPending({ parsed, wks, renamed, name: guess ? guess.charAt(0).toUpperCase() + guess.slice(1) : `${wks}-week programme` });
+      setPending({ parsed, wks, renamed, week, name: BUILTIN_PLANS.some(b => b.name === fileName) ? fileName : guess ? guess.charAt(0).toUpperCase() + guess.slice(1) : `${wks}-week programme` });
       setStatus(null);
   }
   function processFile(file) {
@@ -6943,7 +6960,7 @@ function ImportCard({ plan, prog, onImport }) {
     try {
       const r = await fetch(b.file);
       if (!r.ok) throw new Error();
-      processText(await r.text(), b.name);
+      processText(await r.text(), b.name, b.week);
     } catch { setStatus({ ok: false, msg: 'Couldn’t load that plan. Check you’re online and try again.' }); }
   }
   const days = total ? Object.entries(plan[String(Math.min(prog?.week || 1, total))] || plan['1'] || {}) : [];
@@ -6961,6 +6978,7 @@ function ImportCard({ plan, prog, onImport }) {
         <div className="didyoumean" style={{ marginTop: 0 }}>
           <p>{pending.wks} weeks, {Object.keys(pending.parsed['1'] || {}).length} sessions a week, done in any order on any day. Name the programme:</p>
           <input className="field" value={pending.name} onChange={e => setPending({ ...pending, name: e.target.value })} style={{ marginBottom: 14 }}/>
+          {pending.week && <div style={{ marginBottom: 14 }}><p className="faint" style={{ fontSize: 14, marginBottom: 8 }}>Suggested week. Miss a day? The next session just waits for you.</p><PlanWeek week={pending.week}/></div>}
           {pending.renamed && (
             <div style={{ marginBottom: 12 }}>
               <p style={{ fontSize: 15, marginBottom: 4 }}>Sessions</p>
@@ -6996,7 +7014,7 @@ function ImportCard({ plan, prog, onImport }) {
           <p className="faint" style={{ fontSize: 14, margin: '14px 0 8px' }}>Or start with a ready-made plan:</p>
           {BUILTIN_PLANS.map(b => (
             <button key={b.file} className="btn btn-secondary builtin-plan" onClick={() => useBuiltIn(b)}>
-              <b>{b.name}</b><span className="faint">{b.blurb}</span>
+              <b>{b.name}</b><span className="faint">{b.blurb}</span>{b.week && <PlanWeek week={b.week}/>}
             </button>
           ))}
         </div>
