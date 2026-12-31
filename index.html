@@ -765,7 +765,25 @@
     .session .add-set { height: 52px; justify-content: center; border-top: 1px solid var(--line); font-size: 15px; color: var(--t1); }
     .session .coach-btn { margin-top: 8px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--s2); color: var(--now-t); }
     .coach-lab { margin: 18px 0 10px; font-size: 15px; color: var(--t2); }
-    .howto-fig { background: #0B0B0D; border-radius: 20px; padding: 10px 0; margin-top: 14px; }
+    .fig-flat { background: #0B0B0D; border-radius: 20px; padding: 10px 0; margin-top: 14px; }
+    .fig3d { margin-top: 14px; }
+    .fig3d-pic { position: relative; height: min(112vw, 46vh, 460px); min-height: 280px; background: #0B0B0D; border-radius: 20px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+    .fig3d-pic:active { cursor: grabbing; }
+    .fig3d-pic canvas, .fig3d-s canvas { display: block; width: 100%; height: 100%; }
+    .fig3d-s { display: block; width: 100%; height: 100%; }
+    .fig3d-wait { position: absolute; inset: 0; display: grid; place-items: center; color: #A9A9B0; font-size: 15px; }
+    .fig3d-say { position: absolute; left: 16px; bottom: 18px; display: flex; flex-direction: column; gap: 1px; pointer-events: none; text-shadow: 0 1px 8px #000; }
+    .fig3d-say b { font-family: var(--font-d, inherit); font-size: 24px; line-height: 1.15; font-weight: 700; color: #fff; }
+    .fig3d-say.work b { color: #FF9A3D; }
+    .fig3d-say span { font-size: 15px; color: #D3D3D8; }
+    .fig3d-hint { position: absolute; right: 16px; bottom: 19px; font-size: 14px; color: #B9B9C0; pointer-events: none; text-shadow: 0 1px 6px #000; }
+    .fig3d-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.14); }
+    .fig3d-bar i { display: block; height: 100%; background: #FF7A1A; transform: scaleX(0); transform-origin: 0 50%; }
+    .fig3d-ctl { display: flex; gap: 8px; margin-top: 10px; }
+    .fig3d-views { flex: 1; display: flex; background: var(--s2); border-radius: 12px; }
+    .fig3d-ctl button { height: 44px; min-width: 44px; padding: 0 10px; border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--t2); background: var(--s2); display: inline-flex; align-items: center; justify-content: center; }
+    .fig3d-views button { flex: 1; min-width: 0; padding: 0 4px; background: transparent; }
+    .fig3d-ctl button.on { background: var(--done-bg); color: var(--now-t); }
     .howto-muscles { display: flex; flex-wrap: wrap; gap: 8px; }
     .mus { padding: 6px 12px; border-radius: 99px; font-size: 14px; color: var(--t2); box-shadow: inset 0 0 0 1.5px var(--s3); }
     .mus.main { background: var(--done-bg); color: var(--now-t); box-shadow: none; font-weight: 600; }
@@ -1220,14 +1238,167 @@
       .btn:active, .chip:active, .pill-btn:active, .icon-btn:active, .nav-btn:active, .tick:active, .mini:active, .timer-pill:active,
       .stepper button:active, .segmented button:active, .back-btn:active, .goal-types button:active, .db button:active, .step > button:active { transform: none; }
     }
+  
+    .greet { font-family: var(--display); font-weight: 650; font-size: 30px; letter-spacing: -0.04em; line-height: 1.1; color: var(--t1); margin: 2px 0 16px; overflow-wrap: anywhere; }
+    /* ── Dashboard ── */
+    .cal { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); grid-auto-columns: 1fr; gap: 5px; }
+    .cal i { aspect-ratio: 1; border-radius: 6px; background: var(--s3); }
+    .cal i.later { background: transparent; box-shadow: inset 0 0 0 1px var(--s3); }
+    .cal i.today { outline: 2px solid var(--t1); outline-offset: 1px; }
+    .cal-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--t2); }
+    .rec { display: grid; grid-template-columns: 96px 1fr 66px; align-items: center; gap: 10px; min-height: 32px; font-size: 15px; color: var(--t1); }
+    .rec b { height: 8px; border-radius: 4px; background: var(--s3); overflow: hidden; }
+    .rec u { display: block; height: 100%; border-radius: 4px; background: var(--ring-c); }
+    .rec em { font-style: normal; text-align: right; color: var(--t2); }
+    .dash .meta { margin-top: 8px; }
+    .dash-note { margin-top: 6px; font-size: 14px; }
+    .vbars { display: flex; align-items: flex-end; gap: 8px; height: 114px; }
+    .vbars span { flex: 1; min-width: 0; text-align: center; }
+    .vbars small { display: block; font-size: 12px; color: var(--t2); margin-bottom: 4px; white-space: nowrap; }
+    .vbars i { display: block; border-radius: 6px; background: var(--s3); }
+    .vbars i.now { background: var(--ring-b); }
+    .share-pic { display: block; width: auto; max-width: 100%; max-height: 56vh; margin: 0 auto; border-radius: 18px; border: 1px solid var(--line); }
+    /* ── Sky, daily tiles, strength goals, typed sets ── */
+    .home { position: relative; }
+    .home > * { position: relative; }
+    .home > .sky { position: absolute; z-index: 0; top: calc((env(safe-area-inset-top) + 14px) * -1); left: calc(var(--gut) * -1); right: calc(var(--gut) * -1); height: calc(340px + env(safe-area-inset-top)); overflow: hidden; pointer-events: none; }
+    .sky svg { display: block; width: 100%; height: 100%; }
+    .home .hdr .date-line, .home .hdr .date-side { color: #fff; }
+    .home .greet { margin: 14px 0 44px; font-size: 34px; }
+    .home .vt-entry { background: rgba(14, 15, 18, .72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+    .home .vt-entry small { color: #C9CAD0; }
+    .has-fig .lab, .has-fig .today-title, .has-fig .meta, .has-fig .nudge { padding-right: 104px; }
+    .has-fig .cta { position: relative; }
+    .hero-fig { position: absolute; top: 14px; right: 18px; width: 92px; }
+    .hero-fig svg { display: block; width: 92px; height: 166px; }
+    .home .today-card.has-fig { min-height: 356px; display: flex; flex-direction: column; }
+    .has-fig .cta { margin-top: auto !important; }
+    .has-fig .cta::before { content: none; }
+    .has-fig > .meta, .has-fig > .nudge, .has-fig > .ease-note { margin-bottom: 20px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .pair .tile + .tile { margin-top: 0; }
+    .tile.daily { padding: 16px; display: flex; flex-direction: column; min-width: 0; }
+    .daily-h { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0 0; color: var(--t2); }
+    .daily-h .sec-h { flex: 1; }
+    .water { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; flex: 1; }
+    .water svg { width: 58px; flex: none; }
+    .wfill { transition: transform 500ms var(--ease-out); }
+    .water b { display: block; font-size: 28px; color: var(--t1); line-height: 1; }
+    .water p span { font-size: 14px; color: var(--t2); }
+    .water-b { display: flex; gap: 8px; }
+    .water-b .btn { height: 44px; padding: 0; font-size: 15px; display: grid; place-items: center; white-space: nowrap; }
+    .water-b .btn:first-child { flex: 0 0 44px; width: 44px; } .water-b .btn:last-child { flex: 1; min-width: 0; }
+    .habit { display: flex; align-items: center; gap: 10px; min-height: 44px; width: 100%; font-size: 15px; color: var(--t1); }
+    .habit i { flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--t3); display: grid; place-items: center; color: #000; }
+    .habit.on i { background: var(--now); box-shadow: none; } .habit.on { color: var(--t2); }
+    .habit span { min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+    .daily .meta { flex: 1; margin-bottom: 12px; font-size: 15px; }
+    .daily > .btn { height: 44px; font-size: 15px; }
+    .habit-e { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; color: var(--t1); }
+    .habit-e .btn { width: auto; flex: none; } .habit-e span { min-width: 0; overflow-wrap: anywhere; }
+    .add-line { display: flex; gap: 8px; } .add-line .field { flex: 1; min-width: 0; } .add-line .btn { width: auto; flex: none; height: 52px; padding: 0 18px; }
+    .sheet .add-line { margin: 10px 0 14px; } .chips.wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .add-goal { min-height: 44px; margin: -12px 0; padding: 0 4px; font-size: 15px; font-weight: 600; color: var(--now-t); }
+    .lg { display: block; width: 100%; padding: 10px 0; } .lg:last-child { padding-bottom: 0; }
+    .lg-t { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; color: var(--t1); margin-bottom: 8px; }
+    .lg-t em { font-style: normal; color: var(--t2); font-size: 15px; white-space: nowrap; }
+    .lg .bar { display: block; } .lg small { display: block; margin-top: 7px; font-size: 14px; color: var(--t2); }
+    .quick { margin: 12px 0; } .quick .field { background: var(--s1); } .quick-err { margin-top: 8px; font-size: 15px; color: var(--danger); }
+    @media (max-width: 350px) { .pair { grid-template-columns: 1fr; } .home .greet { font-size: 29px; } }
+    /* ── Summaries, bars, calendar, daily numbers, year ── */
+    .headline { font-family: var(--display); font-weight: 650; font-size: 23px; letter-spacing: -0.03em; line-height: 1.2; color: var(--t1); margin: -4px 0 16px; text-wrap: balance; } .headline span { color: var(--t2); }
+    .musbars { margin: 14px 0 6px; } .musbar { display: grid; grid-template-columns: 92px 1fr 34px; align-items: center; gap: 10px; min-height: 28px; font-size: 15px; color: var(--t1); }
+    .musbar b { height: 8px; border-radius: 4px; background: var(--s3); overflow: hidden; } .musbar u { display: block; height: 100%; border-radius: 4px; background: var(--now); } .musbar em { font-style: normal; text-align: right; color: var(--t2); }
+    .muscle-map .ws-top { flex-wrap: wrap; gap: 10px; }
+    .mcal-h { display: flex; align-items: center; gap: 4px; margin: -6px -8px 8px 0; } .mcal-h .sec-h { margin-right: 6px; } .mcal-h > span { flex: 1; font-size: 15px; color: var(--t2); } .mcal-h .icon-btn:disabled { opacity: .3; }
+    .mcal-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .mcal-g small { font-size: 13px; color: var(--t2); padding-bottom: 4px; } .mcal-g > span, .mcal-g > button { height: 42px; display: grid; place-items: center; border-radius: 12px; font-size: 15px; color: var(--t2); font-variant-numeric: tabular-nums; }
+    .mcal-g > button { background: var(--now); color: #000; font-weight: 600; } .mcal-g .today { box-shadow: inset 0 0 0 2px var(--t1); } .mcal-g .sel { background: #fff; }
+    .mcal .meta { margin-top: 12px; font-size: 15px; } .mcal .recent-row { margin-top: 8px; }
+    .dn-v { font-size: 17px; color: var(--t1); } .dn-v b { font-size: 40px; line-height: 1; } .dn-v span { margin-left: 8px; font-size: 15px; color: var(--t2); }
+    .wbars { position: relative; display: flex; align-items: flex-end; gap: 8px; height: 96px; margin: 8px 0 16px; } .wbars > span { flex: 1; text-align: center; } .wbars i { display: block; border-radius: 6px; background: var(--s3); } .wbars small { display: block; height: 22px; padding-top: 5px; font-size: 13px; line-height: 17px; color: var(--t2); }
+    .wbars > u { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--t3); }
+    .dn-b { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .dn-b .btn { height: 46px; padding: 0; font-size: 16px; display: grid; place-items: center; }
+    .ba { position: relative; margin-bottom: 12px; border-radius: 16px; overflow: hidden; aspect-ratio: 3/4; } .ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .ba u { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #fff; } .ba u::after { content: ''; position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; margin: -18px; border-radius: 50%; background: #fff; }
+    .ba span { position: absolute; bottom: 10px; left: 10px; padding: 4px 9px; border-radius: 99px; background: rgba(0,0,0,.78); color: #fff; font-size: 14px; } .ba span + span { left: auto; right: 10px; }
+    .ba input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; touch-action: pan-y; cursor: ew-resize; } .ba:focus-within { outline: 2px solid var(--t1); outline-offset: 2px; }
+    .tl { display: grid; grid-template-columns: 1fr 74px auto; align-items: center; gap: 12px; width: 100%; min-height: 58px; } .tl > span { min-width: 0; } .tl b { display: block; font-size: 16px; font-weight: 600; color: var(--t1); overflow-wrap: anywhere; } .tl span small { font-size: 14px; color: var(--t2); } .spark { width: 74px; } .tl em { font-style: normal; font-size: 24px; color: var(--t1); min-width: 62px; text-align: right; } .tl em small { font-size: 14px; color: var(--t2); letter-spacing: 0; }
+    .prog-dash { margin-top: 12px; } .plan-m { margin-top: 12px; } .plan-m .sec-top { margin-bottom: 0; } .progress .picker-btn { margin-top: 12px; } .progress .yr-btn { background: var(--s1); border: 0; border-radius: 20px; padding: 0 12px 0 20px; min-height: 60px; margin: 0; color: var(--t1); font-weight: 600; }
+    .yr .headline { margin: 6px 0 14px; } .yr h3 { font-size: 15px; font-weight: 600; color: var(--t1); margin: 22px 0 10px; }
+    .yr-g { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); grid-auto-columns: 1fr; gap: 1.5px; } .yr-g i { aspect-ratio: 1; border-radius: 1.5px; background: var(--s3); }
+    .yr-m { display: flex; align-items: flex-end; gap: 6px; height: 124px; } .yr-m span { flex: 1; min-width: 0; text-align: center; } .yr-m small { display: block; font-size: 13px; color: var(--t2); } .yr-m i { display: block; border-radius: 5px; background: var(--s3); margin: 3px 0; } .yr-m .top { background: var(--now); }
+    .yr-h > div { padding: 10px 0; } .yr-h b { display: block; font-size: 22px; line-height: 1.15; color: var(--t1); } .yr-h span { font-size: 15px; color: var(--t2); }
+    .home .greet { margin-bottom: 2px; }
+    .wx-line { position: relative; margin: 0 0 22px; } .wx-line > button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 16px; font-weight: 500; color: #fff; } .wx-line > button:disabled { opacity: .75; }
+    .moon-now { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; font-weight: 500; color: var(--t2); white-space: nowrap; } .moon-now svg { flex: none; }
+    @media (max-width: 350px) { .moon-now span { display: none; } }
+    .quote-card { display: block; width: 100%; text-align: left; padding: 18px 20px 16px; margin: 0 0 12px; border-radius: var(--r); background: rgba(14, 15, 18, .78); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+    .quote-card small { display: block; font-size: 15px; font-weight: 600; color: var(--now-t); }
+    .quote-card > span { display: block; font-family: var(--display); font-size: 27px; font-weight: 700; letter-spacing: -.03em; line-height: 1.14; color: #fff; margin: 8px 0 14px; min-height: 4.2em; text-wrap: balance; animation: qIn 260ms ease-out; }
+    .quote-card cite { display: block; font-family: var(--body); font-style: normal; font-size: 16px; font-weight: 500; letter-spacing: 0; line-height: 1.3; color: var(--t2); margin-top: 8px; }
+    .quote-card em { display: inline-flex; align-items: center; gap: 8px; font-style: normal; font-size: 15px; font-weight: 600; color: var(--t1); } .quote-card em svg { color: var(--now); }
+    @keyframes qIn { from { opacity: 0; transform: translateY(6px); } } @media (prefers-reduced-motion: reduce) { .quote-card > span { animation: none; } }
+    .wx-line > p { font-size: 14px; line-height: 1.4; color: #fff; max-width: 40ch; }
+    .wx-big { font-family: var(--display); font-size: 56px; font-weight: 650; letter-spacing: -.04em; color: var(--t1); margin: 14px 0 6px; } .wx-big span { font: 500 17px var(--body); letter-spacing: 0; color: var(--t2); margin-left: 12px; }
+    .sync-row { display: flex; gap: 22px; flex-wrap: wrap; }
+    .wx-cloud { animation: wxDrift 46s ease-in-out infinite alternate; } .wx-cloud.c1 { animation-duration: 64s; animation-direction: alternate-reverse; } .wx-cloud.c2 { animation-duration: 38s; }
+    .wx-fall { animation: wxFall 1.1s linear infinite; } .wx-fall.heavy { animation-duration: .75s; } .wx-fall.snow { animation-duration: 13s; } .wx-fall.snow.heavy { animation-duration: 9s; }
+    .wx-flash { opacity: 0; animation: wxFlash 11s linear infinite; }
+    @keyframes wxDrift { from { transform: translateX(-36px); } to { transform: translateX(44px); } }
+    @keyframes wxFall { to { transform: translateY(340px); } }
+    @keyframes wxFlash { 0%, 91%, 100% { opacity: 0; } 93% { opacity: .22; } 96% { opacity: .05; } }
+    @media (prefers-reduced-motion: reduce) { .wx-cloud, .wx-fall, .wx-flash { animation: none; } }
+    body:has(.rest-dock) .toast { bottom: calc(env(safe-area-inset-bottom) + 136px); }
+
+    /* ── Laptop: a side menu and cards in columns. Phones never reach this width, even sideways. ── */
+    @media (min-width: 1000px) {
+      #root { max-width: none; }
+      .app { --rail: 108px; padding-left: var(--rail); }
+      .app:not(:has(.bottom-nav)) { padding-left: 0; }
+      .content, .content.no-nav { max-width: 1320px; margin: 0 auto; padding: 32px 40px 56px; }
+      .content.no-nav { padding-bottom: 170px; }
+      .bottom-nav { left: 0; top: 0; bottom: 0; transform: none; width: 108px; max-width: none; height: auto; flex-direction: column; justify-content: center; align-items: stretch; gap: 8px; padding: 0 12px; border-top: 0; border-right: 1px solid var(--line); }
+      .nav-btn { flex: none; height: 72px; border-radius: 18px; }
+      .nav-btn.active { background: var(--s1); }
+      .view-enter { max-width: 660px; margin-left: auto; margin-right: auto; }
+      .view-enter.home, .view-enter.train, .view-enter.body-view, .view-enter.progress, .view-enter.plan { max-width: none; }
+
+      .home, .body-view, .progress, .plan { columns: 2; column-gap: 16px; }
+      .home > *, .body-view > *, .progress > *, .plan > * { break-inside: avoid; }
+      .home > :not(.sky):not(.hdr):not(.greet):not(.wx-line), .body-view > .card, .progress > :not(.page-title):not(.headline), .plan > :not(.hdr) { margin-top: 0; margin-bottom: 16px; }
+      .home > .hdr, .home > .greet, .home > .wx-line, .body-view > .page-title, .body-view > .headline, .progress > .page-title, .progress > .headline, .plan > .hdr { column-span: all; }
+      .home > .dash { break-inside: auto; } .home > .dash > * { break-inside: avoid; }
+      .home .others .row:last-child, .plan .wk-rows .row:last-child { margin-bottom: 0; }
+      .progress > .picker-btn { break-after: avoid; }
+      .progress .prog-dash { break-inside: auto; } .prog-dash .tile { break-inside: avoid; }
+      .home > .sky { top: -32px; left: calc(50% - (100vw - 108px) / 2); right: auto; width: calc(100vw - 108px); height: 400px; }
+      .home .greet { font-size: 46px; margin: 10px 0 2px; }
+      .home .wx-line { margin-bottom: 24px; }
+      .headline { font-size: 28px; margin-bottom: 24px; }
+
+      .train { columns: 2; column-gap: 16px; }
+      .train > * { break-inside: avoid; margin: 0 0 16px; }
+      .train > .train-head, .train > .resume-banner { column-span: all; }
+      .train > .train-sec { break-after: avoid; margin: 4px 4px 12px; }
+      .plan > .hdr { margin-bottom: 20px; }
+
+      .sheet { bottom: 28px; max-width: 520px; max-height: calc(100vh - 56px); border-radius: 28px; }
+      body:not(:has(.rest-dock)) .toast { bottom: 28px; }
+      .share-pic { max-height: 60vh; }
+      .ba { max-width: 420px; margin-left: auto; margin-right: auto; }
+    }
+    @media (min-width: 1240px) {
+      .home, .train, .body-view, .progress { columns: 3; }
+    }
   </style>
 </head>
 <body>
   <div id="root"></div>
 
-  <script src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
-  <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+  <script src="vendor/react.production.min.js"></script>
+  <script src="vendor/react-dom.production.min.js"></script>
+  <script src="vendor/babel.min.js"></script>
   <script type="text/babel">
 
 const { useState, useRef, useEffect, useMemo } = React;
@@ -1264,13 +1435,13 @@ const BAR_KEY         = 'fitness_bar_kg';           // bar weight for plate math
 const IPOD_KEY        = 'fitness_ipod_arrivals';    // [{ id, at }]: iPod sessions whose arrival card is still on Home
 
 function readJSON(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } }
-function writeJSON(key, v)       { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }
+function writeJSON(key, v)       { try { localStorage.setItem(key, JSON.stringify(v)); window.dispatchEvent(new CustomEvent('reps-saved', { detail: key })); return true; } catch { window.dispatchEvent(new Event('reps-save-failed')); return false; } }
 
 function loadPlan()            { return readJSON(PLAN_KEY, {}); }
 function loadSessions()        { return readJSON(SESS_KEY, []).map(sessionOnItsDay); }
 function loadPlanImportDate()  { return localStorage.getItem(PLAN_DATE_KEY) || null; }
 function savePlan(p)           { writeJSON(PLAN_KEY, p); }
-function saveSessions(s)       { writeJSON(SESS_KEY, s); }
+function saveSessions(s)       { return writeJSON(SESS_KEY, s); }
 function savePlanImportDate(d) { localStorage.setItem(PLAN_DATE_KEY, d); }
 
 // The live session is mirrored to storage on every change, so a discarded tab costs nothing.
@@ -1883,6 +2054,13 @@ function fmtTick(v, step, type) {
 function localISO(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function todayISO() { return localISO(new Date()); }
 
+// Still being done? Today's, or one that ran past midnight: not finished yet, with something done in the last 4 hours.
+function sessionLive(s, now = Date.now()) {
+  if (s.date === localISO(new Date(now))) return true;
+  if (s.finishedAt || !s.startedAt) return false;
+  const last = Math.max(s.startedAt, ...(s.exercises || []).flatMap(e => (e.sets || []).map(x => x.at || 0)));
+  return now >= last && now - last < 4 * 3600000;
+}
 // A session belongs to the day most of its sets were ticked (a tie goes to the later day). Starting one, ticking a
 // few sets and finishing it two days later used to leave it on the first day. Sessions without tick times are left alone.
 function sessionOnItsDay(s) {
@@ -1892,6 +2070,7 @@ function sessionOnItsDay(s) {
   ats.forEach(t => { const d = localISO(new Date(t)); count[d] = (count[d] || 0) + 1; });
   const day = Object.keys(count).sort((a, b) => count[b] - count[a] || (a < b ? 1 : -1))[0];
   if (day === s.date) return s;
+  if (s.startedAt && Math.max(...ats, s.finishedAt || 0) - s.startedAt < 6 * 3600000) return { ...s, date: day };   // one workout over midnight keeps its full length
   const onDay = ats.filter(t => localISO(new Date(t)) === day);
   return { ...s, date: day, startedAt: Math.min(...onDay), ...(s.finishedAt ? { finishedAt: Math.max(...onDay) } : {}) };
 }
@@ -2087,9 +2266,15 @@ const PROFILES_KEY      = 'fitness_profiles';         // per device: { active, l
 const PROFILE_STORE_KEY = 'fitness_profile_store';    // per device: { [id]: { [key]: raw value } } for the people not active now
 // Device keys stay put when the person changes, and stay out of backups: a backup is one person's
 // training, and must never carry someone else's.
-const DEVICE_KEYS = new Set([VITALS_PASS_KEY, PROFILES_KEY, PROFILE_STORE_KEY, 'fitness_cloud_key']);
+const DEVICE_KEYS = new Set([VITALS_PASS_KEY, PROFILES_KEY, PROFILE_STORE_KEY, 'fitness_cloud_key', 'fitness_weather']);
 
-const BACKUP_KEYS = ['fitness_programme_state', 'fitness_programmes', PLAN_KEY, SESS_KEY, PLAN_DATE_KEY, DRAFT_KEY, BODY_KEY, GOALS_KEY, PREFS_KEY, GOAL_KEY, GOAL_HIST_KEY, LIB_KEY, ALIAS_KEY, APP_PREFS_KEY,
+const WEATHER_KEY = 'fitness_weather';          // per device: { lat, lon, now }, rounded place, never in backups
+const WATER_KEY = 'fitness_water';              // { goal, days: { date: ml } }
+const HABITS_KEY = 'fitness_habits';            // { list: [{ id, name }], days: { date: [id] } }
+const LIFT_GOALS_KEY = 'fitness_lift_goals';    // [{ id, exercise, kg, by: 'YYYY-MM' }]
+const PROTEIN_KEY = 'fitness_protein';          // { goal, days: { date: g } }
+const SLEEP_KEY = 'fitness_sleep';              // { days: { date: hours } }, dated by the morning
+const BACKUP_KEYS = [PROTEIN_KEY, SLEEP_KEY, WATER_KEY, HABITS_KEY, LIFT_GOALS_KEY, 'fitness_programme_state', 'fitness_programmes', PLAN_KEY, SESS_KEY, PLAN_DATE_KEY, DRAFT_KEY, BODY_KEY, GOALS_KEY, PREFS_KEY, GOAL_KEY, GOAL_HIST_KEY, LIB_KEY, ALIAS_KEY, APP_PREFS_KEY,
   PAUSES_KEY, REPORT_SEEN_KEY, BAR_KEY, IPOD_KEY, WEEK_SEEN_KEY, RUN_GOAL_KEY, VITALS_CHAT_KEY];
 
 // ── People on this phone ──
@@ -3034,9 +3219,608 @@ function WeekSummaryCard({ sessions, onClose }) {
   );
 }
 
-function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, activeGoal, session, arrivals, reportYm,
+// ─────────────────────────────────────────
+// Dashboard: calendar, recovery, weekly volume and the share picture. Everything is worked out from the log.
+// ─────────────────────────────────────────
+const CAL_WEEKS = 12, VOL_WEEKS = 8, RECOVER_HOURS = 48;
+function hasLoggedSet(s) { return s.exercises.some(e => e.sets.some(st => st.done || setHasData(st, isTimed(e.exercise)))); }
+function kgShort(v) { return v >= 1000 ? `${fmtNum(Math.round(v / 100) / 10)}k` : fmtNum(Math.round(v)); }
+
+function CalendarTile({ sessions }) {
+  const today = todayISO(), start = addDays(getWeekStart(new Date()), -7 * (CAL_WEEKS - 1));
+  const byDay = {};
+  sessions.filter(hasLoggedSet).forEach(s => { byDay[s.date] = (byDay[s.date] || 0) + sessionTotals(s).sets; });
+  const days = Array.from({ length: CAL_WEEKS * 7 }, (_, i) => localISO(addDays(start, i)));
+  const trained = days.filter(d => byDay[d] !== undefined).length;
+  return (
+    <div className="tile">
+      <div className="sec-top"><h2 className="sec-h">Training days</h2><span className="sec-side num">{trained} in {CAL_WEEKS} weeks</span></div>
+      <div className="cal" role="img" aria-label={`Trained on ${trained} days in the last ${CAL_WEEKS} weeks`}>
+        {days.map(d => {
+          const n = byDay[d];
+          return <i key={d} className={`${d > today ? 'later' : ''}${d === today ? ' today' : ''}`} style={n === undefined ? undefined : { background: 'var(--now)', opacity: n >= 15 ? 1 : n >= 8 ? .75 : .5 }}/>;
+        })}
+      </div>
+      <div className="cal-foot"><span>{fmtAxisDate(days[0])}</span><span>Brighter means more sets</span><span>This week</span></div>
+    </div>
+  );
+}
+
+// A rough guide only: hours since a muscle was last a main muscle, against 48 hours.
+function recoveryList(sessions, library, now = Date.now()) {
+  const last = {};
+  sessions.forEach(s => {
+    const at = Math.min(now, s.finishedAt || sessionTime(s));
+    if (now - at > RECOVER_HOURS * 3600000) return;
+    s.exercises.forEach(ex => {
+      if (isCardio(ex.exercise) || !ex.sets.some(st => st.done)) return;
+      const def = figureFor(ex.exercise);
+      (def && def.muscles ? def.muscles : [muscleOf(ex.exercise, library)].filter(Boolean)).forEach(m => { last[m] = Math.max(last[m] || 0, at); });
+    });
+  });
+  const resting = MAP_MUSCLES.filter(m => last[m]).map(m => { const h = (now - last[m]) / 3600000; return { m, frac: h / RECOVER_HOURS, left: Math.max(1, Math.ceil(RECOVER_HOURS - h)) }; }).sort((a, b) => a.frac - b.frac);
+  return { resting, ready: MAP_MUSCLES.filter(m => !last[m]) };
+}
+function RecoveryTile({ sessions, library }) {
+  const { resting, ready } = recoveryList(sessions, library);
+  return (
+    <div className="tile">
+      <div className="sec-top"><h2 className="sec-h">Recovery</h2><span className="sec-side num">{ready.length} of {MAP_MUSCLES.length} ready</span></div>
+      {resting.map(r => (
+        <div key={r.m} className="rec"><span>{r.m}</span><b><u style={{ width: `${Math.max(4, Math.round(r.frac * 100))}%` }}/></b><em className="num">{r.left}h left</em></div>
+      ))}
+      <p className="meta">{ready.length === MAP_MUSCLES.length ? 'Everything has had two days off. Train what you like.' : ready.length ? `Ready: ${ready.join(', ')}.` : 'Everything was trained in the last two days.'}</p>
+      <p className="faint dash-note">A rough guide: 48 hours after a muscle was last trained.</p>
+    </div>
+  );
+}
+
+function VolumeTile({ sessions }) {
+  const ws = getWeekStart(new Date());
+  const weeks = Array.from({ length: VOL_WEEKS }, (_, i) => {
+    const start = addDays(ws, -7 * (VOL_WEEKS - 1 - i));
+    return { start, v: sessionsInWeek(sessions, start).reduce((n, s) => n + (sessionTotals(s).volume || 0), 0) };
+  });
+  const max = Math.max(...weeks.map(w => w.v));
+  if (!max) return null;
+  return (
+    <div className="tile">
+      <div className="sec-top"><h2 className="sec-h">Weight lifted</h2><span className="sec-side num">{kgShort(weeks[VOL_WEEKS - 1].v)} kg this week</span></div>
+      <div className="vbars" role="img" aria-label={weeks.map(w => `Week of ${fmtAxisDate(localISO(w.start))}: ${Math.round(w.v)} kg`).join(', ')}>
+        {weeks.map((w, i) => <span key={i}><small className="num">{w.v ? kgShort(w.v) : ''}</small><i className={i === VOL_WEEKS - 1 ? 'now' : ''} style={{ height: w.v ? Math.max(6, Math.round(w.v / max * 90)) : 3 }}/></span>)}
+      </div>
+      <div className="cal-foot"><span>{fmtAxisDate(localISO(weeks[0].start))}</span><span>This week</span></div>
+    </div>
+  );
+}
+
+// A 1080 by 1920 picture of the week, the size of a phone story. Drawn on the phone; nothing is uploaded.
+async function drawWeekPicture(sessions, streakWeeks) {
+  await Promise.all([document.fonts.load("650 100px 'Bricolage Grotesque'"), document.fonts.load("500 40px 'Familjen Grotesk'")]).catch(() => {});
+  const ws = getWeekStart(new Date()), list = sessionsInWeek(sessions, ws).filter(hasLoggedSet);
+  const tot = list.map(sessionTotals), sum = k => tot.reduce((n, t) => n + (t[k] || 0), 0);
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const g = c.getContext('2d'), big = s => `650 ${s}px 'Bricolage Grotesque', Arial, sans-serif`, small = s => `500 ${s}px 'Familjen Grotesk', Arial, sans-serif`;
+  const txt = (t, x, y, font, col) => { g.font = font; g.fillStyle = col; g.fillText(t, x, y); };
+  g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
+  txt('My training week', 90, 330, big(96), '#fff');
+  txt(`${fmtAxisDate(localISO(ws))} to ${fmtAxisDate(localISO(addDays(ws, 6)))}`, 90, 400, small(44), '#A4A6AD');
+  g.fillStyle = '#FF7A1A'; g.beginPath(); g.roundRect(90, 480, 900, 480, 64); g.fill();
+  txt(String(list.length), 150, 800, big(300), '#000');
+  txt(list.length === 1 ? 'session' : 'sessions', 150, 890, small(56), '#000');
+  [[`${kgShort(sum('volume'))} kg`, 'lifted'], [String(sum('sets')), 'sets'], [String(streakWeeks), streakWeeks === 1 ? 'week in a row' : 'weeks in a row']].forEach(([v, l], i) => {
+    const y = 1110 + i * 150; txt(v, 90, y, big(100), '#fff'); g.textAlign = 'right'; txt(l, 990, y, small(52), '#A4A6AD'); g.textAlign = 'left';
+  });
+  'MTWTFSS'.split('').forEach((d, i) => {
+    const on = list.some(s => s.date === localISO(addDays(ws, i))), x = 145 + i * 131.6;
+    g.beginPath(); g.arc(x, 1575, 52, 0, 7); g.fillStyle = on ? '#FF7A1A' : '#1F2024'; g.fill();
+    g.textAlign = 'center'; txt(d, x, 1591, small(46), on ? '#000' : '#A4A6AD'); g.textAlign = 'left';
+  });
+  txt('Reps', 90, 1760, big(56), '#fff');
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('no picture')), 'image/png'));
+}
+function ShareWeek({ sessions, streakWeeks }) {
+  const [pic, setPic] = useState(null), [msg, setMsg] = useState('');
+  useEffect(() => () => { if (pic) URL.revokeObjectURL(pic.url); }, [pic]);
+  async function open() {
+    haptic(); setMsg('');
+    try { const blob = await drawWeekPicture(sessions, streakWeeks); setPic({ blob, url: URL.createObjectURL(blob) }); } catch { setMsg('Couldn’t make the picture. Try again.'); }
+  }
+  async function share() {
+    const file = new File([pic.blob], `reps-week-${todayISO()}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = pic.url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  return (
+    <>
+      <button className="btn btn-secondary" style={{ marginTop: 12 }} onClick={open}>Share this week</button>
+      {msg && <p className="meta">{msg}</p>}
+      {pic && (
+        <Sheet onClose={() => setPic(null)} tall label="Share this week">
+          <div className="sheet-scroll"><img className="share-pic" src={pic.url} alt="Picture of this week’s training"/></div>
+          <button className="btn btn-primary" style={{ marginTop: 14, flexShrink: 0 }} onClick={share}>Share or save picture</button>
+        </Sheet>
+      )}
+    </>
+  );
+}
+// ── The sky behind the top of Home: its colours and the sun or moon follow the phone's clock ──
+const SKIES = {
+  morning:   { top: '#1B1A3A', mid: '#7A3B4E', low: '#D9773F', orb: '#FFD9A0', at: [306, 128], r: 24 },
+  afternoon: { top: '#0B2747', mid: '#1C5480', low: '#4C86A8', orb: '#FFE9BD', at: [318, 60], r: 20 },
+  evening:   { top: '#1D1233', mid: '#66254B', low: '#C64F22', orb: '#FF9A4D', at: [292, 148], r: 34 },
+  night:     { top: '#05070F', mid: '#0D1430', low: '#1D2550', orb: '#E8E6DC', at: [322, 78], r: 22 },
+};
+const STARS = [[30, 30], [72, 84], [118, 22], [160, 62], [204, 34], [246, 92], [282, 24], [366, 100], [402, 36], [52, 130], [186, 118], [346, 140], [420, 78]];
+// ── Weather: only if you ask for it. The place is rounded to about 10 km and stays on this device. ──
+// Forecast from Open-Meteo, which needs no account or key.
+const WX_MAX_AGE = 3 * 3600000;
+const WX_NAMES = { 0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Cloudy', 45: 'Fog', 48: 'Freezing fog', 51: 'Light drizzle', 53: 'Drizzle', 55: 'Heavy drizzle', 56: 'Icy drizzle', 57: 'Icy drizzle',
+  61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Icy rain', 67: 'Icy rain', 71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains', 80: 'Light showers', 81: 'Showers', 82: 'Heavy showers',
+  85: 'Snow showers', 86: 'Heavy snow showers', 95: 'Thunderstorm', 96: 'Thunder and hail', 99: 'Thunder and hail' };
+function wxKind(c) { return c <= 1 ? 'clear' : c === 2 ? 'part' : c === 3 ? 'cloud' : c <= 48 ? 'fog' : c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : 'rain'; }
+const wxHeavy = c => [55, 65, 67, 75, 82, 86, 95, 96, 99].includes(c);
+async function wxFetch(lat, lon) {
+  const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=sunrise,sunset&timeformat=unixtime&timezone=auto&forecast_days=1`, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!r.ok) throw new Error('weather ' + r.status);
+  const j = await r.json();
+  if (!j.current || !Number.isFinite(j.current.weather_code) || !Number.isFinite(j.current.temperature_2m)) throw new Error('weather');
+  return { at: Date.now(), code: j.current.weather_code, temp: Math.round(j.current.temperature_2m), feels: Math.round(j.current.apparent_temperature), wind: Math.round(j.current.wind_speed_10m),
+    rise: (j.daily?.sunrise?.[0] || 0) * 1000, set: (j.daily?.sunset?.[0] || 0) * 1000 };
+}
+function wxLocate() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('none'));
+    navigator.geolocation.getCurrentPosition(p => res([Math.round(p.coords.latitude * 10) / 10, Math.round(p.coords.longitude * 10) / 10]),
+      e => rej(new Error(e.code === 1 ? 'denied' : 'none')), { maximumAge: 3600000, timeout: 15000 });
+  });
+}
+// ── The moon, worked out from the date: no internet needed. Angle from the sun: 0 new, 90 first quarter, 180 full. ──
+function moonAngle(ms) {
+  const d = ms / 864e5 - 10957.5, R = Math.PI / 180, S = x => Math.sin(x * R);
+  const D = 297.8502 + 12.19074912 * d, M = 357.5291 + .98560028 * d, m = 134.9634 + 13.06499295 * d, F = 93.2721 + 13.22935024 * d;
+  const a = D + 6.289 * S(m) - 2.1 * S(M) + 1.274 * S(2 * D - m) + .658 * S(2 * D) + .214 * S(2 * m) - .114 * S(2 * F) - .11 * S(D);
+  return ((a % 360) + 360) % 360;
+}
+const MOONS = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
+function moonAt(ms) {
+  const a = moonAngle(ms), q = Math.round(a / 90) % 4, near = Math.abs(((a - q * 90 + 540) % 360) - 180) < 7;
+  return { angle: a, name: MOONS[near ? q * 2 : Math.floor(a / 90) * 2 + 1] };
+}
+function MoonShape({ x, y, r, angle, south }) {
+  const c = Math.cos(angle * Math.PI / 180), flip = (angle > 180) !== !!south;   // seen from the south, the other side is lit
+  return (
+    <g className="moon" transform={`translate(${x} ${y})${flip ? ' scale(-1 1)' : ''}`}>
+      <circle r={r} fill="#59607A" opacity=".45"/>
+      <path d={`M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(c) * r} ${r} 0 0 ${c > 0 ? 0 : 1} 0 ${-r}Z`} fill="#F0EDE1"/>
+    </g>
+  );
+}
+// Real sunset and sunrise when the weather is on (by time of day, so an older forecast still does), else 6 pm to 6 am.
+function afterSunset(ms, w) {
+  const mins = x => { const d = new Date(x); return d.getHours() * 60 + d.getMinutes(); };
+  const real = w && w.now && w.now.rise && w.now.set > w.now.rise, rise = real ? mins(w.now.rise) : 360, set = real ? mins(w.now.set) : 1080, t = mins(ms);
+  return set > rise ? t >= set || t < rise : t >= set && t < rise;
+}
+// The moon tonight, at the top of a workout done after sunset. Nowhere else.
+function WorkoutMoon() {
+  const now = useNow(60000), w = readJSON(WEATHER_KEY, null);
+  if (!afterSunset(now, w)) return null;
+  const m = moonAt(now);
+  return (
+    <div className="moon-now" role="img" aria-label={`Moon tonight: ${m.name}`}>
+      <svg viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true"><MoonShape x={0} y={0} r={11} angle={m.angle} south={(w?.lat || 0) < 0}/></svg>
+      <span>{m.name}</span>
+    </div>
+  );
+}
+// With the weather on, dawn, dusk and dark follow the real sunrise and sunset. Without it, the clock.
+function skyTime(now, h) {
+  const t = Date.now(), H = 3600000;
+  if (now && now.rise && now.set > now.rise) return t < now.rise - H / 2 || t > now.set + H / 2 ? 'night' : t < now.rise + 1.5 * H ? 'morning' : t > now.set - 1.5 * H ? 'evening' : 'afternoon';
+  return h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'afternoon' : h >= 17 && h < 22 ? 'evening' : 'night';
+}
+function useWeather() {
+  const [wx, setWx] = useState(() => readJSON(WEATHER_KEY, null));
+  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  const save = v => { if (v) writeJSON(WEATHER_KEY, v); else localStorage.removeItem(WEATHER_KEY); setWx(v); };
+  async function turnOn() {
+    setBusy(true); setErr('');
+    try { const [lat, lon] = await wxLocate(); save({ lat, lon, now: await wxFetch(lat, lon) }); }
+    catch (e) { setErr(e.message === 'denied' ? 'Location is blocked. Allow it for this site in your device’s settings, then try again.' : e.message === 'none' ? 'Couldn’t find where you are. Try again.' : 'Couldn’t get the weather. Try again.'); }
+    setBusy(false);
+  }
+  const on = !!wx;
+  useEffect(() => {
+    if (!on) return;
+    let dead = false;
+    const go = () => {
+      const w = readJSON(WEATHER_KEY, null);
+      if (!w || document.visibilityState !== 'visible' || (w.now && Date.now() - w.now.at < 1800000)) return;
+      wxFetch(w.lat, w.lon).then(now => { if (!dead && localStorage.getItem(WEATHER_KEY)) save({ ...w, now }); }).catch(() => {});
+    };
+    go();
+    const t = setInterval(go, 300000);
+    document.addEventListener('visibilitychange', go); window.addEventListener('online', go);
+    return () => { dead = true; clearInterval(t); document.removeEventListener('visibilitychange', go); window.removeEventListener('online', go); };
+  }, [on]);
+  return { on, now: wx?.now && Date.now() - wx.now.at < WX_MAX_AGE ? wx.now : null, busy, err, turnOn, turnOff: () => save(null) };
+}
+// ── Quote of the day: a new one each day, the same as on the Gym Quote widget. Tap for another. ──
+// Each line was checked word for word against the author's own book (old public-domain editions). [quote, author]
+const QUOTES = [
+  ["Our bodies are our gardens, to the which our wills are gardeners.", "William Shakespeare"],
+  ["All things greatly outgrow their beginnings.", "Seneca"],
+  ["Practise thyself even in the things which thou despairest of accomplishing.", "Marcus Aurelius"],
+  ["Failing to fetch me at first keep encouraged.", "Walt Whitman"],
+  ["Wrestle again till you are made strong.", "Epictetus"],
+  ["There is more sagacity in thy body than in thy best wisdom.", "Friedrich Nietzsche"],
+  ["The force of character is cumulative.", "Ralph Waldo Emerson"],
+  ["Be not disturbed at trifles.", "Benjamin Franklin"],
+  ["Cast down your bucket where you are.", "Booker T. Washington"],
+  ["Hope and keep busy.", "Louisa May Alcott"],
+  ["It’s delightful to have ambitions.", "L. M. Montgomery"],
+  ["He will win who knows when to fight and when not to fight.", "Sun Tzu"],
+  ["The sun is but a morning star.", "Henry David Thoreau"],
+  ["Come what come may, time and the hour runs through the roughest day.", "William Shakespeare"],
+  ["The tree which fills the arms grew from the tiniest sprout.", "Laozi"],
+  ["Insist on yourself; never imitate.", "Ralph Waldo Emerson"],
+  ["While thou livest, while it is in thy power, be good.", "Marcus Aurelius"],
+  ["Not I, not any one else can travel that road for you.", "Walt Whitman"],
+  ["Once more unto the breach, dear friends, once more.", "William Shakespeare"],
+  ["Things do not change; we change.", "Henry David Thoreau"],
+  ["Nothing else can conquer Will except the Will itself.", "Epictetus"],
+  ["Up again, old heart!", "Ralph Waldo Emerson"],
+  ["To be brave is good.", "Friedrich Nietzsche"],
+  ["Where you tend a rose, my lad, a thistle cannot grow.", "Frances Hodgson Burnett"],
+  ["Be not afraid of greatness.", "William Shakespeare"],
+  ["Less labour is needed when one does not look beyond the present.", "Seneca"],
+  ["I would always rather be happy than dignified.", "Charlotte Brontë"],
+  ["Be a Columbus to whole new continents and worlds within you.", "Henry David Thoreau"],
+  ["Never mind the ridicule, never mind the defeat.", "Ralph Waldo Emerson"],
+  ["Be like the promontory against which the waves continually break.", "Marcus Aurelius"],
+  ["Allons! the road is before us!", "Walt Whitman"],
+  ["He who is satisfied with his lot is rich.", "Laozi"],
+  ["Nothing will come of nothing.", "William Shakespeare"],
+  ["The voyage of the best ship is a zigzag line of a hundred tacks.", "Ralph Waldo Emerson"],
+  ["Great is the combat, divine is the work.", "Epictetus"],
+  ["No longer will my spirit walk on worn-out soles.", "Friedrich Nietzsche"],
+  ["It is never too late to give up our prejudices.", "Henry David Thoreau"],
+  ["Love all, trust a few, do wrong to none.", "William Shakespeare"],
+  ["A great man is always willing to be little.", "Ralph Waldo Emerson"],
+  ["The present little sacrifice of your vanity will afterwards be amply repaid.", "Benjamin Franklin"],
+  ["All things are change, yet we need not fear anything new.", "Marcus Aurelius"],
+  ["Those who are happiest are those who do the most for others.", "Booker T. Washington"],
+  ["Courage yet, my brother or my sister!", "Walt Whitman"],
+  ["Have regular hours for work and play.", "Louisa May Alcott"],
+  ["Next to trying and winning, the best thing is trying and failing.", "L. M. Montgomery"],
+  ["Let your great object be victory, not lengthy campaigns.", "Sun Tzu"],
+  ["Rise free from care before the dawn, and seek adventures.", "Henry David Thoreau"],
+  ["Men at some time are masters of their fates.", "William Shakespeare"],
+  ["Do not craze yourself with thinking, but go about your business anywhere.", "Ralph Waldo Emerson"],
+  ["Life is long enough.", "Seneca"],
+  ["Let movement go on, and the condition of rest will gradually arise.", "Laozi"],
+  ["This power I possess; this I can do.", "Epictetus"],
+  ["Man is something that is to be surpassed.", "Friedrich Nietzsche"],
+  ["Begin with thyself, and examine thyself first.", "Marcus Aurelius"],
+  ["The powerful play goes on, and you may contribute a verse.", "Walt Whitman"],
+  ["Our life is frittered away by detail.", "Henry David Thoreau"],
+  ["By persisting in your path, though you forfeit the little you gain the great.", "Ralph Waldo Emerson"],
+  ["Suit the action to the word, the word to the action.", "William Shakespeare"],
+  ["Patience and patience, we shall win at the last.", "Ralph Waldo Emerson"],
+  ["Things won are done; joy’s soul lies in the doing.", "William Shakespeare"],
+  ["Only that day dawns to which we are awake.", "Henry David Thoreau"],
+  ["Let us only make a beginning.", "Epictetus"],
+  ["We must endure, and toil without complaining.", "Marcus Aurelius"],
+  ["I am that which must ever surpass itself.", "Friedrich Nietzsche"],
+  ["All comes by the body, only health puts you rapport with the universe.", "Walt Whitman"],
+  ["Our strength grows out of our weakness.", "Ralph Waldo Emerson"],
+  ["The journey of a thousand li commenced with a single step.", "Laozi"],
+  ["How poor are they that have not patience!", "William Shakespeare"],
+  ["Fire tries gold, misfortune tries brave men.", "Seneca"],
+  ["There is more day to dawn.", "Henry David Thoreau"],
+  ["Nothing great was ever achieved without enthusiasm.", "Ralph Waldo Emerson"],
+  ["Resolve to perform what you ought; perform without fail what you resolve.", "Benjamin Franklin"],
+  ["It is at the bottom of life we must begin, and not at the top.", "Booker T. Washington"],
+  ["I’m not afraid of storms, for I’m learning how to sail my ship.", "Louisa May Alcott"],
+  ["Tomorrow is a new day with no mistakes in it yet.", "L. M. Montgomery"],
+  ["Concentrate your energy and hoard your strength.", "Sun Tzu"],
+  ["What wound did ever heal but by degrees?", "William Shakespeare"],
+  ["I am rising to the work of a human being.", "Marcus Aurelius"],
+  ["To have the feeling to-day or any day I am sufficient as I am.", "Walt Whitman"],
+  ["Begin then from little things.", "Epictetus"],
+  ["Dare only to believe in yourselves.", "Friedrich Nietzsche"],
+  ["To affect the quality of the day, that is the highest of arts.", "Henry David Thoreau"],
+  ["Trust thyself: every heart vibrates to that iron string.", "Ralph Waldo Emerson"],
+  ["The labour we delight in physics pain.", "William Shakespeare"],
+  ["Let it be still, and it will gradually become clear.", "Laozi"],
+  ["Do your work, and you shall reinforce yourself.", "Ralph Waldo Emerson"],
+  ["Do not disturb thyself by thinking of the whole of thy life.", "Marcus Aurelius"],
+  ["Simplify, simplify.", "Henry David Thoreau"],
+  ["I am larger, better than I thought.", "Walt Whitman"],
+  ["Of course there must be lots of Magic in the world.", "Frances Hodgson Burnett"],
+  ["Screw your courage to the sticking-place.", "William Shakespeare"],
+  ["We shall succeed in doing this, if only we exert ourselves.", "Seneca"],
+  ["I am no bird; and no net ensnares me.", "Charlotte Brontë"],
+  ["Nothing can bring you peace but yourself.", "Ralph Waldo Emerson"],
+  ["Lameness is an impediment to the leg, but not to the will.", "Epictetus"],
+  ["Open still remaineth a free life for great souls.", "Friedrich Nietzsche"],
+  ["However mean your life is, meet it and live it.", "Henry David Thoreau"],
+  ["All things are ready, if our minds be so.", "William Shakespeare"],
+  ["Sport is the bloom and glow of a perfect health.", "Ralph Waldo Emerson"],
+  ["The soul is dyed by the thoughts.", "Marcus Aurelius"],
+  ["Henceforth I ask not good-fortune, I myself am good-fortune.", "Walt Whitman"],
+  ["Our remedies oft in ourselves do lie.", "William Shakespeare"],
+  ["He who overcomes himself is mighty.", "Laozi"],
+  ["In the long run men hit only what they aim at.", "Henry David Thoreau"],
+  ["The reward of a thing well done, is to have done it.", "Ralph Waldo Emerson"],
+  ["Lose no time; be always employed in something useful.", "Benjamin Franklin"],
+  ["The change of work brings a certain kind of rest.", "Booker T. Washington"],
+  ["Work is wholesome, and there is plenty for everyone.", "Louisa May Alcott"],
+  ["Looking forward to things is half the pleasure of them.", "L. M. Montgomery"],
+  ["If you would be a good reader, read.", "Epictetus"],
+  ["In difficult ground, keep steadily on the march.", "Sun Tzu"],
+  ["One must still have chaos in one, to give birth to a dancing star.", "Friedrich Nietzsche"],
+  ["I will strive with things impossible.", "William Shakespeare"],
+  ["It is in thy power continuously to fan these thoughts into a flame.", "Marcus Aurelius"],
+  ["All great actions have been simple.", "Ralph Waldo Emerson"],
+  ["Strong and content I travel the open road.", "Walt Whitman"],
+  ["Your days will always be few if you count them.", "Seneca"],
+  ["Every man is the builder of a temple, called his body.", "Henry David Thoreau"],
+  ["Let us be poised, and wise, and our own, today.", "Ralph Waldo Emerson"],
+  ["Perseverance, dear my lord, keeps honour bright.", "William Shakespeare"],
+  ["Make trial of your power, and you will know how far it reaches.", "Epictetus"],
+  ["What is great in man is that he is a bridge and not a goal.", "Friedrich Nietzsche"],
+  ["There is a better day coming.", "Frederick Douglass"],
+  ["As if you could kill time without injuring eternity.", "Henry David Thoreau"],
+  ["The soft overcomes the hard; and the weak the strong.", "Laozi"],
+  ["What we call our despair is often only the painful eagerness of unfed hope.", "George Eliot"],
+  ["Look within. Within is the fountain of good.", "Marcus Aurelius"],
+  ["We have all a better guide in ourselves.", "Jane Austen"],
+  ["O to struggle against great odds, to meet enemies undaunted!", "Walt Whitman"],
+  ["Do the thing, and you shall have the Power.", "Ralph Waldo Emerson"],
+  ["The readiness is all.", "William Shakespeare"],
+  ["Goodness is the only investment that never fails.", "Henry David Thoreau"],
+  ["Always do what you are afraid to do.", "Ralph Waldo Emerson"],
+];
+function QuoteCard() {
+  useNow(60000);   // the new day's line at midnight, even if the app is left open
+  const [skip, setSkip] = useState(0);
+  const d = new Date(), day = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5, [q, by] = QUOTES[(day + skip) % QUOTES.length];
+  return (
+    <button className="quote-card" onClick={() => { haptic(); setSkip(skip + 1); }}>
+      <small>{skip % QUOTES.length ? 'Another quote' : 'Quote of the day'}</small>
+      <span aria-live="polite" key={q}>{q}<cite>{by}</cite></span>
+      <em><Svg size={18}><path d="M4 7h3.5c5 0 4 10 9 10H20M4 17h3.5c1.8 0 2.8-1.300 3.500-2.900M13 9.900C13.700 8.300 14.700 7 16.500 7H20"/><polyline points="17.500 4.500 20 7 17.500 9.500"/><polyline points="17.500 14.500 20 17 17.500 19.500"/></Svg>See another</em>
+    </button>
+  );
+}
+function WeatherLine({ wx }) {
+  const [open, setOpen] = useState(false);
+  const label = wx.busy ? 'Finding your weather…' : wx.now ? `${wx.now.temp}°, ${(WX_NAMES[wx.now.code] || 'weather').toLowerCase()}` : wx.on ? 'Weather not available right now' : 'Show my weather';
+  return (
+    <div className="wx-line">
+      <button disabled={wx.busy} onClick={() => { haptic(); if (wx.on) setOpen(true); else wx.turnOn(); }}>{label}<IconRight size={14}/></button>
+      {wx.err && !open && <p role="alert">{wx.err}</p>}
+      {open && (
+        <Sheet onClose={() => setOpen(false)} label="Weather">
+          <h2 className="sec-h">Weather</h2>
+          {wx.now && <p className="wx-big">{wx.now.temp}°<span>{WX_NAMES[wx.now.code] || ''}</span></p>}
+          <p className="note">{wx.now ? `Feels like ${wx.now.feels}°. Wind ${wx.now.wind} km/h.` : 'It will come back when you’re online.'}</p>
+          {wx.err && <div className="banner err" style={{ marginTop: 12 }}>{wx.err}</div>}
+          <button className="btn btn-secondary" style={{ marginTop: 18 }} disabled={wx.busy} onClick={wx.turnOn}>{wx.busy ? 'Finding you…' : 'Use where I am now'}</button>
+          <button className="btn btn-secondary" style={{ marginTop: 8 }} onClick={() => { wx.turnOff(); setOpen(false); }}>Turn weather off</button>
+          <p className="faint" style={{ fontSize: 13, marginTop: 14, lineHeight: 1.45 }}>Weather by Open-Meteo. It gets your rough area, to about 10 km, and nothing else from Reps.</p>
+        </Sheet>
+      )}
+    </div>
+  );
+}
+const WX_WASH = { cloud: ['#3E4650', .62], fog: ['#6B7178', .6], rain: ['#27313D', .7], snow: ['#56616F', .6], storm: ['#171A26', .78] };
+const DROPS = Array.from({ length: 44 }, (_, i) => [Math.round((i * .7548777) % 1 * 440), Math.round((i * .5698403) % 1 * 340), 10 + (i * 7) % 10]);
+function SkyWeather({ kind, heavy, k }) {
+  const cloud = kind !== 'clear', wet = kind === 'rain' || kind === 'storm', n = heavy ? 44 : 24;
+  const tint = kind === 'part' ? '#fff' : kind === 'storm' ? '#0C0E16' : kind === 'rain' ? '#151C25' : '#C9D0D8', op = kind === 'part' ? .2 : wet ? .5 : .16;
+  const xs = DROPS.slice(0, n).flatMap(([x, y, l]) => k > 1 ? [[x, y, l], [x + 440, y + 60, l], [x + 880, y + 25, l]] : [[x, y, l]]);
+  const sheet = dy => xs.map(([x, y, l], i) => kind === 'snow'
+    ? <circle key={dy + ':' + i} cx={x} cy={y % 340 + dy} r={1.2 + (i % 3) * .6} fill="#fff" opacity=".75"/>
+    : <path key={dy + ':' + i} d={`M${x} ${y % 340 + dy}l-3 ${l}`} stroke="#CFE2F5" strokeWidth="1.2" strokeLinecap="round" opacity=".42"/>);
+  return (
+    <>
+      {cloud && [[40, 62, 1.1, 0], [250, 38, 1.4, 1], [150, 112, .9, 2]].map(([x, y, z, i]) => (
+        <g key={i} className={`wx-cloud c${i}`}><g transform={`translate(${x * k} ${y}) scale(${z * (k > 1 ? 1.5 : 1)})`} fill={tint} opacity={op}>
+          <ellipse cx="60" cy="22" rx="66" ry="14"/><ellipse cx="42" cy="12" rx="28" ry="18"/><ellipse cx="78" cy="8" rx="34" ry="22"/></g></g>
+      ))}
+      {kind === 'fog' && [70, 110, 150].map((y, i) => <rect key={y} className={`wx-cloud c${i}`} x="-200" y={y} width={440 * k + 400} height="22" rx="11" fill="#fff" opacity=".12"/>)}
+      {(wet || kind === 'snow') && <g className={`wx-fall ${kind}${heavy ? ' heavy' : ''}`}>{sheet(0)}{sheet(-340)}</g>}
+      {kind === 'storm' && <rect className="wx-flash" width={440 * k} height="340" fill="#DDE6FF"/>}
+    </>
+  );
+}
+function useHour() { return new Date(useNow(60000)).getHours(); }
+function useWide() {
+  const q = '(min-width: 1000px)', [wide, setWide] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => { const m = window.matchMedia(q), f = () => setWide(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+  return wide;
+}
+function Sky({ now }) {
+  const wide = useWide(), W = wide ? 1400 : 440, k = W / 440;
+  const h = useHour(), key = skyTime(now, h), s = SKIES[key], wk = now ? wxKind(now.code) : 'clear', wash = WX_WASH[wk];
+  return (
+    <div className="sky" aria-hidden="true" data-sky={key} data-wx={now ? wk : undefined}>
+      <svg viewBox={`0 0 ${W} 340`} preserveAspectRatio="xMidYMin slice">
+        <defs>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={s.top}/><stop offset=".38" stopColor={s.mid}/><stop offset=".62" stopColor={s.low}/></linearGradient>
+          <linearGradient id="skyF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#000" stopOpacity="0"/><stop offset="1" stopColor="#000"/></linearGradient>
+          <radialGradient id="skyO"><stop offset="0" stopColor={s.orb} stopOpacity=".5"/><stop offset="1" stopColor={s.orb} stopOpacity="0"/></radialGradient>
+        </defs>
+        <rect width={W} height="340" fill="url(#skyG)"/>
+        {key === 'night' && !wash && STARS.map(([x, y], i) => <circle key={i} cx={x * k} cy={y} r={i % 3 ? 1 : 1.6} fill="#fff" opacity=".7"/>)}
+        {key !== 'night' && <g opacity={wash ? .25 : 1}><circle cx={s.at[0] * k} cy={s.at[1]} r={s.r * 3.2} fill="url(#skyO)"/><circle cx={s.at[0] * k} cy={s.at[1]} r={s.r} fill={s.orb}/></g>}
+        {wash && <rect width={W} height="340" fill={key === 'night' ? '#10141C' : wash[0]} opacity={wash[1]}/>}
+        {now && <SkyWeather kind={wk} heavy={wxHeavy(now.code)} k={k}/>}
+        <g transform={`scale(${k} 1)`}>
+        <path d="M0 196 C70 160 130 172 200 190 S350 150 440 178 V340 H0Z" fill="#000" opacity=".28"/>
+        <path d="M0 226 C90 236 150 192 250 212 S390 232 440 204 V340 H0Z" fill="#000" opacity=".5"/>
+        </g>
+        <rect y="170" width={W} height="170" fill="url(#skyF)"/>
+      </svg>
+    </div>
+  );
+}
+
+// ── The muscles of a session, on the orange card ──
+function sessionFigure(list) {
+  const out = {};
+  list.forEach(p => {
+    if (isCardio(p.exercise)) return;
+    const def = figureFor(p.exercise), n = parseInt(p.sets) || 1;
+    (def && def.muscles ? def.muscles : [muscleOf(p.exercise)].filter(Boolean)).forEach(m => { out[m] = (out[m] || 0) + n; });
+  });
+  const score = v => [...new Set(BODY_SPOTS[v].map(b => b[0]))].reduce((n, m) => n + (out[m] || 0), 0);
+  return Object.keys(out).length ? { sets: out, view: score('back') > score('front') ? 'back' : 'front' } : null;
+}
+
+// ── Water and habits: small daily ticks, kept by date ──
+const WATER_GOALS = [1500, 2000, 2500, 3000, 3500], HABIT_IDEAS = ['Stretch', '10 min walk', 'Protein at every meal', 'In bed by 11', 'Creatine'];
+function keepDays(days) { return Object.fromEntries(Object.entries(days).sort().slice(-60)); }
+function litres(ml) { return String(Math.round(ml / 10) / 100); }
+function WaterTile() {
+  useNow(60000);   // a new day starts at midnight even if the app is left open
+  const [w, setW] = useState(() => ({ goal: 2500, days: {}, ...readJSON(WATER_KEY, {}) }));
+  const [edit, setEdit] = useState(false);
+  const today = todayISO(), ml = w.days[today] || 0, frac = Math.min(1, ml / w.goal);
+  const save = n => { if (writeJSON(WATER_KEY, n)) setW(n); };
+  const add = d => { haptic(ml < w.goal && ml + d >= w.goal ? 'success' : 'light'); save({ ...w, days: keepDays({ ...w.days, [today]: Math.max(0, ml + d) }) }); };
+  const y = 92 - 78 * frac;
+  return (
+    <div className="tile daily">
+      <button className="daily-h" onClick={() => { haptic(); setEdit(true); }} aria-label="Change water goal"><h2 className="sec-h">Water</h2><IconRight size={16}/></button>
+      <div className="water">
+        <svg viewBox="0 0 70 100" role="img" aria-label={`${litres(ml)} of ${litres(w.goal)} litres`}>
+          <defs><clipPath id="glass"><path d="M8 8 H62 L56 88 Q55 94 49 94 H21 Q15 94 14 88 Z"/></clipPath></defs>
+          <g clipPath="url(#glass)"><rect width="70" height="100" fill="var(--s3)"/><rect className="wfill" width="70" height="100" fill="var(--ring-b)" style={{ transform: `translateY(${ml ? y : 100}px)` }}/></g>
+          <path d="M8 8 H62 L56 88 Q55 94 49 94 H21 Q15 94 14 88 Z" fill="none" stroke="var(--t3)" strokeWidth="2"/>
+        </svg>
+        <p><b className="n">{litres(ml)}</b><span>of {litres(w.goal)} L</span></p>
+      </div>
+      <div className="water-b"><button className="btn btn-secondary" disabled={!ml} onClick={() => add(-250)} aria-label="Take off 250 ml"><IconMinus size={18}/></button><button className="btn btn-secondary" onClick={() => add(250)} aria-label="Add 250 ml">+250 ml</button></div>
+      {edit && (
+        <Sheet onClose={() => setEdit(false)} label="Water goal">
+          <div className="sheet-title">Water a day</div>
+          <div className="chips wrap" role="radiogroup" aria-label="Water a day" style={{ margin: '16px 0 8px' }}>
+            {WATER_GOALS.map(g => <button key={g} role="radio" aria-checked={w.goal === g} className={`chip${w.goal === g ? ' on' : ''}`} onClick={() => { haptic(); save({ ...w, goal: g }); }}>{litres(g)} L</button>)}
+          </div>
+        </Sheet>
+      )}
+    </div>
+  );
+}
+function HabitsTile() {
+  useNow(60000);
+  const [h, setH] = useState(() => ({ list: [], days: {}, ...readJSON(HABITS_KEY, {}) }));
+  const [edit, setEdit] = useState(false), [text, setText] = useState('');
+  const today = todayISO(), done = h.days[today] || [];
+  const save = n => { if (writeJSON(HABITS_KEY, n)) setH(n); };
+  const tick = id => { const on = done.includes(id); haptic(on ? 'soft' : 'light'); save({ ...h, days: keepDays({ ...h.days, [today]: on ? done.filter(x => x !== id) : [...done, id] }) }); };
+  const add = name => { const n = name.trim().slice(0, 40); if (!n || h.list.length >= 6 || h.list.some(x => x.name.toLowerCase() === n.toLowerCase())) return; haptic(); save({ ...h, list: [...h.list, { id: 'h' + Date.now(), name: n }] }); setText(''); };
+  const ideas = HABIT_IDEAS.filter(i => !h.list.some(x => x.name === i));
+  return (
+    <div className="tile daily">
+      <button className="daily-h" onClick={() => { haptic(); setEdit(true); }} aria-label="Edit habits"><h2 className="sec-h">Habits</h2>{h.list.length > 0 && <span className="num">{h.list.filter(x => done.includes(x.id)).length}/{h.list.length}</span>}<IconRight size={16}/></button>
+      {h.list.map(x => { const on = done.includes(x.id); return <button key={x.id} className={`habit${on ? ' on' : ''}`} role="checkbox" aria-checked={on} onClick={() => tick(x.id)}><i>{on && <IconCheck size={14}/>}</i><span>{x.name}</span></button>; })}
+      {!h.list.length && <><p className="meta">Small things to tick off each day.</p><button className="btn btn-secondary" onClick={() => { haptic(); setEdit(true); }}>Add habits</button></>}
+      {edit && (
+        <Sheet onClose={() => setEdit(false)} tall label="Habits">
+          <div className="sheet-title">Daily habits</div><div className="sheet-sub">Up to six. They reset each morning.</div>
+          <div className="sheet-scroll">
+            {h.list.map(x => <div key={x.id} className="habit-e"><span>{x.name}</span><button className="btn btn-secondary btn-sm" aria-label={`Remove ${x.name}`} onClick={() => { haptic(); save({ ...h, list: h.list.filter(y => y.id !== x.id) }); }}>Remove</button></div>)}
+            {h.list.length < 6 && <>
+              <form className="add-line" onSubmit={e => { e.preventDefault(); add(text); }}><input className="field" placeholder="Add a habit" aria-label="New habit" maxLength={40} value={text} onChange={e => setText(e.target.value)}/><button className="btn btn-primary" disabled={!text.trim()}>Add</button></form>
+              <div className="chips wrap">{ideas.map(i => <button key={i} className="chip" onClick={() => add(i)}>+ {i}</button>)}</div>
+            </>}
+          </div>
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+// ── Strength goals: a lift, a weight and a month ──
+function LiftGoals({ sessions, library }) {
+  const [goals, setGoals] = useState(() => { const v = readJSON(LIFT_GOALS_KEY, []); return Array.isArray(v) ? v : []; });
+  const [form, setForm] = useState(null);   // { exercise, kg, by, q }
+  const [open, setOpen] = useState(null);
+  const save = g => { if (writeJSON(LIFT_GOALS_KEY, g)) { setGoals(g); return true; } return false; };
+  const months = Array.from({ length: 12 }, (_, i) => ymAdd(ymOf(todayISO()), i + 1)), nowYm = ymOf(todayISO());
+  const start = () => { haptic(); setForm({ exercise: null, kg: '', by: months[2], q: '' }); };
+  const found = form && !form.exercise ? searchLibrary((library || []).filter(e => !e.timed && !isCardio(e.name)), form.q).slice(0, 25) : [];
+  const kg = form ? parseFloat(String(form.kg).replace(',', '.')) : 0;
+  const add = () => { if (!(kg > 0)) return; if (save([...goals, { id: 'g' + Date.now(), exercise: form.exercise, kg, by: form.by }])) { haptic('success'); setForm(null); } };
+  return (
+    <div className="tile lift-goals">
+      <div className="sec-top"><h2 className="sec-h">Strength goals</h2>{goals.length > 0 && goals.length < 6 && <button className="add-goal" onClick={start}>Add</button>}</div>
+      {goals.map(g => {
+        const best = bestFor(sessions, g.exercise) || 0, hit = best >= g.kg;
+        return (
+          <button key={g.id} className="lg" onClick={() => { haptic(); setOpen(g); }}>
+            <span className="lg-t"><b>{g.exercise.replace(/\s*\(.*\)\s*$/, '')}</b><em className="num">{fmtNum(best)} of {fmtNum(g.kg)} kg</em></span>
+            <span className="bar"><u style={{ width: `${Math.min(100, Math.round(best / g.kg * 100))}%` }}/></span>
+            <small>{hit ? 'Goal reached' : `${fmtNum(g.kg - best)} kg to go, ${g.by < nowYm ? 'was due' : 'by'} ${ymName(g.by)}`}</small>
+          </button>
+        );
+      })}
+      {!goals.length && <><p className="meta">Pick a lift and a weight to aim for. The bar fills as you log sets.</p><button className="btn btn-secondary" style={{ marginTop: 14 }} onClick={start}>Set a strength goal</button></>}
+      {open && (
+        <Sheet onClose={() => setOpen(null)} label="Strength goal">
+          <div className="sheet-title">{open.exercise}</div><div className="sheet-sub">{fmtNum(open.kg)} kg by {ymName(open.by)}</div>
+          <button className="btn btn-secondary" onClick={() => { haptic(); if (save(goals.filter(x => x.id !== open.id))) setOpen(null); }}>Remove this goal</button>
+        </Sheet>
+      )}
+      {form && (
+        <Sheet onClose={() => setForm(null)} tall={!form.exercise} label="New strength goal">
+          <div className="sheet-title" style={{ marginBottom: 12 }}>{form.exercise || 'Which lift?'}</div>
+          {!form.exercise ? <>
+            <div className="search"><IconSearch/><input className="field" placeholder="Search" aria-label="Search lifts" value={form.q} onChange={e => setForm({ ...form, q: e.target.value })} autoCorrect="off"/></div>
+            <div className="sheet-scroll">{found.map(e => <button key={e.id} className="result" onClick={() => { haptic(); setForm({ ...form, exercise: e.name }); }}><div><div className="a">{e.name}</div></div><div className="k">{e.best !== null ? `Best ${fmtNum(e.best)} kg` : ''}</div></button>)}{!found.length && <p className="meta">No lift matches that.</p>}</div>
+          </> : <>
+            <label className="field-label" htmlFor="lg-kg">Weight to reach (kg)</label>
+            <input id="lg-kg" className="field" inputMode="decimal" placeholder="100" value={form.kg} onChange={e => setForm({ ...form, kg: e.target.value })}/>
+            <label className="field-label" htmlFor="lg-by" style={{ marginTop: 14 }}>By</label>
+            <select id="lg-by" className="field" value={form.by} onChange={e => setForm({ ...form, by: e.target.value })}>{months.map(m => <option key={m} value={m}>{ymName(m)} {m.slice(0, 4)}</option>)}</select>
+            <button className="btn btn-primary" style={{ marginTop: 18, flexShrink: 0 }} disabled={!(kg > 0)} onClick={add}>Save goal</button>
+          </>}
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+// Follows the phone's clock, and changes by itself if the app is left open.
+function greetingFor(h) { return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : h >= 17 && h < 22 ? 'Good evening' : 'Up late'; }
+function Greeting({ person }) {
+  const [hour, setHour] = useState(() => new Date().getHours());
+  useEffect(() => {
+    const tick = () => setHour(new Date().getHours());
+    const t = setInterval(tick, 60000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', tick); };
+  }, []);
+  return <h1 className="greet">{greetingFor(hour)}{person && person !== 'Me' ? `, ${person}` : ''}</h1>;
+}
+function Dashboard({ sessions, library, streakWeeks }) {
+  return (
+    <section className="sec dash" data-sec="dashboard" aria-label="Dashboard">
+      <RecoveryTile sessions={sessions} library={library}/>
+      <ShareWeek sessions={sessions} streakWeeks={streakWeeks}/>
+    </section>
+  );
+}
+
+function HomeView({ library, sessions, bodyEntries, plan, prog, progHistory, pauses, activeGoal, session, arrivals, reportYm,
                     onStartSession, onResume, onOpenSession, onGoToTab, onOpenPlan, onCompleteGoal, onGapChoice, onProgAction,
                     onOpenReport, onArrivalDone, onImport, person, multiPeople, onWho, onVitals }) {
+  const wx = useWeather();
   const [loadingPlan, setLoadingPlan] = useState(null);
   const lastWeekKey = localISO(addDays(getWeekStart(new Date()), -7));
   const [weekSeen, setWeekSeen] = useState(() => localStorage.getItem(WEEK_SEEN_KEY));
@@ -3081,6 +3865,7 @@ function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, acti
   const goalComplete = activeGoal && today > activeGoal.endDate;
 
   const list = weekPlan[current] || [];
+  const fig = useMemo(() => sessionFigure(list), [plan, current, prog && prog.week]);
   const nudge = active && !gap && !prog.paused && current && !session ? closeTo(sessions, list, remaining.length, prog.week) : null;
   const lastOf = current ? lastDoneDate(sessions, current) : null;
   const showRun = sessions.length > 0 || active;
@@ -3156,10 +3941,14 @@ function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, acti
 
   return (
     <div className="view-enter home">
+      <Sky now={wx.now}/>
       <div className="hdr" data-sec="header">
         <div><span className="date-line">{fmtDate(now)}</span>{active && <span className="date-side num">Week {prog.week} of {total}</span>}</div>
         {multiPeople && <button className="who-chip" onClick={onWho} aria-label={`Training as ${person}. Change person`}><span className="who-av">{person.charAt(0).toUpperCase()}</span>{person}<IconDown size={14}/></button>}
       </div>
+      <Greeting person={person}/>
+      <WeatherLine wx={wx}/>
+      <QuoteCard/>
       <button className="vt-entry" onClick={() => { haptic(); onVitals(); }}>
         <span className="vt-badge" aria-hidden="true"><IconPulse size={18}/></span>
         <span><b>Ask Vitals</b><small>Your coach: suggestions, swaps, plans and questions</small></span>
@@ -3241,7 +4030,8 @@ function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, acti
           <button className="btn btn-primary now cta" onClick={onResume}>Resume {session.day}</button>
         </div>
       ) : (
-        <div className="today-card next-up" data-sec="hero">
+        <div className={`today-card next-up${fig ? ' has-fig' : ''}`} data-sec="hero">
+          {fig && <div className="hero-fig"><BodyOutline view={fig.view} sets={fig.sets} body="#B24C05" rest="#B24C05" lit="#FFFFFF"/></div>}
           <div className="lab">Up next</div>
           <h1 className={`today-title${String(current).length > 16 ? ' long' : ''}`}>{current}</h1>
           <p className="meta">{list.length} exercises, {lastOf ? `last done ${fmtAgo(lastOf)}` : 'not done yet'}</p>
@@ -3254,6 +4044,7 @@ function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, acti
       {warmFor && !gap && (
         <WarmUpButton names={warmFor.names} label={`Warm up for ${warmFor.day}`} onOpen={() => { setWarmOpen(true); window.scrollTo(0, 0); }}/>
       )}
+      {!gap && <div className="pair"><WaterTile/><HabitsTile/></div>}
       {switching && (
         <Sheet onClose={() => setSwitching(false)} label="Pick today’s session">
           <div className="sheet-title">What are you training today?</div>
@@ -3279,6 +4070,8 @@ function HomeView({ sessions, bodyEntries, plan, prog, progHistory, pauses, acti
       )}
       {showWeekSum && !gap && <WeekSummaryCard sessions={sessions} onClose={() => { localStorage.setItem(WEEK_SEEN_KEY, lastWeekKey); setWeekSeen(lastWeekKey); }}/>}
       {showRun && !gap && weekSec}
+      {!gap && (active || sessions.length > 0) && <section className="sec" data-sec="strength goals"><LiftGoals sessions={sessions} library={library}/></section>}
+      {sessions.length > 0 && !gap && <Dashboard sessions={sessions} library={library} streakWeeks={streak.weeks}/>}
       {upNext && list.length > 0 && (
         <section className="sec" data-sec="in this session">
           <h2 className="sec-h">In this session</h2>
@@ -3394,6 +4187,168 @@ function DayCard({ n, list, sessions, isDone, isNext, log, restSecs, onStart, on
   );
 }
 
+// ─────────────────────────────────────────
+// Shared by Train, Body, Progress and Plan: the one-line summary, muscle bars, month calendar, daily numbers, year in review
+// ─────────────────────────────────────────
+function Headline({ main, rest }) { return <p className="headline">{main} <span>{rest}</span></p>; }
+
+function MuscleBars({ sets, unit = 'sets' }) {
+  const list = MAP_MUSCLES.filter(m => sets[m]).sort((a, b) => sets[b] - sets[a]), max = Math.max(10, ...list.map(m => sets[m]));
+  return <div className="musbars">{list.map(m => <div key={m} className="musbar"><span>{m}</span><b><u style={{ width: `${Math.max(3, Math.round(sets[m] / max * 100))}%` }}/></b><em className="num" aria-label={`${fmtNum(Math.round(sets[m] * 2) / 2)} ${unit}`}>{fmtNum(Math.round(sets[m] * 2) / 2)}</em></div>)}</div>;
+}
+
+function MonthCalendar({ sessions, onOpen }) {
+  const [ym, setYm] = useState(() => ymOf(todayISO())), [day, setDay] = useState(null);
+  const now = ymOf(todayISO()), [y, m] = ym.split('-').map(Number);
+  const by = {}; sessions.forEach(s => { if (ymOf(s.date) === ym) (by[s.date] = by[s.date] || []).push(s); });
+  const lead = (new Date(y, m - 1, 1).getDay() + 6) % 7, n = new Date(y, m, 0).getDate(), count = Object.keys(by).length;
+  const go = d => { haptic(); setYm(ymAdd(ym, d)); setDay(null); };
+  return (
+    <div className="card mcal">
+      <div className="mcal-h"><h2 className="sec-h">{ymName(ym)} {y}</h2><span className="num">{count} {count === 1 ? 'day' : 'days'}</span>
+        <button className="icon-btn" onClick={() => go(-1)} aria-label="Month before"><IconLeft/></button><button className="icon-btn" disabled={ym >= now} onClick={() => go(1)} aria-label="Month after"><IconRight/></button></div>
+      <div className="mcal-g">
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <small key={'d' + i}>{d}</small>)}
+        {Array.from({ length: lead }, (_, i) => <span key={'l' + i}/>)}
+        {Array.from({ length: n }, (_, i) => {
+          const d = `${ym}-${String(i + 1).padStart(2, '0')}`, hit = by[d], cls = `${d === todayISO() ? ' today' : ''}${day === d ? ' sel' : ''}`;
+          return hit ? <button key={d} className={`on${cls}`} aria-label={`${fmtShort(d)}: ${hit.map(s => s.day).join(', ')}`} onClick={() => { haptic(); setDay(day === d ? null : d); }}>{i + 1}</button> : <span key={d} className={cls}>{i + 1}</span>;
+        })}
+      </div>
+      {day && by[day] && by[day].map(s => <button key={s.id} className="recent-row" onClick={() => onOpen(s)}><span><b>{s.day}</b><small>{fmtShort(s.date)}</small></span><span className="faint num">{sessionTotals(s).sets} sets</span></button>)}
+      {!day && count > 0 && <p className="meta">Tap an orange day to see what you did.</p>}
+    </div>
+  );
+}
+
+// ── Protein and sleep: one number a day, typed in by hand ──
+function WeekBars({ days, goal, fmt, colour }) {
+  const list = Array.from({ length: 7 }, (_, i) => localISO(addDays(new Date(), i - 6))), max = Math.max(goal, ...list.map(d => days[d] || 0));
+  return (
+    <div className="wbars" role="img" aria-label={list.map(d => `${fmtShort(d)}: ${days[d] ? fmt(days[d]) : 'nothing'}`).join(', ')}>
+      <u style={{ bottom: `${Math.round(goal / max * 64) + 22}px` }}/>
+      {list.map(d => <span key={d}><i style={{ height: days[d] ? Math.max(4, Math.round(days[d] / max * 64)) : 3, background: days[d] >= goal ? colour : undefined }}/><small>{new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'narrow' })}</small></span>)}
+    </div>
+  );
+}
+function ProteinCard({ weight }) {
+  useNow(60000);
+  const hint = weight ? Math.round(weight * 1.6 / 5) * 5 : 120;
+  const [p, setP] = useState(() => ({ goal: null, days: {}, ...readJSON(PROTEIN_KEY, {}) })), [edit, setEdit] = useState(false);
+  const today = todayISO(), g = p.days[today] || 0, goal = p.goal || hint;
+  const save = n => { if (writeJSON(PROTEIN_KEY, n)) setP(n); };
+  const add = d => { haptic(g < goal && g + d >= goal ? 'success' : 'light'); save({ ...p, days: keepDays({ ...p.days, [today]: Math.max(0, g + d) }) }); };
+  return (
+    <div className="card">
+      <div className="sec-top"><h2 className="sec-h">Protein today</h2><button className="add-goal num" onClick={() => { haptic(); setEdit(true); }}>Goal {goal} g</button></div>
+      <p className="dn-v"><b className="n">{g}</b> g <span>{g >= goal ? 'Goal reached' : `${goal - g} g to go`}</span></p>
+      <WeekBars days={p.days} goal={goal} fmt={v => `${v} g`} colour="var(--now)"/>
+      <div className="dn-b"><button className="btn btn-secondary" disabled={!g} onClick={() => add(-10)} aria-label="Take off 10 g">−10</button>{[10, 25, 40].map(v => <button key={v} className="btn btn-secondary" onClick={() => add(v)} aria-label={`Add ${v} g`}>+{v}</button>)}</div>
+      {edit && (
+        <Sheet onClose={() => setEdit(false)} label="Protein goal">
+          <div className="sheet-title">Protein a day</div><div className="sheet-sub">{weight ? `About ${hint} g is a common target at ${fmtNum(weight)} kg (1.6 g per kg).` : 'Log your weight and this will suggest a number.'}</div>
+          <Stepper value={goal} min={10} label="Protein goal in grams" suffix=" g" onChange={v => save({ ...p, goal: Math.max(10, v > goal ? goal + 5 : goal - 5) })}/>
+          <button className="btn btn-primary" style={{ marginTop: 16, flexShrink: 0 }} onClick={() => { haptic(); setEdit(false); }}>Done</button>
+        </Sheet>
+      )}
+    </div>
+  );
+}
+const SLEEP_GOAL = 8, SLEEP_HOURS = [5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
+function SleepCard() {
+  useNow(60000);
+  const [z, setZ] = useState(() => ({ days: {}, ...readJSON(SLEEP_KEY, {}) }));
+  const today = todayISO(), h = z.days[today], week = Array.from({ length: 7 }, (_, i) => z.days[localISO(addDays(new Date(), i - 6))]).filter(Boolean);
+  const pick = v => { haptic(); const days = { ...z.days }; if (h === v) delete days[today]; else days[today] = v; const n = { ...z, days: keepDays(days) }; if (writeJSON(SLEEP_KEY, n)) setZ(n); };
+  return (
+    <div className="card">
+      <div className="sec-top"><h2 className="sec-h">Sleep last night</h2>{week.length > 1 && <span className="sec-side num">{fmtNum(week.reduce((a, b) => a + b, 0) / week.length)} h average</span>}</div>
+      <WeekBars days={z.days} goal={SLEEP_GOAL} fmt={v => `${v} hours`} colour="var(--ring-c)"/>
+      <div className="chips wrap" role="radiogroup" aria-label="Hours slept">{SLEEP_HOURS.map(v => <button key={v} role="radio" aria-checked={h === v} className={`chip${h === v ? ' on' : ''}`} onClick={() => pick(v)}>{v} h</button>)}</div>
+    </div>
+  );
+}
+// The week's average against the week before: steadier than one weigh-in.
+function weightHeadline(entries) {
+  const avg = (a, b) => { const from = localISO(addDays(new Date(), -a)), to = localISO(addDays(new Date(), -b)), l = entries.filter(e => e.date >= from && e.date <= to); return l.length ? l.reduce((n, e) => n + Number(e.weight), 0) / l.length : null; };
+  const now = avg(6, 0), was = avg(13, 7);
+  if (now === null) return null;
+  const d = was === null ? null : Math.round((now - was) * 10) / 10;
+  return { main: `${fmtNum(now)} kg average.`, rest: d === null ? 'From the last 7 days.' : d === 0 ? 'Same as the week before.' : `${d < 0 ? 'Down' : 'Up'} ${fmtNum(Math.abs(d))} kg on the week before.` };
+}
+function BeforeAfter({ left, right }) {
+  const [v, setV] = useState(50);
+  return (
+    <div className="ba">
+      <img src={right.dataUrl} alt={`Progress photo ${fmtShort(right.date)}`}/><img src={left.dataUrl} alt={`Progress photo ${fmtShort(left.date)}`} style={{ clipPath: `inset(0 ${100 - v}% 0 0)` }}/>
+      <u style={{ left: `${v}%` }}/><span>{fmtShort(left.date)}</span><span>{fmtShort(right.date)}</span>
+      <input type="range" min="0" max="100" value={v} onChange={e => setV(Number(e.target.value))} aria-label="Slide between the two photos"/>
+    </div>
+  );
+}
+
+// ── Estimated max: the most you could probably lift once, from weight and reps (Epley), sets of 12 or fewer ──
+function topLifts(sessions, n = 5) {
+  const map = new Map();
+  sortSessions(sessions).forEach(s => s.exercises.forEach(ex => {
+    if (isTimed(ex.exercise) || isCardio(ex.exercise)) return;
+    let best = 0;
+    ex.sets.forEach(st => { const w = parseWeight(st.weight), r = parseInt(st.reps); if (w > 0 && r >= 1 && r <= 12) best = Math.max(best, r === 1 ? w : w * (1 + r / 30)); });
+    if (!best) return;
+    const id = canonId(ex.exercise), c = map.get(id) || { id, name: ex.exercise, pts: [] };
+    c.name = ex.exercise; c.pts.push(best); map.set(id, c);
+  }));
+  return [...map.values()].sort((a, b) => b.pts.length - a.pts.length || Math.max(...b.pts) - Math.max(...a.pts)).slice(0, n);
+}
+function Spark({ pts }) {
+  const l = pts.slice(-12), lo = Math.min(...l), hi = Math.max(...l), at = (v, i) => [4 + i * 82 / Math.max(1, l.length - 1), hi === lo ? 14 : 24 - (v - lo) / (hi - lo) * 20];
+  const end = at(l[l.length - 1], l.length - 1);
+  return <svg className="spark" viewBox="0 0 90 28" aria-hidden="true">{l.length > 1 && <polyline points={l.map((v, i) => at(v, i).join(',')).join(' ')} fill="none" stroke="var(--t2)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"/>}<circle cx={end[0]} cy={end[1]} r="3.5" fill="var(--now)"/></svg>;
+}
+function TopLifts({ sessions, onPick }) {
+  const list = useMemo(() => topLifts(sessions), [sessions]);
+  if (!list.length) return null;
+  return (
+    <div className="card">
+      <div className="sec-top"><h2 className="sec-h">Estimated max</h2><span className="sec-side">one rep</span></div>
+      {list.map(l => { const v = l.pts[l.pts.length - 1], d = Math.round(v - l.pts[0]);
+        return <button key={l.id} className="tl" onClick={() => { haptic(); onPick(l.name); }}><span><b>{l.name.replace(/\s*\(.*\)\s*$/, '')}</b><small className="num">{l.pts.length < 2 ? 'First time logged' : d ? `${d > 0 ? '+' : '−'}${Math.abs(d)} kg since you started` : 'Same as when you started'}</small></span><Spark pts={l.pts}/><em className="n">{Math.round(v)}<small> kg</small></em></button>; })}
+      <p className="faint dash-note">Worked out from your last session of each. A guide, not a number to test without a spotter.</p>
+    </div>
+  );
+}
+
+function yearStats(sessions, year) {
+  const list = sessions.filter(s => s.date.startsWith(`${year}-`) && hasLoggedSet(s)), days = {}, weeks = {}, lifts = {}, months = Array(12).fill(0); let volume = 0;
+  list.forEach(s => { const t = sessionTotals(s); volume += t.volume; days[s.date] = (days[s.date] || 0) + t.sets; months[Number(s.date.slice(5, 7)) - 1]++; const w = weekKeyOf(s.date); weeks[w] = (weeks[w] || 0) + 1;
+    new Set(s.exercises.filter(e => e.sets.some(x => x.done || setHasData(x, isTimed(e.exercise)))).map(e => e.exercise.replace(/\s*\(.*\)\s*$/, ''))).forEach(n => { lifts[n] = (lifts[n] || 0) + 1; }); });
+  const top = Object.entries(lifts).sort((a, b) => b[1] - a[1])[0], big = Object.entries(weeks).sort((a, b) => b[1] - a[1])[0];
+  return { n: list.length, days, months, volume, top, big };
+}
+function YearSheet({ sessions, onClose }) {
+  const years = [...new Set(sessions.filter(hasLoggedSet).map(s => s.date.slice(0, 4)))].sort().slice(-3), [year, setYear] = useState(years[years.length - 1]);
+  const y = useMemo(() => yearStats(sessions, year), [sessions, year]), max = Math.max(1, ...y.months), start = getWeekStart(new Date(Number(year), 0, 1, 12)), nDays = Object.keys(y.days).length;
+  return (
+    <Sheet onClose={onClose} tall label="Year in review">
+      <div className="sheet-title">{year} in review</div>
+      <div className="sheet-scroll yr">
+        <Headline main={`${y.n} ${y.n === 1 ? 'session' : 'sessions'}.`} rest={`${nDays} ${nDays === 1 ? 'day' : 'days'} trained.`}/>
+        {years.length > 1 && <div className="segmented">{years.map(v => <button key={v} className={v === year ? 'on' : ''} onClick={() => { haptic(); setYear(v); }}>{v}</button>)}</div>}
+        <h3>Every day you trained</h3>
+        <div className="yr-g" role="img" aria-label={`Trained on ${nDays} days in ${year}`}>{Array.from({ length: 53 * 7 }, (_, i) => { const d = localISO(addDays(start, i)), n = y.days[d]; return <i key={d} style={!d.startsWith(year) ? { visibility: 'hidden' } : n === undefined ? undefined : { background: 'var(--now)', opacity: n >= 15 ? 1 : n >= 8 ? .8 : .6 }}/>; })}</div>
+        <h3>Sessions by month</h3>
+        <div className="yr-m" role="img" aria-label={y.months.map((n, i) => `${ymName(`${year}-${String(i + 1).padStart(2, '0')}`)}: ${n}`).join(', ')}>{y.months.map((n, i) => <span key={i}><small className="num">{n || ''}</small><i style={{ height: n ? Math.max(6, Math.round(n / max * 80)) : 3 }} className={n === max ? 'top' : ''}/><small>{'JFMAMJJASOND'[i]}</small></span>)}</div>
+        <h3>Highlights</h3>
+        <div className="yr-h"><div><b className="n">{kgShort(y.volume)} kg</b><span>lifted in total</span></div>{y.big && <div><b className="n">{y.big[1]} {y.big[1] === 1 ? 'session' : 'sessions'}</b><span>best week, from {fmtAxisDate(y.big[0])}</span></div>}{y.top && <div><b>{y.top[0]}</b><span>your most logged exercise, {y.top[1]} times</span></div>}</div>
+      </div>
+    </Sheet>
+  );
+}
+function progressHeadline(sessions) {
+  const from = localISO(addDays(new Date(), -27)), list = sessions.filter(s => s.date >= from && hasLoggedSet(s)), b = list.reduce((n, s) => n + sessionBests(s, sessions).length, 0);
+  return { main: `${list.length} ${list.length === 1 ? 'session' : 'sessions'} in 4 weeks.`, rest: b ? `${b} new ${b === 1 ? 'best' : 'bests'}.` : list.length ? 'Keep stacking them.' : 'A short one still counts.' };
+}
+
 function TrainView({ plan, sessions, prog, progHistory, bodyEntries, planImportDate, session, appPrefs, onResume, onStartSession, onOpenSession, onOpenPlan, onEditSession, onProgAction }) {
   const [menu, setMenu] = useState(false);
   const total = getTotalProgrammeWeeks(plan);
@@ -3438,14 +4393,14 @@ function TrainView({ plan, sessions, prog, progHistory, bodyEntries, planImportD
           {!session && <button className="btn btn-primary now" onClick={() => onStartSession(null)} style={{ marginBottom: 8 }}>Start an empty session</button>}
           <button className="btn btn-secondary" onClick={() => onOpenPlan('import')}>Import a plan</button>
         </div>
-        <Recent/><Past/>
+        {sessions.length > 0 && <MonthCalendar sessions={sessions} onOpen={onOpenSession}/>}<Recent/><Past/>
       </div>
     );
   }
   if (prog.week > total) {
     return (<>
       <ProgrammeCompleteView plan={plan} sessions={sessions} bodyEntries={bodyEntries} planImportDate={planImportDate} prog={prog} onOpenPlan={onOpenPlan} onProgAction={onProgAction}/>
-      <Recent/><Past/>
+      {sessions.length > 0 && <MonthCalendar sessions={sessions} onOpen={onOpenSession}/>}<Recent/><Past/>
     </>);
   }
 
@@ -3493,7 +4448,7 @@ function TrainView({ plan, sessions, prog, progHistory, bodyEntries, planImportD
       })()}
 
       <button className="link-btn" onClick={() => onStartSession(null)}>+ Start an extra session</button>
-      <Recent/><Past/>
+      {sessions.length > 0 && <MonthCalendar sessions={sessions} onOpen={onOpenSession}/>}<Recent/><Past/>
 
       {menu && (
         <Sheet onClose={() => setMenu(false)} label="Programme options">
@@ -4741,8 +5696,8 @@ function figureBox(def) {
   return [cx - size / 2, y1 + 6 - size, size, size];
 }
 
-// Draws one exercise figure and plays it on a loop (still, for reduced motion).
-function ExerciseFigure({ name, size = 240 }) {
+// The simple drawing: used when the phone can't show the 3D figure.
+function FlatFigure({ name, size = 240 }) {
   const def = useMemo(() => figureFor(name), [name]);
   const box = useMemo(() => def ? figureBox(def) : null, [def]);
   const [t, setT] = useState(def && def.hold ? 0.5 : 0.5);
@@ -4768,6 +5723,70 @@ function ExerciseFigure({ name, size = 240 }) {
   );
 }
 
+// The 3D figure (vendor/figure3d.js and vendor/body3d.js) loads the first time one is needed.
+let figure3d = null;
+function loadFigure3D() {
+  const add = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); });
+  if (!figure3d) figure3d = (window.WebGL2RenderingContext ? add('vendor/body3d.js').then(() => add('vendor/figure3d.js')).then(() => window.RepsFigure.ok()) : Promise.resolve(false)).catch(() => { figure3d = null; return false; });
+  return figure3d;
+}
+const FIG_VIEWS = [['film', 'Auto'], ['front', 'Front'], ['side', 'Side'], ['back', 'Back']];
+
+// One exercise as a moving 3D body. Small: just the picture. Large: what to do now, when to breathe, and the camera.
+function ExerciseFigure({ name, size }) {
+  const def = useMemo(() => { const d = figureFor(name); return d && { ...d, name: canonId(name) }; }, [name]);
+  const cv = useRef(), box = useRef(), fig = useRef(null), say = useRef(), air = useRef(), bar = useRef(), drag = useRef(null);
+  const still = REDUCED();
+  const [mode, setMode] = useState('wait');           // wait | 3d | flat
+  const [turned, setTurned] = useState(false), [view, setView] = useState('film'), [slow, setSlow] = useState(false), [play, setPlay] = useState(!still);
+  useEffect(() => { let on = true; loadFigure3D().then(ok => { if (on) setMode(ok ? '3d' : 'flat'); }); return () => { on = false; }; }, []);
+  useEffect(() => {
+    if (mode !== '3d' || !def) return;
+    const c = cv.current, R3 = window.RepsFigure, words = R3.words(def), fit = () => { const d = Math.min(2, window.devicePixelRatio || 1), r = box.current.getBoundingClientRect(); return [Math.round(box.current.clientWidth * d) || 96, Math.round(box.current.clientHeight * d) || 96, d]; };
+    const [w, h, dpr] = fit(); c.width = w; c.height = h;
+    let was = '';
+    const onPhase = size ? null : r => {
+      if (bar.current) bar.current.style.transform = `scaleX(${r.k.toFixed(3)})`;
+      const s = def.hold || r.half === 3 ? ['Hold', 'Keep breathing'] : r.half === 2 ? ['Keep moving', 'Breathe steadily'] : words && words[0] === words[1] ? [words[0], 'Breathe steadily'] : words ? [words[r.half], r.half ? 'Breathe in' : 'Breathe out'] : ['', ''];
+      if (s[0] + s[1] === was) return; was = s[0] + s[1];
+      if (say.current) { say.current.textContent = s[0]; air.current.textContent = s[1]; say.current.parentNode.classList.toggle('work', r.half === 0); }
+    };
+    let f; try { f = R3.mount(c, def, { small: !!size, labels: !size, dpr, speed: still ? 0 : 1, still: false, at: still ? 0.8 : 0, onPhase }); } catch (e) { f = null; }
+    if (!f) { setMode('flat'); return; }
+    fig.current = f;
+    const ro = !size && window.ResizeObserver ? new ResizeObserver(() => f.resize(...fit())) : null; if (ro) ro.observe(box.current);
+    return () => { if (ro) ro.disconnect(); f.stop(); fig.current = null; };
+  }, [mode, def]);
+  useEffect(() => { if (fig.current && !size) fig.current.setSpeed(play ? (slow ? 0.35 : 1) : 0); }, [play, slow]);
+  if (!def) return null;
+  if (mode === 'flat') return size ? <FlatFigure name={name} size={size}/> : <div className="fig-flat"><FlatFigure name={name}/></div>;
+  const canvas = <canvas ref={cv} role="img" aria-label={`${name}: moving 3D figure`}/>;
+  if (size) return <span ref={box} className="fig3d-s">{canvas}</span>;
+  const down = e => { drag.current = [e.clientX, e.clientY]; e.currentTarget.setPointerCapture?.(e.pointerId); };
+  const move = e => { const d = drag.current; if (!d || !fig.current) return; fig.current.turn((d[0] - e.clientX) * 0.5, e.pointerType === 'mouse' ? (e.clientY - d[1]) * 0.3 : 0); drag.current = [e.clientX, e.clientY]; if (!turned) setTurned(true); };
+  const end = () => { drag.current = null; };
+  return (
+    <div className="fig3d">
+      <div ref={box} className="fig3d-pic" onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
+        {canvas}
+        {mode === 'wait' && <span className="fig3d-wait">Loading…</span>}
+        {mode === '3d' && !turned && <span className="fig3d-hint">Drag to turn</span>}
+        <div className="fig3d-say" aria-hidden="true"><b ref={say}></b><span ref={air}></span></div>
+        <div className="fig3d-bar" aria-hidden="true"><i ref={bar}></i></div>
+      </div>
+      <div className="fig3d-ctl">
+        <div className="fig3d-views" role="group" aria-label="Camera">
+          {FIG_VIEWS.map(([v, l]) => <button key={v} aria-pressed={view === v} className={view === v ? 'on' : ''} onClick={() => { setView(v); fig.current && fig.current.setView(v); }}>{l}</button>)}
+        </div>
+        <button className={slow ? 'on' : ''} aria-pressed={slow} onClick={() => { setSlow(!slow); setPlay(true); }}>Slow</button>
+        <button aria-label={play ? 'Pause' : 'Play'} onClick={() => setPlay(!play)}>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">{play ? <path d="M4 3h3.4v12H4zM10.6 3H14v12h-3.4z"/> : <path d="M5 2.6v12.8L15.4 9z"/>}</svg>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function HowToSheet({ name, onClose }) {
   const def = figureFor(name);
   const title = String(name).replace(/\s*\(.*\)\s*$/, '');
@@ -4776,7 +5795,7 @@ function HowToSheet({ name, onClose }) {
     <Sheet onClose={onClose} label={`How to do ${title}`} tall>
       <div className="sheet-title">{title}</div>
       <div className="sheet-scroll">
-        <div className="howto-fig"><ExerciseFigure name={name}/></div>
+        <ExerciseFigure name={name}/>
         <div className="coach-lab">Works</div>
         <div className="howto-muscles">
           {def.muscles.map(m => <span key={m} className="mus main">{m}</span>)}
@@ -5029,6 +6048,25 @@ function WarmUpPage({ day, names, library, sessions, planList, onHowTo, onDone, 
   );
 }
 
+// ── Type a set: "bench 60 x 8", or just "60 x 8" for the exercise you're on ──
+function parseTypedSet(text) {
+  const m = String(text).trim().match(/^(.*?)\s*(\d+(?:[.,]\d+)?)\s*(?:kgs?)?\s*(?:x|×|\*)\s*(\d+)\s*(?:reps?)?$/i);
+  return m ? { name: m[1].trim(), weight: fmtNum(parseFloat(m[2].replace(',', '.'))), reps: String(parseInt(m[3], 10)) } : null;
+}
+function findTyped(exs, name) {
+  const words = s => String(s).toLowerCase().replace(/\(.*?\)/g, ' ').split(/[^a-z0-9]+/).filter(Boolean), q = words(name);
+  const hits = exs.map((e, i) => ({ e, i })).filter(({ e }) => { const w = words(e.exercise); return q.length && q.every(t => w.some(x => x.startsWith(t) || singular(t) === singular(x))); });
+  return (hits.find(({ e }) => e.sets.some(s => !s.done)) || hits[0] || { i: -1 }).i;
+}
+function QuickLog({ onLog }) {
+  const [text, setText] = useState(''), [err, setErr] = useState('');
+  return (
+    <form className="quick" onSubmit={e => { e.preventDefault(); const r = onLog(text); setErr(r || ''); if (!r) setText(''); }}>
+      <div className="add-line"><input className="field" aria-label="Type a set" placeholder="Type a set: squat 60 x 8" value={text} onChange={e => { setText(e.target.value); setErr(''); }} autoCorrect="off" autoCapitalize="none" enterKeyHint="done"/><button className="btn btn-secondary" disabled={!text.trim()}>Log</button></div>
+      {err && <p className="quick-err" role="alert">{err}</p>}
+    </form>
+  );
+}
 function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, onBar, onChange, onSave, onDiscard, onBack, onCreateExercise, onSetRest, onPlanSwap, toast, onVitals }) {
   const [picker,   setPicker]   = useState(null);   // { mode: 'add' } | { mode: 'swap', idx }
   const [menu,     setMenu]     = useState(false);  // session options
@@ -5048,7 +6086,7 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
   const now = useNow(1000);
 
   const exs      = session.exercises;
-  const isToday  = session.date === todayISO();
+  const isToday  = sessionLive(session);
   const ease     = !!session.eased;
   const planList = weekPlan[session.day] || [];
   const allDoneOf = e => e.sets.length > 0 && e.sets.every(s => s.done);
@@ -5086,6 +6124,26 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
     setFocus(null); setGlow(i);
     setOpenOverride(o => { const n = { ...o }; delete n[i]; return n; });
     setTimeout(() => setGlow(g => g === i ? null : g), isBest ? 1700 : 520);
+  }
+  // Logs a typed set the way a tap on the tick does. Returns what went wrong, or nothing.
+  function logTyped(text) {
+    const t = parseTypedSet(text);
+    if (!t) return 'Type a weight in kg and reps, like squat 60 x 8.';
+    const i = t.name ? findTyped(exs, t.name) : lit ? lit.ex : -1;
+    if (i < 0) return t.name ? `“${t.name}” isn’t in this session. Add the exercise first.` : 'Say which exercise, like squat 60 x 8.';
+    const ex = exs[i];
+    if (isTimed(ex.exercise)) return 'That one is timed. Log it on its card.';
+    const due = dueIn(i), j = due >= 0 ? due : ex.sets.length;
+    const filled = { ...(ex.sets[j] || {}), weight: t.weight, reps: t.reps, done: true, at: Date.now() };
+    const sets = due >= 0 ? ex.sets.map((x, k) => k === j ? filled : x) : [...ex.sets, filled];
+    const after = bestInExercise({ ...ex, sets }, bestSetFor(sessions, ex.exercise, session.id), true), isBest = !!after && after.j === j;
+    const finishes = sets.every(x => x.done), all = finishes && exs.every((e, k) => k === i || allDoneOf(e));
+    haptic(isBest ? 'success' : 'light');
+    onChange(s => ({ ...s, exercises: s.exercises.map((e, k) => k === i ? { ...e, sets } : e), restEndsAt: all ? s.restEndsAt : Date.now() + appPrefs.restSecs * 1000 }));
+    const name = ex.exercise.replace(/\s*\(.*\)\s*$/, '');
+    ticked(i, j, finishes, isBest, sets.findIndex(x => !x.done), isBest ? { name, set: fmtSetLong(filled, false), gain: gainWords(after.gain) } : null);
+    toast(`${name}, set ${j + 1}: ${t.weight} kg x ${t.reps}`);
+    return '';
   }
   function jumpTo(i) {
     haptic();
@@ -5143,6 +6201,7 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
     <div className="view-enter session">
       <div className="session-top">
         <button className="back-btn" onClick={onBack}><IconLeft/> Train</button>
+        {isToday && <WorkoutMoon/>}
         {isToday && <RestTimer restSecs={appPrefs.restSecs}
           onStart={() => onChange(s => ({ ...s, restEndsAt: Date.now() + appPrefs.restSecs * 1000 }))}/>}
       </div>
@@ -5172,6 +6231,7 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
       </div>
       {ease && isToday && <div className="ease-note">Easing back in. Suggested weights are about 10% lighter than last time.</div>}
 
+      {isToday && exs.length > 0 && <QuickLog onLog={logTyped}/>}
       {isToday && !warmHidden && exs.length > 0 && !exs.some(e => e.sets.some(st => st.done)) && (
         <WarmUpButton names={exs.map(e => e.exercise)} library={library} onOpen={() => { setWarmOpen(true); window.scrollTo(0, 0); }}/>
       )}
@@ -5440,21 +6500,21 @@ const BODY_SPOTS = {
   back: [['Traps', 60, 47, 15, 6], ['Shoulders', 33, 50, 8, 7], ['Shoulders', 87, 50, 8, 7], ['Back', 48, 76, 10, 18], ['Back', 72, 76, 10, 18], ['Triceps', 27, 75, 5, 10], ['Triceps', 93, 75, 5, 10],
     ['Glutes', 51, 119, 9, 9], ['Glutes', 69, 119, 9, 9], ['Hamstrings', 50, 150, 7, 17], ['Hamstrings', 70, 150, 7, 17], ['Calves', 50, 186, 6, 13], ['Calves', 70, 186, 6, 13]],
 };
-function BodyOutline({ view, sets }) {
+function BodyOutline({ view, sets, body = '#2E2F36', rest = '#45464E', lit = C_ACCENT }) {
   const level = m => Math.min(1, (sets[m === 'Traps' ? 'Traps' : m] || (m === 'Traps' ? (sets.Back || 0) / 2 : 0)) / 10);
   return (
     <svg viewBox="0 0 120 220" className="mm-body" role="img" aria-label={`${view === 'front' ? 'Front' : 'Back'} of the body`}>
-      <g stroke="#2E2F36" strokeLinecap="round" fill="none">
+      <g stroke={body} strokeLinecap="round" fill="none">
         <line x1="36" y1="46" x2="25" y2="98" strokeWidth="13"/><line x1="25" y1="98" x2="21" y2="128" strokeWidth="10"/>
         <line x1="84" y1="46" x2="95" y2="98" strokeWidth="13"/><line x1="95" y1="98" x2="99" y2="128" strokeWidth="10"/>
         <line x1="51" y1="118" x2="49" y2="166" strokeWidth="17"/><line x1="49" y1="166" x2="49" y2="208" strokeWidth="12"/>
         <line x1="69" y1="118" x2="71" y2="166" strokeWidth="17"/><line x1="71" y1="166" x2="71" y2="208" strokeWidth="12"/>
       </g>
-      <path d="M36 42 Q60 36 84 42 L80 100 Q78 112 72 120 L48 120 Q42 112 40 100 Z" fill="#2E2F36"/>
-      <rect x="54" y="28" width="12" height="12" rx="4" fill="#2E2F36"/><circle cx="60" cy="18" r="11" fill="#2E2F36"/>
+      <path d="M36 42 Q60 36 84 42 L80 100 Q78 112 72 120 L48 120 Q42 112 40 100 Z" fill={body}/>
+      <rect x="54" y="28" width="12" height="12" rx="4" fill={body}/><circle cx="60" cy="18" r="11" fill={body}/>
       {BODY_SPOTS[view].map(([m, cx, cy, rx, ry], i) => {
         const l = level(m);
-        return <ellipse key={i} cx={cx} cy={cy} rx={rx} ry={ry} fill={l > 0 ? C_ACCENT : '#45464E'} opacity={l > 0 ? 0.25 + 0.75 * l : 1}/>;
+        return <ellipse key={i} cx={cx} cy={cy} rx={rx} ry={ry} fill={l > 0 ? lit : rest} opacity={l > 0 ? 0.25 + 0.75 * l : 1}/>;
       })}
     </svg>
   );
@@ -5462,15 +6522,21 @@ function BodyOutline({ view, sets }) {
 function MuscleMap({ sessions, library }) {
   const [weeksBack, setWeeksBack] = useState(0);
   const ws = addDays(getWeekStart(new Date()), -7 * weeksBack);
-  const sets = useMemo(() => muscleSets(sessions, library, ws), [sessions, library, weeksBack]);
+  const sets = useMemo(() => {
+    if (weeksBack !== 4) return muscleSets(sessions, library, ws);
+    const sum = {};   // the four whole weeks before this one, as an average week
+    [1, 2, 3, 4].forEach(k => Object.entries(muscleSets(sessions, library, addDays(getWeekStart(new Date()), -7 * k))).forEach(([m, n]) => { sum[m] = (sum[m] || 0) + n / 4; }));
+    return sum;
+  }, [sessions, library, weeksBack]);
   const missing = MAP_MUSCLES.filter(m => !sets[m]);
   const top = MAP_MUSCLES.filter(m => sets[m]).sort((a, b) => sets[b] - sets[a]);
   return (
     <section className="card muscle-map" aria-label="Muscles trained">
       <div className="ws-top"><div className="label">Muscles trained</div>
-        <div className="segmented sm"><button className={weeksBack === 0 ? 'on' : ''} onClick={() => setWeeksBack(0)}>This week</button><button className={weeksBack === 1 ? 'on' : ''} onClick={() => setWeeksBack(1)}>Last week</button></div></div>
+        <div className="segmented sm"><button className={weeksBack === 0 ? 'on' : ''} onClick={() => setWeeksBack(0)}>This week</button><button className={weeksBack === 1 ? 'on' : ''} onClick={() => setWeeksBack(1)}>Last week</button><button className={weeksBack === 4 ? 'on' : ''} onClick={() => setWeeksBack(4)}>4 weeks</button></div></div>
       <div className="mm-pair"><div><BodyOutline view="front" sets={sets}/><span className="faint">Front</span></div><div><BodyOutline view="back" sets={sets}/><span className="faint">Back</span></div></div>
-      {top.length > 0 && <p className="meta mm-list">{top.map(m => `${m} ${fmtNum(Math.round(sets[m] * 2) / 2)}`).join(' · ')} sets</p>}
+      {top.length > 0 && <MuscleBars sets={sets}/>}
+      {weeksBack === 4 && top.length > 0 && <p className="meta">Average sets a week over the last four full weeks.</p>}
       <p className="meta">{!top.length ? 'Nothing logged yet. Finish a session and the muscles you worked light up.' : missing.length ? `Not trained: ${missing.join(', ')}.` : 'Every muscle group got some work.'} Brighter means more sets; about 10 a week is plenty for one muscle.</p>
     </section>
   );
@@ -5482,6 +6548,7 @@ function ProgressView({ sessions, library, lastMonth, onOpenReport }) {
   const [exercise,  setExercise]  = useState(defaultEx);
   const [graphType, setGraphType] = useState('weight');
   const [picking,   setPicking]   = useState(false);
+  const [yearOpen,  setYearOpen]  = useState(false);
 
   if (!index.length) {
     return (
@@ -5509,6 +6576,10 @@ function ProgressView({ sessions, library, lastMonth, onOpenReport }) {
   return (
     <div className="view-enter progress">
       <div className="page-title">Progress</div>
+      <Headline {...progressHeadline(sessions)}/>
+      <button className="row report yr-btn" onClick={() => { haptic(); setYearOpen(true); }}><span>Year in review</span><IconRight size={16}/></button>
+      {yearOpen && <YearSheet sessions={sessions} onClose={() => setYearOpen(false)}/>}
+      <TopLifts sessions={sessions} onPick={n => { setExercise(n); setGraphType('weight'); document.querySelector('.picker-btn')?.scrollIntoView({ behavior: REDUCED() ? 'auto' : 'smooth' }); }}/>
       <button className="picker-btn" onClick={() => setPicking(true)}><span>{exercise || 'Pick an exercise'}</span><IconDown/></button>
 
       {exercise && (
@@ -5549,6 +6620,7 @@ function ProgressView({ sessions, library, lastMonth, onOpenReport }) {
       )}
 
       <MuscleMap sessions={sessions} library={library}/>
+      <div className="prog-dash"><CalendarTile sessions={sessions}/><VolumeTile sessions={sessions}/></div>
       {anyRun && <RunGoalCard sessions={sessions}/>}
 
       {pbs.length > 0 && (
@@ -5590,7 +6662,7 @@ function MonthView({ ym, sessions, streakOpts, onBack }) {
         <h1><b className="n"><Roll value={String(r.sessions)}/></b><span>session{r.sessions === 1 ? '' : 's'}</span></h1>
         <p className="meta">{ymName(r.months[2].ym)}: {said(r.months[2].n)}. {ymName(r.months[1].ym)}: {said(r.months[1].n)}.</p>
       </section>
-      <div className="mbars" role="img" aria-label={r.months.map(m => `${ymName(m.ym)} ${m.n}`).join(', ')}>
+      <div className="musbars" role="img" aria-label={r.months.map(m => `${ymName(m.ym)} ${m.n}`).join(', ')}>
         {r.months.map(m => (
           <div key={m.ym} className={m.ym === ym ? 'on' : ''}><i style={{ height: m.n ? 14 + 84 * m.n / max : 3 }}/><b className="n">{m.n}</b><span>{ymName(m.ym, 'short')}</span></div>
         ))}
@@ -5707,10 +6779,7 @@ function PhotoCard({ photos, prefs, onToggle, onUpload, onDelete }) {
               <span className="muted" style={{ fontSize: 14 }}>{compare ? (selected.length === 2 ? 'Comparing' : 'Tap two photos') : 'First and latest'}</span>
               <button className="link-btn" style={{ padding: 0 }} onClick={() => { setCompare(!compare); setSelected(compare ? [] : [sorted[0].id, sorted[sorted.length - 1].id]); }}>{compare ? 'Done' : 'Compare'}</button>
             </div>
-            {left && right && <div className="compare" style={{ marginBottom: 12 }}>
-              <div><img src={left.dataUrl} alt={`Progress photo ${fmtShort(left.date)}`}/><p>{fmtShort(left.date)}</p></div>
-              <div><img src={right.dataUrl} alt={`Progress photo ${fmtShort(right.date)}`}/><p>{fmtShort(right.date)}</p></div>
-            </div>}
+            {left && right && <BeforeAfter key={left.id + right.id} left={left} right={right}/>}
           </>
         )}
         {!sorted.length && <p className="muted" style={{ fontSize: 15, marginBottom: 12 }}>Add a photo now and you’ll have something to compare against in a month.</p>}
@@ -5731,10 +6800,14 @@ function PhotoCard({ photos, prefs, onToggle, onUpload, onDelete }) {
 }
 
 function BodyView(p) {
+  const head = weightHeadline(p.bodyEntries), latest = [...p.bodyEntries].sort((a, b) => a.date.localeCompare(b.date)).pop();
   return (
-    <div className="view-enter">
+    <div className="view-enter body-view">
       <div className="page-title" style={{ marginBottom: 16 }}>Body</div>
+      {head && <Headline {...head}/>}
       <WeightCard entries={p.bodyEntries} onLog={p.onLogWeight}/>
+      <ProteinCard weight={latest && Number(latest.weight)}/>
+      <SleepCard/>
       <BodyGraphCard entries={p.bodyEntries} goals={p.bodyGoals} onAddGoal={p.onAddGoal} onDeleteGoal={p.onDeleteGoal}/>
       <PhotoCard photos={p.photos} prefs={p.bodyPrefs} onToggle={p.onTogglePhotos} onUpload={p.onUploadPhoto} onDelete={p.onDeletePhoto}/>
     </div>
@@ -5976,7 +7049,7 @@ function NamesCard({ sessions, aliases, onMerge, onUnmerge }) {
   );
 }
 
-function BackupCard({ onRestored, cloud, onCloudKey, onCloudRestore }) {
+function BackupCard({ onRestored, cloud, onCloudKey, onCloudNow, onCloudOff }) {
   const [meta, setMeta] = useState(loadBackupMeta);
   const [msg, setMsg] = useState(null);
   const [key, setKey] = useState('');
@@ -6039,10 +7112,10 @@ function BackupCard({ onRestored, cloud, onCloudKey, onCloudRestore }) {
       <div className="label">Backup</div>
       {cloud.available ? (
         cloud.hasKey ? (
-          <p className="note" style={{ marginBottom: 12 }}>Online backup is on. Every change saves automatically. Last saved {when(meta.lastCloud)}.{cloud.error ? ` Last attempt failed: ${cloud.error}` : ''}</p>
+          <p className="note" style={{ marginBottom: 12 }}>Sync is on. Changes here reach your other devices, and theirs come here. Last synced {when(meta.lastCloud)}.{cloud.error ? ` Last try failed: ${cloud.error}.` : ''}</p>
         ) : (
           <div style={{ marginBottom: 12 }}>
-            <p className="note" style={{ marginBottom: 10 }}>Enter the backup passphrase once on this phone and every change saves online.</p>
+            <p className="note" style={{ marginBottom: 10 }}>Type the same passphrase on your phone and laptop, and they keep each other up to date. What’s already on each one is combined, not replaced.</p>
             <div className="field-pair" style={{ marginBottom: 0 }}>
               <div><input className="field" type="password" placeholder="Backup passphrase" value={key} onChange={e => setKey(e.target.value)} autoComplete="off"/></div>
               <div style={{ flex: '0 0 auto' }}><button className="btn btn-primary btn-sm" style={{ height: 52 }} disabled={!key.trim()} onClick={() => onCloudKey(key.trim())}>Turn on</button></div>
@@ -6057,8 +7130,8 @@ function BackupCard({ onRestored, cloud, onCloudKey, onCloudRestore }) {
         <button className="btn btn-secondary btn-sm" onClick={download}>Download backup</button>
         <button className="btn btn-secondary btn-sm" onClick={() => fileRef.current?.click()}>Restore file</button>
       </div>
-      {cloud.available && cloud.hasKey && <button className="link-btn" onClick={onCloudRestore}>Restore from online backup</button>}
-      <p className="faint" data-new style={{ fontSize: 13, marginTop: 10, lineHeight: 1.45 }}>The backup file holds everything, progress photos included. The online backup holds everything except photos.</p>
+      {cloud.available && cloud.hasKey && <div className="sync-row"><button className="link-btn" onClick={() => { haptic(); onCloudNow(); }}>Sync now</button><button className="link-btn" onClick={onCloudOff}>Turn sync off here</button></div>}
+      <p className="faint" data-new style={{ fontSize: 13, marginTop: 10, lineHeight: 1.45 }}>The backup file holds everything, progress photos included. Sync covers everything except photos.</p>
       <div data-new className="swap">
         <button className="link-btn" onClick={() => setSwap(!swap)} aria-expanded={swap}>Before you change the icon</button>
         {swap && (
@@ -6716,7 +7789,7 @@ function PlanView(p) {
         {page === 'import' && <ImportCard plan={plan} prog={prog} onImport={p.onImport}/>}
         {page === 'people' && <PeopleCard profiles={p.profiles} onChange={p.onProfiles}/>}
         {page === 'names'  && <NamesCard sessions={sessions} aliases={p.aliases} onMerge={p.onMerge} onUnmerge={p.onUnmerge}/>}
-        {page === 'backup' && <BackupCard onRestored={p.onRestored} cloud={p.cloud} onCloudKey={p.onCloudKey} onCloudRestore={p.onCloudRestore}/>}
+        {page === 'backup' && <BackupCard onRestored={p.onRestored} cloud={p.cloud} onCloudKey={p.onCloudKey} onCloudNow={p.onCloudNow} onCloudOff={p.onCloudOff}/>}
         {page === 'backup' && <ExportCard person={(p.profiles.list.find(x => x.id === p.profiles.active) || p.profiles.list[0]).name} sessions={sessions} bodyEntries={p.bodyEntries}/>}
         {page === 'blocks' && (
           <>
@@ -6783,6 +7856,9 @@ function PlanView(p) {
           </>
         )}
       </section>
+      {live && (() => { const f = sessionFigure(names.flatMap(x => weekPlan[x] || [])); return f ? (
+        <div className="tile plan-m"><div className="sec-top"><h2 className="sec-h">Sets by muscle</h2><span className="sec-side">planned this week</span></div><MuscleBars sets={f.sets}/>
+          {(() => { const none = MAP_MUSCLES.filter(m => !f.sets[m]); return none.length ? <p className="meta">Nothing aimed at: {none.join(', ')}.</p> : null; })()}</div>) : null; })()}
 
       {allNames.length > 0 && (
         <section className="sec wk-rows" data-sec="this week">
@@ -6832,7 +7908,7 @@ function PlanView(p) {
         <div className="tile set-card">
           <button className="row" onClick={() => onPage('backup')}>
             <span className="eq"><IconCloud/></span><span>Backup</span>
-            <em>{p.cloud.available && p.cloud.hasKey ? 'Online, on' : meta.lastDownload ? `Last downloaded ${day(meta.lastDownload)}` : 'Not downloaded yet'}</em><IconRight size={16}/>
+            <em>{p.cloud.available && p.cloud.hasKey ? 'Sync is on' : meta.lastDownload ? `Last downloaded ${day(meta.lastDownload)}` : 'Not downloaded yet'}</em><IconRight size={16}/>
           </button>
           <button className="row" onClick={() => onPage('people')}><span className="eq"><IconPerson size={20}/></span><span>People on this phone</span><em>{p.profiles.list.length > 1 ? `${p.profiles.list.length} people` : 'Just you'}</em><IconRight size={16}/></button>
           <button className="row" onClick={() => onPage('names')}><span className="eq"><IconTag/></span><span>Exercise names</span><em>{merged ? `${merged} merged` : ''}</em><IconRight size={16}/></button>
@@ -6854,28 +7930,178 @@ async function cloudPing() {
   if (location.protocol === 'file:') return false;
   try { const r = await fetch('/api/backup?ping=1', { cache: 'no-store' }); return r.ok && (await r.json()).ok === true; } catch { return false; }
 }
-async function cloudPush(key) {
-  const r = await fetch('/api/backup', { method: 'POST', headers: { 'content-type': 'application/json', 'x-backup-key': key }, body: JSON.stringify(makeSnapshot()) });
-  if (!r.ok) throw new Error(r.status === 401 ? 'wrong passphrase' : `server said ${r.status}`);
+
+// ─────────────────────────────────────────
+// Sync between devices
+// The online backup is one file that every device shares. Before a device saves, it reads that file and combines the
+// two item by item (one workout, one weigh-in, one day of water…): the newest change of each item wins. Every item has
+// a stamp [fingerprint, time], kept in SYNC_KEY and sent along, and a deleted item leaves the stamp [0, time], so
+// nothing is ever taken as deleted just because one device hasn't seen it. The order devices save in doesn't matter.
+// ─────────────────────────────────────────
+const SYNC_KEY = 'fitness_sync_meta';           // { store: { item: [fingerprint, ms] } }
+const SYNC_LISTS = new Set([SESS_KEY, BODY_KEY, GOALS_KEY, GOAL_HIST_KEY, LIB_KEY, PAUSES_KEY, IPOD_KEY, LIFT_GOALS_KEY, PROG_HIST_KEY]);
+const SYNC_DAYS = new Set([WATER_KEY, HABITS_KEY, PROTEIN_KEY, SLEEP_KEY]);
+const SYNC_PLAN = [PLAN_KEY, PROG_KEY, PLAN_DATE_KEY];   // these three only make sense together
+const SYNC_KEYS = BACKUP_KEYS.filter(k => k !== DRAFT_KEY && !SYNC_PLAN.includes(k));   // a workout in progress stays on its own device
+function syncHash(str) {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
 }
-async function cloudPull(key) {
-  const r = await fetch('/api/backup', { headers: { 'x-backup-key': key }, cache: 'no-store' });
-  if (!r.ok) throw new Error(r.status === 401 ? 'Wrong passphrase.' : r.status === 404 ? 'No online backup yet.' : `Server said ${r.status}.`);
-  return r.json();
+// Storage → { store: Map(item → text) }. Throws if something can't be read, so a damaged store is never taken as "all deleted".
+function syncSplit(data) {
+  const out = {};
+  SYNC_KEYS.forEach(k => {
+    const raw = data[k], m = new Map();
+    out[k] = m;
+    if (raw === undefined || raw === null) return;
+    if (SYNC_LISTS.has(k)) {
+      const list = JSON.parse(raw); if (list === null) return;
+      if (!Array.isArray(list)) throw new Error('unreadable ' + k);
+      list.forEach(x => {
+        const base = String(x?.id ?? x?.date ?? x?.start ?? x?.name ?? JSON.stringify(x));
+        let id = base; for (let n = 2; m.has(id); n++) id = `${base}#${n}`;
+        m.set(id, JSON.stringify(x));
+      });
+    } else if (SYNC_DAYS.has(k) || k === ALIAS_KEY) {
+      const { days, ...rest } = JSON.parse(raw) || {};
+      Object.entries(rest).forEach(([f, v]) => m.set('x:' + f, JSON.stringify(v)));
+      Object.entries(days || {}).forEach(([d, v]) => m.set('d:' + d, JSON.stringify(v)));
+    } else m.set('all', raw);
+  });
+  out.plan = new Map();
+  if (SYNC_PLAN.some(k => data[k] !== undefined && data[k] !== null)) out.plan.set('all', JSON.stringify(SYNC_PLAN.map(k => data[k] ?? null)));
+  return out;
+}
+function syncJoin(split) {
+  const data = {};
+  SYNC_KEYS.forEach(k => {
+    const m = split[k]; if (!m || !m.size) return;
+    if (SYNC_LISTS.has(k)) {
+      const list = [...m.values()].map(v => JSON.parse(v));
+      if (k === BODY_KEY) list.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      if (k === SESS_KEY) list.sort((a, b) => String(a.date).localeCompare(String(b.date)) || (a.finishedAt || 0) - (b.finishedAt || 0));
+      if (k === PAUSES_KEY) list.sort((a, b) => a.start - b.start);
+      data[k] = JSON.stringify(list);
+    } else if (SYNC_DAYS.has(k) || k === ALIAS_KEY) {
+      const o = {}; if (SYNC_DAYS.has(k)) o.days = {};
+      m.forEach((v, id) => { if (id.startsWith('d:')) o.days[id.slice(2)] = JSON.parse(v); else o[id.slice(2)] = JSON.parse(v); });
+      data[k] = JSON.stringify(o);
+    } else data[k] = m.get('all');
+  });
+  const plan = split.plan.get('all');
+  if (plan) JSON.parse(plan).forEach((v, i) => { if (v !== null) data[SYNC_PLAN[i]] = v; });
+  return data;
+}
+// Bring the stamps up to date with what is stored. With no stamps yet, everything counts as from the last workout,
+// so on first joining, the device that has been training wins and an empty one can't.
+function syncStamp(split, old, now) {
+  const first = !old;
+  const since = first ? Math.max(0, ...[...split[SESS_KEY].values()].map(v => +JSON.parse(v).finishedAt || 0)) : now;
+  const meta = {};
+  Object.keys(split).forEach(k => {
+    const was = (old && old[k]) || {}, m = meta[k] = {};
+    split[k].forEach((v, id) => { const h = syncHash(v); m[id] = was[id] && was[id][0] === h ? was[id] : [h, first ? since : now]; });
+    Object.keys(was).forEach(id => {
+      if (split[k].has(id)) return;
+      const gone = was[id][0] === 0 ? was[id] : [0, now];
+      if (now - gone[1] < 180 * 864e5) m[id] = gone;
+    });
+  });
+  return meta;
+}
+function syncMerge(a, b) {
+  const split = {}, meta = {}; let toA = false, toB = false;
+  Object.keys(a.split).forEach(k => {
+    const out = split[k] = new Map(), m = meta[k] = {}, am = a.meta[k] || {}, bm = b.meta[k] || {};
+    [...new Set([...Object.keys(am), ...Object.keys(bm)])].forEach(id => {
+      const x = am[id], y = bm[id];
+      const useB = !x || (!!y && (y[1] > x[1] || (y[1] === x[1] && String(y[0]) > String(x[0]))));
+      const w = useB ? y : x;
+      m[id] = w;
+      if (w[0] !== 0) out.set(id, (useB ? b : a).split[k].get(id));
+      if (useB && (x ? x[0] : 0) !== y[0]) toA = true;
+      if (!useB && (!y || y[0] !== x[0] || y[1] !== x[1])) toB = true;
+    });
+  });
+  return { split, meta, toA, toB };
+}
+function syncLocal(now = Date.now()) {
+  const data = {}; BACKUP_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = v; });
+  const split = syncSplit(data);
+  return { data, split, meta: syncStamp(split, readJSON(SYNC_KEY, null), now) };
+}
+function syncRemote(snap) {
+  if (!validSnapshot(snap)) return null;
+  const split = syncSplit(snap.data);
+  let old = null; try { old = JSON.parse(snap.data[SYNC_KEY] || 'null'); } catch {}
+  return { data: snap.data, split, meta: syncStamp(split, old, Date.parse(snap.exportedAt) || 0) };
+}
+// All or nothing: if the device can't hold it, everything goes back as it was.
+function syncWrite(data, meta) {
+  const keys = [...SYNC_KEYS, ...SYNC_PLAN, SYNC_KEY], before = keys.map(k => localStorage.getItem(k));
+  try {
+    keys.forEach(k => { const v = k === SYNC_KEY ? JSON.stringify(meta) : data[k]; if (v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); });
+    return true;
+  } catch {
+    keys.forEach(k => localStorage.removeItem(k));
+    keys.forEach((k, i) => { if (before[i] !== null) localStorage.setItem(k, before[i]); });
+    return false;
+  }
+}
+let syncBusy = false, syncDraftAt = 0;
+// One round: read the online copy, combine, save here (only when canApply says the screen is free), save online.
+// Resolves to { changed, waiting }: changed = this device got something new; waiting = there is something new, but not now.
+async function syncNow(key, canApply) {
+  if (syncBusy) return { busy: true };
+  syncBusy = true;
+  try {
+    let snap = null;
+    const r = await fetch('/api/backup', { headers: { 'x-backup-key': key }, cache: 'no-store' });
+    if (r.ok) snap = await r.json();
+    else if (r.status !== 404) throw new Error(r.status === 401 ? 'wrong passphrase' : `server said ${r.status}`);
+    if (snap && !validSnapshot(snap)) throw new Error('the online copy couldn’t be read');
+    if (localStorage.getItem(CLOUD_KEY_STORE) !== key && !canApply.joining) return {};   // turned off or wiped meanwhile
+    const here = syncLocal(), there = snap ? syncRemote(snap) : null;
+    const m = there ? syncMerge(here, there) : { split: here.split, meta: here.meta, toA: false, toB: true };
+    const free = m.toA && canApply();
+    const data = syncJoin(m.split);
+    if (free) { if (!syncWrite(data, m.meta)) throw new Error('this device’s storage is full'); }
+    else try { localStorage.setItem(SYNC_KEY, JSON.stringify(m.toA ? here.meta : m.meta)); } catch {}
+    const draft = here.data[DRAFT_KEY], draftNew = !!draft && (!there || there.data[DRAFT_KEY] !== draft) && Date.now() - syncDraftAt > 60000;
+    if (m.toB || draftNew) {
+      if (draft) { data[DRAFT_KEY] = draft; syncDraftAt = Date.now(); }
+      data[SYNC_KEY] = JSON.stringify(m.meta);
+      const p = await fetch('/api/backup', { method: 'POST', headers: { 'content-type': 'application/json', 'x-backup-key': key },
+        body: JSON.stringify({ app: 'fitness-tracker', version: 4, exportedAt: new Date().toISOString(), data }) });
+      if (!p.ok) { if (free) window.dispatchEvent(new Event('reps-synced')); throw new Error(p.status === 401 ? 'wrong passphrase' : `server said ${p.status}`); }
+    }
+    return { changed: free, waiting: m.toA && !free };
+  } finally { syncBusy = false; }
 }
 
 // ─────────────────────────────────────────
 // App
 // ─────────────────────────────────────────
 
+// When another device's changes arrive, the app is drawn again from storage, on the same tab.
+let lastTab = 'home', lastPage = null, lastCloud = null;
+function Root() {
+  const [n, setN] = useState(0);
+  useEffect(() => { const f = () => setN(x => x + 1); window.addEventListener('reps-synced', f); return () => window.removeEventListener('reps-synced', f); }, []);
+  return <App key={n}/>;
+}
+
 function App() {
-  const [tab,         setTab]         = useState('home');
+  const [tab,         setTab]         = useState(lastTab);
   const [plan,        setPlan]        = useState(loadPlan);
   const [sessions,    setSessions]    = useState(loadSessions);
   const [session,     setSession]     = useState(loadDraftSession);
   // Land straight back in a session that was in progress when the tab died.
   const [sessionOpen, setSessionOpen] = useState(() => !!loadDraftSession());
-  const [planPage,    setPlanPage]    = useState(null);   // a page open on the Plan tab: 'goal' | 'import' | 'backup' | 'names' | 'blocks' | 'fresh'
+  const [planPage,    setPlanPage]    = useState(lastPage);   // a page open on the Plan tab: 'goal' | 'import' | 'backup' | 'names' | 'blocks' | 'fresh'
   const [pauses,      setPauses]      = useState(loadPauses);
   const [reportSeen,  setReportSeen]  = useState(loadReportSeen);
   const [reportOpen,  setReportOpen]  = useState(null);   // 'YYYY-MM' of the monthly report on screen
@@ -6912,7 +8138,7 @@ function App() {
   const [customLib,   setCustomLib]   = useState(loadCustomLib);
   const [aliases,     setAliases]     = useState(loadAliases);
   const [appPrefs,    setAppPrefs]    = useState(loadAppPrefs);
-  const [cloud,       setCloud]       = useState({ available: false, hasKey: !!localStorage.getItem(CLOUD_KEY_STORE), error: null });
+  const [cloud,       setCloud]       = useState(() => lastCloud || { available: false, hasKey: !!localStorage.getItem(CLOUD_KEY_STORE), error: null });
   const toastTimer = useRef();
   const touch = useRef(null);
   const scrollMemo = useRef({});
@@ -6923,18 +8149,36 @@ function App() {
   useEffect(() => { if (session) saveDraftSession(session); else clearDraftSession(); }, [session]);
   // Online backup is one snapshot, so only the first person on the phone uses it; others download theirs.
   useEffect(() => { cloudPing().then(ok => setCloud(c => ({ ...c, available: ok && isMainPerson() }))); }, []);
+  lastTab = tab; lastPage = planPage; lastCloud = cloud;
 
-  // Online backup: push a snapshot a few seconds after anything changes.
-  useEffect(() => {
+  // Sync: a few seconds after anything changes, on opening or coming back to the app, and every few minutes while it's open.
+  // New things from another device are only put on screen when nothing is in progress: no workout, sheet, message or typing.
+  const free = useRef(); free.current = !session && !summary && !reportOpen && !vitalsOpen && !whoOpen && !editing && !toast && (!planPage || planPage === 'backup');
+  const canApply = () => free.current && !document.querySelector('.sheet') && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+  const syncWait = useRef(false), syncTimer = useRef(), syncRef = useRef();
+  syncRef.current = async () => {
     const key = localStorage.getItem(CLOUD_KEY_STORE);
-    if (!cloud.available || !key) return;
-    const t = setTimeout(() => {
-      cloudPush(key)
-        .then(() => { saveBackupMeta({ ...loadBackupMeta(), lastCloud: new Date().toISOString() }); setCloud(c => ({ ...c, error: null })); })
-        .catch(err => setCloud(c => ({ ...c, error: err.message })));
-    }, 4000);
-    return () => clearTimeout(t);
-  }, [cloud.available, cloud.hasKey, sessions, plan, bodyEntries, bodyGoals, activeGoal, goalHistory, customLib, aliases, session, prog, progHistory, pauses, reportSeen, barKg, arrivals]);
+    if (!cloud.available || !key || !navigator.onLine) return;
+    try {
+      const r = await syncNow(key, canApply);
+      if (r.busy) { syncSoon(); return; }
+      syncWait.current = !!r.waiting;
+      saveBackupMeta({ ...loadBackupMeta(), lastCloud: new Date().toISOString() });
+      if (r.changed) window.dispatchEvent(new Event('reps-synced')); else setCloud(c => c.error ? { ...c, error: null } : c);
+    } catch (err) { setCloud(c => ({ ...c, error: err instanceof TypeError ? 'no connection' : err.message })); }
+  };
+  const syncSoon = () => { clearTimeout(syncTimer.current); syncTimer.current = setTimeout(() => syncRef.current(), 4000); };
+  useEffect(() => {
+    if (!cloud.available || !cloud.hasKey) return;
+    syncRef.current();
+    let at = Date.now();
+    const back = () => { if (document.visibilityState === 'visible') { at = Date.now(); syncRef.current(); } };
+    const saved = e => { if (BACKUP_KEYS.includes(e.detail)) syncSoon(); };
+    const t = setInterval(() => { if (document.visibilityState === 'visible' && ((syncWait.current && canApply()) || Date.now() - at > 300000)) { at = Date.now(); syncRef.current(); } }, 10000);
+    document.addEventListener('visibilitychange', back); window.addEventListener('online', back); window.addEventListener('reps-saved', saved);
+    return () => { clearInterval(t); clearTimeout(syncTimer.current); document.removeEventListener('visibilitychange', back); window.removeEventListener('online', back); window.removeEventListener('reps-saved', saved); };
+  }, [cloud.available, cloud.hasKey]);
+  useEffect(() => { if (cloud.available && cloud.hasKey) syncSoon(); }, [sessions, plan, prog, planImportDate, reportSeen, arrivals]);
 
   // ── iPod inbox ── on open, once the online backup is known to be on: collect what the computer sent up, merge it into
   // the sessions on the phone (an id that is already here is skipped, never overwritten), then clear it from the inbox.
@@ -6985,6 +8229,12 @@ function App() {
     setToast({ msg, action });
     toastTimer.current = setTimeout(() => setToast(null), action ? 5000 : 2600);
   }
+
+  useEffect(() => {
+    const warn = () => showToast('Couldn’t save: this phone’s storage is full. Download a backup from Plan, then free some space.');
+    window.addEventListener('reps-save-failed', warn);
+    return () => window.removeEventListener('reps-save-failed', warn);
+  }, []);
 
   function changeTab(next, page = null) {
     if (next === tab && planPage === page) return;
@@ -7071,9 +8321,10 @@ function App() {
   function updateSession(fn) { setSession(prev => prev ? fn(prev) : prev); }
 
   function handleSave() {
+    if (!sessions.some(s => s.id === session.id) && !hasLoggedSet(session)) { showToast('Nothing logged yet. Tick a set first, or discard the session from the ••• menu.'); return; }
     haptic('success');
     const { cursor, restEndsAt, ...clean } = session;
-    if (clean.startedAt && !clean.finishedAt && clean.date === todayISO()) clean.finishedAt = Date.now();
+    if (clean.startedAt && !clean.finishedAt && sessionLive(clean)) clean.finishedAt = Date.now();
     else if (!clean.finishedAt) {   // saved on a later day: finish at the last ticked set, if the sets have times
       const last = Math.max(0, ...clean.exercises.flatMap(e => e.sets.map(x => x.at || 0)));
       if (last) clean.finishedAt = last;
@@ -7082,7 +8333,8 @@ function App() {
     const idx = sessions.findIndex(s => s.id === clean.id);
     const prior = sessions.filter(s => s.id !== clean.id);
     const updated = idx >= 0 ? sessions.map(s => s.id === clean.id ? clean : s) : [...sessions, clean];
-    saveSessions(updated); setSessions(updated);
+    if (!saveSessions(updated)) return;   // the phone is full: keep the session open so nothing is lost
+    setSessions(updated);
     const exercises = clean.exercises.map(ex => {
       const { top, timed } = exTop(ex);
       const prev = bestFor(prior, ex.exercise);
@@ -7257,6 +8509,7 @@ function App() {
     if (loadProfiles().list.length > 1) {
       // Several people on this phone: wipe only the person training now. Everyone else stays.
       personKeys().forEach(k => localStorage.removeItem(k));
+      if (isMainPerson()) localStorage.removeItem(CLOUD_KEY_STORE);   // or it would all come straight back
       openDB().then(db => new Promise(res => { const tx = db.transaction(PHOTO_STORE, 'readwrite'); tx.objectStore(PHOTO_STORE).clear(); tx.oncomplete = res; tx.onerror = res; }))
         .catch(() => {}).finally(() => location.reload());
       return;
@@ -7326,12 +8579,17 @@ function App() {
   // ── Backup ──
   function handleRestored() { location.reload(); }
   async function handleCloudKey(key) {
-    try { await cloudPush(key); localStorage.setItem(CLOUD_KEY_STORE, key); setCloud(c => ({ ...c, hasKey: true, error: null })); saveBackupMeta({ ...loadBackupMeta(), lastCloud: new Date().toISOString() }); showToast('Online backup is on'); }
-    catch (err) { showToast(err.message === 'wrong passphrase' ? 'That passphrase didn’t work' : 'Couldn’t reach the backup'); }
+    const may = () => !session; may.joining = true;
+    try {
+      const r = await syncNow(key, may);
+      localStorage.setItem(CLOUD_KEY_STORE, key); saveBackupMeta({ ...loadBackupMeta(), lastCloud: new Date().toISOString() });
+      lastCloud = { ...cloud, hasKey: true, error: null };
+      if (r.changed) window.dispatchEvent(new Event('reps-synced')); else { setCloud(lastCloud); showToast('Sync is on'); }
+    } catch (err) { showToast(err.message === 'wrong passphrase' ? 'That passphrase didn’t work' : err instanceof TypeError ? 'Couldn’t reach the online copy' : `Couldn’t turn it on: ${err.message}`); }
   }
-  async function handleCloudRestore() {
-    try { const snap = await cloudPull(localStorage.getItem(CLOUD_KEY_STORE)); if (!confirm(`Replace what’s on this phone with the online backup from ${new Date(snap.exportedAt).toLocaleString('en-GB')}?`)) return; restoreSnapshot(snap); location.reload(); }
-    catch (err) { showToast(err.message); }
+  function handleCloudOff() {
+    localStorage.removeItem(CLOUD_KEY_STORE); setCloud(c => ({ ...c, hasKey: false, error: null }));
+    showToast('Sync is off on this device. Nothing was deleted');
   }
 
   const inSession = session && sessionOpen;
@@ -7354,7 +8612,7 @@ function App() {
             onCreateExercise={handleCreateExercise} onSetRest={handleSetRest} toast={showToast}/>
         ) : (
           <>
-            {tab === 'home' && <HomeView sessions={sessions} bodyEntries={bodyEntries} plan={plan} prog={prog} progHistory={progHistory} pauses={pauses}
+            {tab === 'home' && <HomeView library={library} sessions={sessions} bodyEntries={bodyEntries} plan={plan} prog={prog} progHistory={progHistory} pauses={pauses}
               activeGoal={activeGoal} session={session} arrivals={arrivals} reportYm={reportDue(sessions, reportSeen)}
               onStartSession={handleStartSession} onResume={() => setSessionOpen(true)} onOpenSession={handleOpenSession}
               onGoToTab={changeTab} onOpenPlan={openPlan} onCompleteGoal={handleCompleteGoal}
@@ -7373,7 +8631,7 @@ function App() {
               plan={plan} prog={prog} sessions={sessions} bodyEntries={bodyEntries} activeGoal={activeGoal} goalHistory={goalHistory} progHistory={progHistory} aliases={aliases} cloud={cloud}
               onEditSession={setEditing} onReorder={handleReorder} onImport={handleImport} onUpdateGoal={handleUpdateGoal} onNewGoal={handleNewGoal}
               onMerge={handleMerge} onUnmerge={handleUnmerge} onRestored={handleRestored}
-              onCloudKey={handleCloudKey} onCloudRestore={handleCloudRestore}
+              onCloudKey={handleCloudKey} onCloudNow={() => syncRef.current()} onCloudOff={handleCloudOff}
               onRemoveProgramme={handleRemoveProgramme} onDeleteAll={handleDeleteAll} profiles={profiles} onProfiles={setProfiles}/>}
           </>
         )}
@@ -7391,7 +8649,8 @@ function App() {
   );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+ReactDOM.createRoot(document.getElementById('root')).render(<Root/>);
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 
   </script>
 </body>

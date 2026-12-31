@@ -1,4 +1,4 @@
-# Only the app goes live: index.html, manifest.webmanifest, fonts/, icons/, api/, examples/ (built-in plans), package.json.
+# Only the app goes live: index.html, sw.js, manifest.webmanifest, vendor/, fonts/, icons/, api/, examples/ (built-in plans), package.json.
 ipod
 scripts
 docs
