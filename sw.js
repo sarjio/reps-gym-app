@@ -1,6 +1,6 @@
 // Lets Reps open without internet. Pages: newest from the network, the saved copy when offline.
 // Change the number when a file in vendor/, fonts/ or icons/ changes.
-const CACHE = 'reps-v2';
+const CACHE = 'reps-v3';
 const FILES = ['/', '/manifest.webmanifest', '/vendor/react.production.min.js', '/vendor/react-dom.production.min.js', '/vendor/babel.min.js', '/vendor/body3d.js', '/vendor/figure3d.js',
   '/fonts/bricolage-grotesque-var.woff2', '/fonts/familjen-grotesk-var.woff2', '/icons/apple-touch-icon.png', '/icons/icon-192.png', '/icons/icon-512.png',
   '/examples/4-day-split.csv', '/examples/5-day-split.csv', '/examples/starter-programme.csv'];

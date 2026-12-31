@@ -360,7 +360,7 @@
     t.ms = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, t.ms); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, t.rc); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, t.rd);
     const fb = x => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0); return f; }; t.color = g.tex(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR); t.rf = fb(t.color); t.bw = Math.max(8, w >> 2); t.bh = Math.max(8, h >> 2); t.bl = [0, 1].map(() => g.tex(t.bw, t.bh, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR)); t.bf = t.bl.map(fb); g.sizes[key] = t; return t;
   }
-  const levels = def => { const a = new Float32Array(16); MUS.forEach((m, i) => { a[i] = def.muscles.includes(m) ? 1 : (def.also || []).includes(m) ? .22 : 0; }); if (def.muscles.includes('Hip flexors') || (def.also || []).includes('Hip flexors')) a[12] = .34; return a; };
+  const levels = def => { const a = new Float32Array(16); if (def.levels) { MUS.forEach((m, i) => { a[i] = def.levels[m] || 0; }); return a; } MUS.forEach((m, i) => { a[i] = def.muscles.includes(m) ? 1 : (def.also || []).includes(m) ? .22 : 0; }); if (def.muscles.includes('Hip flexors') || (def.also || []).includes('Hip flexors')) a[12] = .34; return a; };
   function draw(g, def, p, r, cam, w, h, small, time) {
     const { gl, prog } = g, t = target(g, w, h); if (g.cv.width < w || g.cv.height < h) { g.cv.width = Math.max(g.cv.width, w); g.cv.height = Math.max(g.cv.height, h); }
     const f = 1 / Math.tan(cam.fov * R / 2), asp = w / h, nr = 2, fr = 140, proj = [f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (fr + nr) / (nr - fr), -1, 0, 0, 2 * fr * nr / (nr - fr), 0], VP = mul4(proj, look(cam.eye, cam.at)), low = -.0;
@@ -413,7 +413,7 @@
   function camera(def, b, s, view, r, p, asp, tm, turn) {
     const fit = (az, el, wide) => { const a = az * R, c = Math.abs(Math.cos(a)), q = Math.abs(Math.sin(a)), w = b.half[0] * c + b.half[2] * q + b.half[1] * .0, h = b.half[1] + (b.half[2] * c + b.half[0] * q) * Math.abs(Math.sin(el * R)) * .8, d = Math.max(w / asp, h) / Math.tan(15 * R) + (b.half[2] * c + b.half[0] * q) * .8; return d * wide + 1.5; };
     const mk = (az, el, wide, at) => ({ az, el, d: fit(az, el, wide), at: at || [b.mid[0], b.mid[1] * .98, b.mid[2]] }); let c;
-    if (view === 'front') c = mk(0, 7, 1); else if (view === 'side') c = mk(-90, 5, 1); else if (view === 'back') c = mk(180, 9, 1);
+    if (view === 'spin') c = mk(tm * 20 % 360, 6, .94); else if (view === 'front') c = mk(0, 7, 1); else if (view === 'side') c = mk(-90, 5, 1); else if (view === 'back') c = mk(180, 9, 1);
     else {
       // three shots, one rep each: the whole move, close on the muscle, then the side for form. The camera glides between them.
       const g = clamp(r.len, 2, 4.2), n = Math.floor(tm / (g * 1.0)) % 3, u = tm / g % 1, near = partOf(s.m, p), hero = q => mk(s.az + (q - .5) * 26, s.el + 4 * (1 - q), 1.05 - .09 * q), close = q => { const o = mk(s.az * 1.0 + (q - .5) * -34, s.el * .6 + 3, 1, mix(near, b.mid, .22)); o.d = clamp(o.d * .56, 13, 26); return o; }, form = q => mk((s.az < 0 ? -90 : 90) - 7 + q * 10, 4, 1.0), L = [hero, close, form], a = L[n](u), z = L[(n + 1) % 3](0), k = ease(clamp((u - .84) / .16)), y = L[(n + 2) % 3](1), k0 = 1; let dz = ((z.az - a.az + 540) % 360) - 180;

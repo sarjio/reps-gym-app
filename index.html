@@ -502,6 +502,37 @@
     .builtin-plan { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; width: 100%; height: auto; padding: 14px 16px; margin-bottom: 8px; }
     .builtin-plan span { font-size: 13px; font-weight: 400; line-height: 1.35; opacity: 0.8; }
     .btn.builtin-plan, .home .btn.builtin-plan.cta, .btn.builtin-plan span, .btn.builtin-plan b { white-space: normal; height: auto; min-height: 0; }
+    .build-days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    .build-days button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; border-radius: 16px; background: var(--s2); color: var(--t1); }
+    .build-days b { font-size: 22px; line-height: 1.2; } .build-days span { font-size: 13px; color: var(--t2); }
+    .build-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 14px; font-weight: 500; }
+    .build-line small { display: block; font-size: 14px; font-weight: 400; color: var(--t2); }
+    .build-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; text-align: left; color: var(--t1); }
+    .build-top b { display: block; font-size: 19px; font-weight: 600; overflow-wrap: anywhere; } .build-top small { display: block; font-size: 15px; color: var(--t2); margin-top: 2px; }
+    .build-top i { flex: none; color: var(--t2); transition: transform 200ms; } .build-top i.on { transform: rotate(180deg); }
+    .build-name { display: flex; align-items: center; gap: 4px; margin: 12px 0 4px; } .build-name .field { flex: 1; min-width: 0; } .build-name .mini, .build-day .edit-top .mini { flex: none; }
+    .build-day .edit-ctrls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 8px; }
+    .build-day .edit-ctrls .faint { grid-row: 1; } .build-day .stepper { grid-row: 2; justify-content: space-between; min-width: 0; }
+    .btn.build-add { margin: 14px 0; }
+    .fin .btn.again { margin-top: 12px; }
+    .result .k.in { color: var(--now-t); font-weight: 600; }
+    .mm-3d .fig3d-pic { height: 380px; }
+    .best-moment { position: fixed; inset: 0; z-index: 300; background: #0B0B0D; color: #fff; overflow: hidden; }
+    .bm-pic { position: absolute; top: 0; left: 0; right: 0; bottom: 236px; animation: bmIn 900ms cubic-bezier(.2,.7,.2,1) backwards; }
+    .bm-pic canvas { display: block; width: 100%; height: 100%; }
+    .bm-pic::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 32%; background: linear-gradient(to top, #0B0B0D, rgba(11,11,13,0)); }
+    .bm-words { position: absolute; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; padding: 0 20px calc(20px + env(safe-area-inset-bottom)); }
+    .bm-words > * { animation: bmUp 600ms cubic-bezier(.2,.7,.2,1) backwards; animation-delay: 500ms; }
+    .bm-lab { color: #FF9A3D; font-size: 17px; font-weight: 600; }
+    .bm-words h1 { font-family: var(--display); font-size: 28px; font-weight: 650; line-height: 1.1; letter-spacing: -0.02em; margin: 4px 0 6px; }
+    .bm-words > .bm-num { font-family: var(--display); font-size: clamp(48px, 17vw, 76px); font-weight: 650; line-height: 1; letter-spacing: -0.04em; color: #FF7A1A; white-space: nowrap; animation: bmHit 520ms cubic-bezier(.2,.9,.25,1.25) backwards; animation-delay: 900ms; transform-origin: 0 100%; }
+    .bm-gain { font-size: 16px; color: #D3D3D8; margin-top: 8px; }
+    .bm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+    @keyframes bmIn { from { opacity: 0; transform: scale(1.08); } }
+    @keyframes bmUp { from { opacity: 0; transform: translateY(18px); } }
+    @keyframes bmHit { from { opacity: 0; transform: scale(1.7); } }
+    @media (prefers-reduced-motion: reduce) { .bm-pic, .bm-words > *, .bm-words > .bm-num { animation: none; } }
+    @media (max-height: 520px) and (min-width: 600px) { .bm-pic { right: 45%; bottom: 0; } .bm-words { left: 55%; margin: 0; } }
     .plan-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; }
     .btn.builtin-plan .plan-week { opacity: 1; margin-top: 6px; }
     .plan-week > span, .btn.builtin-plan .plan-week > span { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0; border-radius: 8px; background: var(--s3); color: var(--t1); font-size: 12px; line-height: 1.3; font-weight: 600; opacity: 1; white-space: nowrap; }
@@ -1050,7 +1081,8 @@
     .week.big .pip i { height: 20px; border-radius: 50%; }
     .week.big .pip u { border-radius: 1px; }
     .fin .fin-done { background: var(--t1); color: #000; }
-    .fin .fin-done:active { background: #D9DADD; }
+    .fin .btn.fin-done:hover { background: #E9EAEC; }
+    .fin .btn.fin-done:active { background: #D9DADD; }
 
     /* Plan pages */
     .banner { border: 0; border-radius: 16px; padding: 12px 16px; background: var(--s2); }
@@ -1422,6 +1454,7 @@ const PLAN_KEY      = 'fitness_workout_plan';
 const SESS_KEY      = 'fitness_sessions';
 const PLAN_DATE_KEY = 'fitness_plan_import_date';
 const DRAFT_KEY     = 'fitness_active_session';
+const BUILD_KEY     = 'fitness_plan_draft';   // a plan being built: { name, weeks, easy, days: [{ id, name, ex }] }
 const BODY_KEY      = 'fitness_body';
 const GOALS_KEY     = 'fitness_body_goals';
 const PREFS_KEY     = 'fitness_body_prefs';
@@ -2280,7 +2313,7 @@ const HABITS_KEY = 'fitness_habits';            // { list: [{ id, name }], days:
 const LIFT_GOALS_KEY = 'fitness_lift_goals';    // [{ id, exercise, kg, by: 'YYYY-MM' }]
 const PROTEIN_KEY = 'fitness_protein';          // { goal, days: { date: g } }
 const SLEEP_KEY = 'fitness_sleep';              // { days: { date: hours } }, dated by the morning
-const BACKUP_KEYS = [PROTEIN_KEY, SLEEP_KEY, WATER_KEY, HABITS_KEY, LIFT_GOALS_KEY, 'fitness_programme_state', 'fitness_programmes', PLAN_KEY, SESS_KEY, PLAN_DATE_KEY, DRAFT_KEY, BODY_KEY, GOALS_KEY, PREFS_KEY, GOAL_KEY, GOAL_HIST_KEY, LIB_KEY, ALIAS_KEY, APP_PREFS_KEY,
+const BACKUP_KEYS = [PROTEIN_KEY, SLEEP_KEY, WATER_KEY, HABITS_KEY, LIFT_GOALS_KEY, 'fitness_programme_state', 'fitness_programmes', PLAN_KEY, SESS_KEY, PLAN_DATE_KEY, DRAFT_KEY, BUILD_KEY, BODY_KEY, GOALS_KEY, PREFS_KEY, GOAL_KEY, GOAL_HIST_KEY, LIB_KEY, ALIAS_KEY, APP_PREFS_KEY,
   PAUSES_KEY, REPORT_SEEN_KEY, BAR_KEY, IPOD_KEY, WEEK_SEEN_KEY, RUN_GOAL_KEY, VITALS_CHAT_KEY];
 
 // ── People on this phone ──
@@ -4009,7 +4042,8 @@ function HomeView({ library, sessions, bodyEntries, plan, prog, progHistory, pau
             </button>
           ))}
           {planErr && <p className="meta" style={{ marginTop: 8 }}>Couldn’t load that plan. Check you’re online and try again.</p>}
-          <button className="btn btn-secondary" style={{ marginTop: 8 }} onClick={() => onOpenPlan('import')}>Import my own plan</button>
+          <button className="btn btn-secondary" style={{ marginTop: 8 }} onClick={() => onOpenPlan('build')}>Build my own plan</button>
+          <button className="btn btn-secondary" style={{ marginTop: 8 }} onClick={() => onOpenPlan('import')}>Import a plan file</button>
           {!session && <button className="link-btn" style={{ marginTop: 10 }} onClick={() => onStartSession(null)}>Or start an empty session</button>}
         </div>
       ) : finished ? (
@@ -4067,6 +4101,7 @@ function HomeView({ library, sessions, bodyEntries, plan, prog, progHistory, pau
               );
             })}
           </div>
+          <button className="btn btn-secondary" style={{ marginTop: 12, flexShrink: 0 }} onClick={() => { haptic(); setSwitching(false); onOpenPlan('import'); }}>Change to another plan</button>
         </Sheet>
       )}
 
@@ -4131,7 +4166,7 @@ function ProgrammeCompleteView({ plan, sessions, bodyEntries, planImportDate, pr
           onClick={() => { setExporting(true); exportProgramme(plan, sessions, bodyEntries, planImportDate).finally(() => setExporting(false)); }}>
           {exporting ? 'Preparing…' : 'Download summary'}
         </button>
-        <button className="btn btn-secondary" style={{ marginBottom: 10 }} onClick={() => onOpenPlan('import')}>Import the next programme</button>
+        <button className="btn btn-secondary" style={{ marginBottom: 10 }} onClick={() => onOpenPlan('import')}>Choose the next plan</button>
         <button className="btn btn-secondary" onClick={() => onProgAction('repeatLast')}>Do the last week again</button>
       </div>
     </div>
@@ -4398,7 +4433,7 @@ function TrainView({ plan, sessions, prog, progHistory, bodyEntries, planImportD
           <h2>No programme yet</h2>
           <p>Import your plan as a CSV, or start a session and add exercises as you go.</p>
           {!session && <button className="btn btn-primary now" onClick={() => onStartSession(null)} style={{ marginBottom: 8 }}>Start an empty session</button>}
-          <button className="btn btn-secondary" onClick={() => onOpenPlan('import')}>Import a plan</button>
+          <button className="btn btn-secondary" onClick={() => onOpenPlan('import')}>Choose a plan</button>
         </div>
         {sessions.length > 0 && <MonthCalendar sessions={sessions} onOpen={onOpenSession}/>}<Recent/><Past/>
       </div>
@@ -4469,7 +4504,7 @@ function TrainView({ plan, sessions, prog, progHistory, bodyEntries, planImportD
             <button className="menu-item" onClick={() => { onProgAction('ease'); setMenu(false); }}>{prog.easeBack ? 'Stop easing back in' : 'Ease back in this week'} <small>10% lighter</small></button>
             <button className="menu-item" onClick={() => { onProgAction(prog.paused ? 'resume' : 'pause'); setMenu(false); }}>{prog.paused ? 'Resume the programme' : 'Pause the programme'}</button>
             <button className="menu-item" onClick={() => { onProgAction('restart'); setMenu(false); }}>Start again from week 1</button>
-            <button className="menu-item" onClick={() => { setMenu(false); onOpenPlan('import'); }}>Import a new programme</button>
+            <button className="menu-item" onClick={() => { setMenu(false); onOpenPlan('import'); }}>Change plan</button>
           </div>
         </Sheet>
       )}
@@ -4614,7 +4649,7 @@ function useNow(ms) {
 // Exercise picker: add an exercise, or swap one when the machine's taken
 // ─────────────────────────────────────────
 
-function ExercisePicker({ mode, current, library, onPick, onCreate, onClose }) {
+function ExercisePicker({ mode, current, library, onPick, onCreate, onClose, picked = null, into = '' }) {   // picked: ids already in, when several can be chosen in one go
   const currentEntry = current ? library.find(e => e.id === canonId(current)) : null;
   const startMuscle  = mode === 'swap' ? (currentEntry?.muscle || inferMuscle(current)) : null;
   const [query,  setQuery]  = useState('');
@@ -4644,8 +4679,8 @@ function ExercisePicker({ mode, current, library, onPick, onCreate, onClose }) {
 
   return (
     <Sheet onClose={onClose} tall label={mode === 'swap' ? 'Swap exercise' : 'Add exercise'}>
-      <div className="sheet-title">{mode === 'swap' ? `Swap ${current}` : 'Add an exercise'}</div>
-      <div className="sheet-sub">{mode === 'swap' ? 'Pick something for the same muscles. Your sets carry over.' : 'Search everything you’ve logged plus common gym moves.'}</div>
+      <div className="sheet-title">{mode === 'swap' ? `Swap ${current}` : picked ? `Add to ${into}` : 'Add an exercise'}</div>
+      <div className="sheet-sub">{mode === 'swap' ? 'Pick something for the same muscles. Your sets carry over.' : picked ? 'Tap as many as you want. Tap again to take one out.' : 'Search everything you’ve logged plus common gym moves.'}</div>
       <div className="search">
         <IconSearch/>
         <input ref={inputRef} className="field" placeholder="Search exercises" value={query}
@@ -4661,13 +4696,13 @@ function ExercisePicker({ mode, current, library, onPick, onCreate, onClose }) {
       <div className="sheet-scroll">
         {widened && <p className="faint" style={{ fontSize: 13, padding: '8px 0 0' }}>Nothing for {muscle.toLowerCase()}. Showing all muscles.</p>}
         {results.map(e => (
-          <button key={e.id} className="result" onClick={() => { haptic(); onPick(e.name); }}>
+          <button key={e.id} className="result" aria-pressed={picked ? picked.has(e.id) : undefined} onClick={() => { haptic(); onPick(e.name); }}>
             <span className="eq"><EquipIcon kind={e.equip || inferEquip(e.name)} name={e.name}/></span>
             <div>
               <div className="a">{highlight(e.name, query)}</div>
               <div className="b">{[e.equip, e.muscle].filter(Boolean).join(' · ') || 'Your exercise'}</div>
             </div>
-            <div className="k">{e.count ? <>{e.best !== null ? `Best ${fmtVal(e.best, e.timed)}` : ''}<br/>{e.count} session{e.count === 1 ? '' : 's'}</> : 'Never done'}</div>
+            {picked && picked.has(e.id) ? <div className="k in"><IconCheck size={16}/> Added</div> : <div className="k">{e.count ? <>{e.best !== null ? `Best ${fmtVal(e.best, e.timed)}` : ''}<br/>{e.count} session{e.count === 1 ? '' : 's'}</> : 'Never done'}</div>}
           </button>
         ))}
         {!results.length && !typed && <p className="faint" style={{ fontSize: 15, padding: '16px 0' }}>Nothing matches those filters.</p>}
@@ -4685,6 +4720,7 @@ function ExercisePicker({ mode, current, library, onPick, onCreate, onClose }) {
           )
         )}
       </div>
+      {picked && <button className="btn btn-primary" style={{ flexShrink: 0, marginTop: 10 }} onClick={() => { haptic(); onClose(); }}>{picked.size ? `Done, ${picked.size} in ${into}` : 'Done'}</button>}
     </Sheet>
   );
 }
@@ -6358,23 +6394,99 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
 //   week    a finished programme week (or the whole programme): the same, plus the one celebration
 // ─────────────────────────────────────────
 
+// ── A new best, full screen: the lift in 3D, the number, and a picture to share ──
+const plainName = n => String(n).replace(/\s*\(.*\)\s*$/, '');
+function bestGain(g) { return g.kind === 'kg' ? `${fmtNum(g.gain)} kg more than your old best` : g.kind === 'rep' ? `${g.gain} rep${g.gain === 1 ? '' : 's'} more than your old best` : `${fmtNum(g.gain)} seconds longer than your old best`; }
+async function drawBestPicture(b) {
+  await Promise.all([document.fonts.load("650 100px 'Bricolage Grotesque'"), document.fonts.load("500 40px 'Familjen Grotesk'")]).catch(() => {});
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const g = c.getContext('2d'), big = s => `650 ${s}px 'Bricolage Grotesque', Arial, sans-serif`, small = s => `500 ${s}px 'Familjen Grotesk', Arial, sans-serif`;
+  g.fillStyle = '#0B0B0D'; g.fillRect(0, 0, 1080, 1920);
+  const def = figureFor(b.name);
+  if (def && await loadFigure3D()) {
+    try {
+      const f = document.createElement('canvas'); f.width = 1080; f.height = 1150;
+      const m = window.RepsFigure.mount(f, { ...def, name: canonId(b.name) }, { still: true, at: 0.85, speed: 0 });
+      if (m) { g.drawImage(f, 0, 230); m.stop(); [[230, 330], [1380, 1220]].forEach(([a, z]) => { const q = g.createLinearGradient(0, a, 0, z); q.addColorStop(0, '#0B0B0D'); q.addColorStop(1, 'rgba(11,11,13,0)'); g.fillStyle = q; g.fillRect(0, Math.min(a, z), 1080, Math.abs(z - a)); }); }
+    } catch { /* the words alone still make a picture */ }
+  }
+  const fitTxt = (t, y, s, font, col) => { let q = s; do { g.font = font(q); q -= 4; } while (g.measureText(t).width > 900 && q > 30); g.fillStyle = col; g.fillText(t, 90, y); };
+  fitTxt('New best', 220, 72, big, '#FF7A1A');
+  fitTxt(plainName(b.name), 1420, 72, big, '#fff');
+  fitTxt(b.value, 1590, 170, big, '#FF7A1A');
+  fitTxt(bestGain(b.gain), 1670, 46, small, '#D3D3D8');
+  fitTxt(`Reps, ${fmtAxisDate(todayISO())}`, 1790, 42, small, '#A4A6AD');
+  return new Promise((ok, no) => c.toBlob(x => x ? ok(x) : no(new Error('no picture')), 'image/png'));
+}
+function BestMoment({ bests, onClose }) {
+  const [at, setAt] = useState(0), [pic, setPic] = useState(null), [msg, setMsg] = useState('');
+  const b = bests[at], cv = useRef(), box = useRef(), main = useRef(), still = REDUCED(), last = at === bests.length - 1;
+  useEffect(() => {
+    let f = null, on = true, ro = null; const def = figureFor(b.name);
+    if (def) loadFigure3D().then(ok => {
+      if (!on || !ok) return;
+      const fit = () => { const d = Math.min(2, window.devicePixelRatio || 1); return [Math.round(box.current.clientWidth * d), Math.round(box.current.clientHeight * d), d]; }, [w, h, dpr] = fit();
+      cv.current.width = w; cv.current.height = h;
+      try { f = window.RepsFigure.mount(cv.current, { ...def, name: canonId(b.name) }, { dpr, speed: still ? 0 : 0.7, at: still ? 0.85 : 0 }); } catch { f = null; }
+      if (f && window.ResizeObserver) { ro = new ResizeObserver(() => f.resize(...fit())); ro.observe(box.current); }
+    });
+    const t = setTimeout(() => { haptic(); celebrate({ intensity: 0.8 }); }, 1000);
+    if (main.current) main.current.focus({ preventScroll: true });
+    // The picture is made ahead, because a phone only opens its share sheet straight after a tap.
+    setPic(null); setMsg('');
+    const p = setTimeout(() => drawBestPicture(b).then(x => { if (on) setPic(x); }).catch(() => {}), 1600);
+    return () => { on = false; clearTimeout(t); clearTimeout(p); if (ro) ro.disconnect(); if (f) f.stop(); };
+  }, [at]);
+  useEffect(() => {
+    const was = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    const key = e => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', key);
+    return () => { document.body.style.overflow = was; window.removeEventListener('keydown', key); };
+  }, []);
+  async function share() {
+    haptic(); let blob = pic;
+    if (!blob) { try { blob = await drawBestPicture(b); } catch { setMsg('Couldn’t make the picture. Try again.'); return; } }
+    const file = new File([blob], `reps-best-${todayISO()}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+    setMsg('Picture saved.');
+  }
+  return ReactDOM.createPortal(
+    <div className="best-moment" role="dialog" aria-modal="true" aria-label="New best">
+      <div className="bm-pic" ref={box}><canvas ref={cv} key={at} aria-hidden="true"/></div>
+      <div className="bm-words" key={`w${at}`}>
+        <p className="bm-lab">New best{bests.length > 1 ? ` ${at + 1} of ${bests.length}` : ''}</p>
+        <h1>{plainName(b.name)}</h1>
+        <p className="bm-num num">{b.value}</p>
+        <p className="bm-gain">{bestGain(b.gain)}</p>
+        <div className="bm-btns">
+          <button className="btn btn-secondary" onClick={share}>Share</button>
+          <button ref={main} className="btn btn-primary" onClick={() => { haptic(); if (last) onClose(); else setAt(at + 1); }}>{last ? 'Continue' : 'Next best'}</button>
+        </div>
+        {msg && <p className="bm-gain" role="status">{msg}</p>}
+      </div>
+    </div>, document.body);
+}
+
 function FinishView({ data, onDone, onCarry }) {
   const big = data.kind === 'week' || data.kind === 'prog';
   const [landed, setLanded] = useState(REDUCED());   // the week segment fills and the count rolls once the rest has arrived
   const [offerAt, setOfferAt] = useState(0);
+  const [moment, setMoment] = useState(data.bests.length > 0);   // the new bests, full screen, before the summary
   const [carried, setCarried] = useState(null);
   useEffect(() => {
+    if (moment) return;
     // A finished week or programme: the full celebration. A finish with bests: a short shower of sparks from the hero block. An ordinary finish: nothing.
     const t1 = big ? setTimeout(() => celebrate({ intensity: data.kind === 'prog' ? 1.7 : 1 }), 420)
       : data.kind === 'bests' ? setTimeout(() => sparkFrom(document.querySelector('.fin .hero'), 1.8), 520) : null;
     const t2 = setTimeout(() => setLanded(true), REDUCED() ? 0 : 2100);
     return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, []);
+  }, [moment]);
   const wk = data.week;
   const offer = data.offers[offerAt];
   const d = n => ({ '--d': `${n}ms` });
   const bests = data.bests.map(b => ({ ...b, right: gainShort(b.gain) }));
   const title = data.kind === 'prog' ? 'Programme done' : data.kind === 'week' ? `Week ${wk.num} done` : `${bests.length} new best${bests.length === 1 ? '' : 's'}`;
+  if (moment) return <BestMoment bests={data.bests.slice(0, 3)} onClose={() => { setMoment(false); window.scrollTo(0, 0); }}/>;
   return (
     <div className={`fin ${data.kind}`}>
       {data.kind === 'plain' ? (
@@ -6392,6 +6504,7 @@ function FinishView({ data, onDone, onCarry }) {
         </section>
       )}
       {bests.length > 0 && <BestList bests={bests} className="arrive"/>}
+      {bests.length > 0 && <button className="btn btn-secondary arrive again" style={d(480)} onClick={() => { haptic(); setMoment(true); }}>Watch again or share</button>}
       <div className="arrive" style={d(520)}><Trio t={data.totals} roll className={data.kind === 'plain' ? 'lead' : 'second'}/></div>
       {offer && !carried && (
         <div className="carry arrive" style={d(900)}>
@@ -6526,6 +6639,42 @@ function BodyOutline({ view, sets, body = '#2E2F36', rest = '#45464E', lit = C_A
     </svg>
   );
 }
+// The body in 3D, each muscle lit by how much it was trained. The flat drawing stands in where 3D can't run.
+const MAP_VIEWS = [['spin', 'Turning'], ['front', 'Front'], ['back', 'Back']];
+function MuscleBody({ sets }) {
+  const cv = useRef(), box = useRef(), fig = useRef(null), drag = useRef(null), still = REDUCED();
+  const [mode, setMode] = useState('wait'), [view, setView] = useState(still ? 'front' : 'spin');
+  const words = MAP_MUSCLES.filter(m => sets[m]).map(m => `${m} ${fmtNum(Math.round(sets[m] * 2) / 2)} sets`).join(', ') || 'nothing trained yet';
+  useEffect(() => { let on = true; loadFigure3D().then(ok => { if (on) setMode(ok ? '3d' : 'flat'); }); return () => { on = false; }; }, []);
+  useEffect(() => {
+    if (mode !== '3d') return;
+    const levels = {}; MAP_MUSCLES.forEach(m => { if (sets[m]) levels[m] = 0.22 + 0.78 * Math.min(1, sets[m] / 10); });
+    if (sets.Traps || sets.Back) levels.Traps = Math.min(1, (sets.Traps || sets.Back / 2) / 10);
+    const def = { id: 'map', view: 'front', hold: true, kit: {}, muscles: [], levels, a: { abd: 20, bend: -10 }, b: { abd: 20, bend: -10 } };
+    const fit = () => { const d = Math.min(2, window.devicePixelRatio || 1); return [Math.round(box.current.clientWidth * d) || 300, Math.round(box.current.clientHeight * d) || 400, d]; };
+    const [w, h, dpr] = fit(); cv.current.width = w; cv.current.height = h;
+    let f; try { f = window.RepsFigure.mount(cv.current, def, { dpr, view, at: 1, speed: still ? 0 : 1 }); } catch { f = null; }
+    if (!f) { setMode('flat'); return; }
+    fig.current = f;
+    const ro = window.ResizeObserver ? new ResizeObserver(() => f.resize(...fit())) : null; if (ro) ro.observe(box.current);
+    return () => { if (ro) ro.disconnect(); f.stop(); fig.current = null; };
+  }, [mode, sets]);
+  if (mode === 'flat') return <div className="mm-pair"><div><BodyOutline view="front" sets={sets}/><span className="faint">Front</span></div><div><BodyOutline view="back" sets={sets}/><span className="faint">Back</span></div></div>;
+  const move = e => { const d = drag.current; if (d === null || !fig.current) return; fig.current.turn((d - e.clientX) * 0.6, 0); drag.current = e.clientX; };
+  const end = () => { drag.current = null; };
+  return (
+    <div className="fig3d mm-3d">
+      <div ref={box} className="fig3d-pic" onPointerDown={e => { drag.current = e.clientX; e.currentTarget.setPointerCapture?.(e.pointerId); }} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
+        <canvas ref={cv} role="img" aria-label={`Muscles trained: ${words}`}/>
+        {mode === 'wait' && <span className="fig3d-wait">Loading…</span>}
+        {mode === '3d' && <span className="fig3d-hint">Drag to turn</span>}
+      </div>
+      <div className="fig3d-ctl"><div className="fig3d-views" role="group" aria-label="Camera">
+        {MAP_VIEWS.filter(([v]) => !still || v !== 'spin').map(([v, l]) => <button key={v} aria-pressed={view === v} className={view === v ? 'on' : ''} onClick={() => { setView(v); if (fig.current) fig.current.setView(v); }}>{l}</button>)}
+      </div></div>
+    </div>
+  );
+}
 function MuscleMap({ sessions, library }) {
   const [weeksBack, setWeeksBack] = useState(0);
   const ws = addDays(getWeekStart(new Date()), -7 * weeksBack);
@@ -6541,7 +6690,7 @@ function MuscleMap({ sessions, library }) {
     <section className="card muscle-map" aria-label="Muscles trained">
       <div className="ws-top"><div className="label">Muscles trained</div>
         <div className="segmented sm"><button className={weeksBack === 0 ? 'on' : ''} onClick={() => setWeeksBack(0)}>This week</button><button className={weeksBack === 1 ? 'on' : ''} onClick={() => setWeeksBack(1)}>Last week</button><button className={weeksBack === 4 ? 'on' : ''} onClick={() => setWeeksBack(4)}>4 weeks</button></div></div>
-      <div className="mm-pair"><div><BodyOutline view="front" sets={sets}/><span className="faint">Front</span></div><div><BodyOutline view="back" sets={sets}/><span className="faint">Back</span></div></div>
+      <MuscleBody sets={sets}/>
       {top.length > 0 && <MuscleBars sets={sets}/>}
       {weeksBack === 4 && top.length > 0 && <p className="meta">Average sets a week over the last four full weeks.</p>}
       <p className="meta">{!top.length ? 'Nothing logged yet. Finish a session and the muscles you worked light up.' : missing.length ? `Not trained: ${missing.join(', ')}.` : 'Every muscle group got some work.'} Brighter means more sets; about 10 a week is plenty for one muscle.</p>
@@ -6926,13 +7075,148 @@ function PlanWeek({ week }) {
     </span>
   );
 }
-function ImportCard({ plan, prog, onImport }) {
+// ─────────────────────────────────────────
+// Build your own plan: days, exercises, weeks. The half-built plan is kept on this phone until it's started.
+// ─────────────────────────────────────────
+const BUILD_DAYS = {
+  1: ['Full body'], 2: ['Upper', 'Lower'], 3: ['Push', 'Pull', 'Legs'], 4: ['Upper A', 'Lower A', 'Upper B', 'Lower B'],
+  5: ['Push', 'Pull', 'Legs', 'Upper', 'Lower'], 6: ['Push A', 'Pull A', 'Legs A', 'Push B', 'Pull B', 'Legs B'],
+};
+let buildId = 0;
+const newDay = (name, ex = []) => ({ id: `${Date.now()}-${buildId++}`, name, ex });
+function draftFromPlan(plan, week, name) {
+  return { name, weeks: Math.min(16, getTotalProgrammeWeeks(plan)), easy: true, days: Object.entries(plan[String(week)] || {}).map(([n, l]) => newDay(n, l.map(x => ({ exercise: x.exercise, sets: x.sets || 3, reps: x.reps || 10, weight: x.weight || '' })))) };
+}
+function planFromDraft(d) {
+  const plan = {};
+  for (let w = 1; w <= d.weeks; w++) {
+    const last = d.easy && d.weeks >= 4 && w === d.weeks;
+    plan[String(w)] = Object.fromEntries(d.days.map(x => [x.name.trim(), x.ex.map(r => ({ exercise: r.exercise, sets: last ? Math.max(1, r.sets - 1) : r.sets, reps: r.reps, weight: r.weight || '' }))]));
+  }
+  return plan;
+}
+function draftProblem(d) {
+  if (!d.days.length) return 'Add a day to start.';
+  if (d.days.some(x => !x.name.trim())) return 'Give every day a name.';
+  const names = d.days.map(x => x.name.trim().toLowerCase()), twice = d.days.find((x, i) => names.indexOf(names[i]) !== i);
+  if (twice) return `Two days are called ${twice.name.trim()}. Change one of them.`;
+  const empty = d.days.filter(x => !x.ex.length).map(x => x.name.trim());
+  if (empty.length) return `Add exercises to ${empty.length === 1 ? empty[0] : `${empty.slice(0, -1).join(', ')} and ${empty[empty.length - 1]}`}.`;
+  return d.name.trim() ? null : 'Give your plan a name.';
+}
+function PlanBuilder({ plan, prog, library, onImport, onCreateExercise, onDone }) {
+  const [draft, setDraft] = useState(() => { const d = readJSON(BUILD_KEY, null); return d && Array.isArray(d.days) ? d : null; });
+  const [open, setOpen] = useState(() => (draft && draft.days[0] || {}).id || null);
+  const [picker, setPicker] = useState(null);     // { mode: 'many', day } | { mode: 'swap', day, idx }
+  const [sure, setSure] = useState(false), [err, setErr] = useState(false);
+  const total = getTotalProgrammeWeeks(plan);
+  function save(d) { setDraft(d); if (d) writeJSON(BUILD_KEY, d); else localStorage.removeItem(BUILD_KEY); }
+  function begin(d) { haptic(); save(d); setOpen(d.days[0] ? d.days[0].id : null); window.scrollTo(0, 0); }
+  async function copyBuiltIn(b) {
+    setErr(false);
+    try { const r = await fetch(b.file); if (!r.ok) throw new Error(); begin(draftFromPlan(parseCSV(await r.text()), 1, `My ${b.name.charAt(0).toLowerCase() + b.name.slice(1)}`)); } catch { setErr(true); }
+  }
+  if (!draft) return (
+    <>
+      <div className="card">
+        <h2 className="sec-h">How many days a week?</h2>
+        <p className="meta" style={{ margin: '6px 0 12px' }}>You get a set of days to fill in. Names and number of days can change later.</p>
+        <div className="build-days">{[1, 2, 3, 4, 5, 6].map(n => <button key={n} onClick={() => begin({ name: 'My plan', weeks: 6, easy: true, days: BUILD_DAYS[n].map(x => newDay(x)) })} aria-label={`${n} day${n === 1 ? '' : 's'} a week`}><b className="num">{n}</b><span>{n === 1 ? 'day' : 'days'}</span></button>)}</div>
+      </div>
+      <div className="card">
+        <h2 className="sec-h">Or copy a plan and change it</h2>
+        <div style={{ marginTop: 8 }}>
+          {total > 0 && prog && <button className="row" onClick={() => begin(draftFromPlan(plan, Math.min(prog.week, total), `My ${prog.name}`))}><span>{prog.name}, my plan now</span><IconRight size={16}/></button>}
+          {BUILTIN_PLANS.filter(b => !prog || b.name !== prog.name).map(b => <button key={b.file} className="row" onClick={() => copyBuiltIn(b)}><span>{b.name}</span><IconRight size={16}/></button>)}
+        </div>
+        {err && <p className="meta">Couldn’t load that plan. Check you’re online and try again.</p>}
+      </div>
+    </>
+  );
+
+  const setDays = days => save({ ...draft, days });
+  const upDay = (id, fn) => setDays(draft.days.map(x => x.id === id ? { ...x, ...fn(x) } : x));
+  const swapAt = (a, i, j) => { const n = [...a]; [n[i], n[j]] = [n[j], n[i]]; return n; };
+  const fresh = n => ({ exercise: n, sets: 3, reps: isTimed(n) ? 30 : 10, weight: '' });
+  const pickDay = picker && draft.days.find(x => x.id === picker.day);
+  function pick(n) {
+    const id = canonId(n);
+    if (picker.mode === 'swap') { upDay(picker.day, x => ({ ex: x.ex.map((r, i) => i === picker.idx ? { ...r, exercise: n, weight: '', reps: isTimed(n) !== isTimed(r.exercise) ? fresh(n).reps : r.reps } : r) })); setPicker(null); return; }
+    upDay(picker.day, x => ({ ex: x.ex.some(r => canonId(r.exercise) === id) ? x.ex.filter(r => canonId(r.exercise) !== id) : [...x.ex, fresh(n)] }));
+  }
+  const problem = draftProblem(draft), f = sessionFigure(draft.days.flatMap(x => x.ex)), none = f ? MAP_MUSCLES.filter(m => !f.sets[m]) : [];
+  return (
+    <>
+      <div className="card">
+        <label className="label" htmlFor="plan-name">Plan name</label>
+        <input id="plan-name" className="field" value={draft.name} maxLength={40} onChange={e => save({ ...draft, name: e.target.value })}/>
+        <div className="build-line"><span>Weeks</span><Stepper value={draft.weeks} label="weeks" onChange={v => save({ ...draft, weeks: Math.min(16, v) })}/></div>
+        {draft.weeks >= 4 && <div className="build-line"><span>Last week<small>One set less, to recover</small></span>
+          <div className="segmented sm" role="group" aria-label="Last week"><button className={draft.easy ? 'on' : ''} aria-pressed={!!draft.easy} onClick={() => save({ ...draft, easy: true })}>Easier</button><button className={draft.easy ? '' : 'on'} aria-pressed={!draft.easy} onClick={() => save({ ...draft, easy: false })}>Same</button></div></div>}
+      </div>
+      {draft.days.map((x, i) => {
+        const on = open === x.id;
+        return (
+          <section key={x.id} className="card build-day" aria-label={x.name || `Day ${i + 1}`}>
+            <button className="build-top" aria-expanded={on} onClick={() => { haptic(); setOpen(on ? null : x.id); }}>
+              <span><b>{x.name || `Day ${i + 1}`}</b><small>{x.ex.length ? `${x.ex.length} exercise${x.ex.length === 1 ? '' : 's'}, ${x.ex.reduce((n, r) => n + r.sets, 0)} sets` : 'Nothing in it yet'}</small></span>
+              <i className={on ? 'on' : ''}><IconDown size={18}/></i>
+            </button>
+            {on && <>
+              <div className="build-name">
+                <input className="field" value={x.name} maxLength={30} aria-label="Day name" onChange={e => upDay(x.id, () => ({ name: e.target.value }))}/>
+                <button className="mini" disabled={i === 0} aria-label={`Move ${x.name} earlier`} onClick={() => setDays(swapAt(draft.days, i, i - 1))}><IconUp/></button>
+                <button className="mini" disabled={i === draft.days.length - 1} aria-label={`Move ${x.name} later`} onClick={() => setDays(swapAt(draft.days, i, i + 1))}><IconDown size={16}/></button>
+              </div>
+              {x.ex.map((r, k) => {
+                const timed = isTimed(r.exercise);
+                return (
+                  <div className="edit-row" key={r.exercise + k}>
+                    <div className="edit-top">
+                      <button className="edit-name" onClick={() => setPicker({ mode: 'swap', day: x.id, idx: k })}>{r.exercise}</button>
+                      <div style={{ display: 'flex', gap: 4 }}>
+                        <button className="mini" disabled={k === 0} aria-label={`Move ${r.exercise} up`} onClick={() => upDay(x.id, d => ({ ex: swapAt(d.ex, k, k - 1) }))}><IconUp/></button>
+                        <button className="mini" disabled={k === x.ex.length - 1} aria-label={`Move ${r.exercise} down`} onClick={() => upDay(x.id, d => ({ ex: swapAt(d.ex, k, k + 1) }))}><IconDown size={16}/></button>
+                        <button className="mini" aria-label={`Remove ${r.exercise}`} onClick={() => upDay(x.id, d => ({ ex: d.ex.filter((_, j) => j !== k) }))}><IconX size={14}/></button>
+                      </div>
+                    </div>
+                    <div className="edit-ctrls">
+                      <span className="faint">Sets</span><Stepper value={r.sets} label="sets" onChange={v => upDay(x.id, d => ({ ex: d.ex.map((q, j) => j === k ? { ...q, sets: Math.min(12, v) } : q) }))}/>
+                      <span className="faint">{timed ? 'Secs' : 'Reps'}</span><Stepper value={r.reps} label={timed ? 'seconds' : 'reps'} onChange={v => upDay(x.id, d => ({ ex: d.ex.map((q, j) => j === k ? { ...q, reps: timed ? Math.max(5, q.reps + (v > q.reps ? 5 : -5)) : v } : q) }))}/>
+                    </div>
+                  </div>
+                );
+              })}
+              <button className="create-row" onClick={() => { haptic(); setPicker({ mode: 'many', day: x.id }); }}>+ Add exercises</button>
+              {draft.days.length > 1 && <button className="link-btn" onClick={() => { haptic(); setDays(draft.days.filter(q => q.id !== x.id)); setOpen(null); }}>Remove this day</button>}
+            </>}
+          </section>
+        );
+      })}
+      {draft.days.length < 7 && <button className="btn btn-secondary build-add" onClick={() => { haptic(); let n = draft.days.length + 1; while (draft.days.some(x => x.name === `Day ${n}`)) n++; const d = newDay(`Day ${n}`); setDays([...draft.days, d]); setOpen(d.id); }}>Add another day</button>}
+      {f && <div className="card"><div className="sec-top"><h2 className="sec-h">Sets by muscle</h2><span className="sec-side">each week</span></div><MuscleBars sets={f.sets}/>{none.length > 0 && <p className="meta">Nothing aimed at: {none.join(', ')}.</p>}</div>}
+      <div className="card">
+        {problem ? <p className="meta" role="status" style={{ marginBottom: 12 }}>{problem}</p> : total > 0 && prog ? <p className="meta" style={{ marginBottom: 12 }}>{prog.name} moves to Past programmes. Every session you’ve logged stays.</p> : null}
+        <button className="btn btn-primary" disabled={!!problem} onClick={() => { haptic(); onImport(planFromDraft(draft), draft.name.trim()); save(null); onDone(); }}>Start this plan</button>
+        <p className="meta" style={{ marginTop: 12 }}>Saved on this phone as you go, so you can finish it later.</p>
+        {sure ? <div className="btn-row"><button className="btn btn-secondary btn-sm" onClick={() => setSure(false)}>Keep it</button><button className="btn btn-secondary btn-sm" onClick={() => { save(null); setSure(false); window.scrollTo(0, 0); }}>Yes, clear it</button></div>
+          : <button className="link-btn" onClick={() => setSure(true)}>Clear and start over</button>}
+      </div>
+      {picker && pickDay && <ExercisePicker mode={picker.mode} current={picker.mode === 'swap' ? pickDay.ex[picker.idx].exercise : null} library={library} into={pickDay.name}
+        picked={picker.mode === 'many' ? new Set(pickDay.ex.map(r => canonId(r.exercise))) : null} onClose={() => setPicker(null)} onPick={pick} onCreate={n => { onCreateExercise(n); pick(n); }}/>}
+    </>
+  );
+}
+
+function ImportCard({ plan, prog, onImport, onBuild }) {
   const [over, setOver] = useState(false);
   const [status, setStatus] = useState(null);
   const [showFormat, setShowFormat] = useState(false);
   const [pending, setPending] = useState(null);   // { parsed, wks, name }
-  const fileRef = useRef();
+  const fileRef = useRef(), askRef = useRef();
   const total = getTotalProgrammeWeeks(plan);
+  const asking = !!pending;
+  useEffect(() => { if (asking && askRef.current) askRef.current.scrollIntoView({ block: 'center', behavior: REDUCED() ? 'auto' : 'smooth' }); }, [asking]);
   function processText(text, fileName, week) {
       const parsed = parseCSV(text);
       const wks = getTotalProgrammeWeeks(parsed);
@@ -6975,7 +7259,7 @@ function ImportCard({ plan, prog, onImport }) {
       )}
       {status && <div className={`banner ${status.ok ? 'ok' : 'err'}`}>{status.msg}</div>}
       {pending && (
-        <div className="didyoumean" style={{ marginTop: 0 }}>
+        <div className="didyoumean" ref={askRef} style={{ marginTop: 0 }}>
           <p>{pending.wks} weeks, {Object.keys(pending.parsed['1'] || {}).length} sessions a week, done in any order on any day. Name the programme:</p>
           <input className="field" value={pending.name} onChange={e => setPending({ ...pending, name: e.target.value })} style={{ marginBottom: 14 }}/>
           {pending.week && <div style={{ marginBottom: 14 }}><p className="faint" style={{ fontSize: 14, marginBottom: 8 }}>Suggested week. Miss a day? The next session just waits for you.</p><PlanWeek week={pending.week}/></div>}
@@ -7002,23 +7286,26 @@ function ImportCard({ plan, prog, onImport }) {
           </div>
         </div>
       )}
+      {!pending && (
+        <div className="builtin-plans">
+          <h2 className="sec-h" style={{ margin: '0 0 10px' }}>Ready-made plans</h2>
+          {BUILTIN_PLANS.map(b => (
+            <button key={b.file} className="btn btn-secondary builtin-plan" onClick={() => useBuiltIn(b)}>
+              <b>{b.name}{prog && total > 0 && prog.name === b.name ? ', your plan now' : ''}</b><span className="faint">{b.blurb}</span>{b.week && <PlanWeek week={b.week}/>}
+            </button>
+          ))}
+          <button className="btn btn-secondary builtin-plan" onClick={() => { haptic(); onBuild(); }}>
+            <b>Build your own</b><span className="faint">{readJSON(BUILD_KEY, null) ? 'You have one half built. Carry on with it.' : 'Pick your days and exercises, or copy a plan and change it.'}</span>
+          </button>
+        </div>
+      )}
       <div className={`dropzone${over ? ' over' : ''}`} onClick={() => fileRef.current?.click()} role="button"
         onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={e => { e.preventDefault(); setOver(false); processFile(e.dataTransfer.files[0]); }}>
-        <strong>{total ? 'Import a new plan' : 'Import your plan'}</strong>
+        <strong>Import a plan file</strong>
         <span className="muted" style={{ fontSize: 14 }}>Tap to pick a CSV file. Your logs always stay.</span>
         <input ref={fileRef} type="file" accept=".csv,.txt,.md" style={{ display: 'none' }} onChange={e => { processFile(e.target.files[0]); e.target.value = ''; }}/>
       </div>
-      {!pending && (
-        <div className="builtin-plans">
-          <p className="faint" style={{ fontSize: 14, margin: '14px 0 8px' }}>Or start with a ready-made plan:</p>
-          {BUILTIN_PLANS.map(b => (
-            <button key={b.file} className="btn btn-secondary builtin-plan" onClick={() => useBuiltIn(b)}>
-              <b>{b.name}</b><span className="faint">{b.blurb}</span>{b.week && <PlanWeek week={b.week}/>}
-            </button>
-          ))}
-        </div>
-      )}
       <button className="link-btn" onClick={() => setShowFormat(!showFormat)}>{showFormat ? 'Hide the CSV format' : 'Show the CSV format'}</button>
       {showFormat && <>
         <div className="code">{`Week,Day,Exercise,Sets,Reps,Weight
@@ -7789,7 +8076,7 @@ function ExportCard({ person, sessions, bodyEntries }) {
   );
 }
 
-const PLAN_PAGES = { goal: 'Bodyweight goal', import: 'Import a plan', backup: 'Backup', names: 'Exercise names', blocks: 'Previous blocks', fresh: 'Start fresh', people: 'People' };
+const PLAN_PAGES = { goal: 'Bodyweight goal', import: 'Choose a plan', build: 'Build your own', backup: 'Backup', names: 'Exercise names', blocks: 'Previous blocks', fresh: 'Start fresh', people: 'People' };
 
 function PlanView(p) {
   const { plan, prog, sessions, page, onPage, activeGoal } = p;
@@ -7804,7 +8091,8 @@ function PlanView(p) {
         <div className="session-top"><button className="back-btn" onClick={() => onPage(null)}><IconLeft/> Plan</button></div>
         <div className="page-title">{PLAN_PAGES[page]}</div>
         {page === 'goal'   && <GoalCard key={activeGoal?.id || 'none'} activeGoal={activeGoal} onUpdateGoal={p.onUpdateGoal} onNewGoal={p.onNewGoal}/>}
-        {page === 'import' && <ImportCard plan={plan} prog={prog} onImport={p.onImport}/>}
+        {page === 'import' && <ImportCard plan={plan} prog={prog} onImport={p.onImport} onBuild={() => { onPage('build'); window.scrollTo(0, 0); }}/>}
+        {page === 'build'  && <PlanBuilder plan={plan} prog={prog} library={p.library} onImport={p.onImport} onCreateExercise={p.onCreateExercise} onDone={() => { onPage(null); window.scrollTo(0, 0); }}/>}
         {page === 'people' && <PeopleCard profiles={p.profiles} onChange={p.onProfiles}/>}
         {page === 'names'  && <NamesCard sessions={sessions} aliases={p.aliases} onMerge={p.onMerge} onUnmerge={p.onUnmerge}/>}
         {page === 'backup' && <BackupCard onRestored={p.onRestored} cloud={p.cloud} onCloudKey={p.onCloudKey} onCloudNow={p.onCloudNow} onCloudOff={p.onCloudOff}/>}
@@ -7850,7 +8138,7 @@ function PlanView(p) {
     <div className="view-enter plan">
       <div className="hdr" data-sec="header">
         <div className="page-title">Plan</div>
-        <button className="link-btn" onClick={() => onPage('import')}>{active ? 'Import a new plan' : 'Import a plan'}</button>
+        <button className="link-btn" onClick={() => onPage('import')}>{active ? 'Change plan' : 'Choose a plan'}</button>
       </div>
       <section className="prog" data-sec="hero">
         <div className="lab">Programme</div>
@@ -7870,7 +8158,7 @@ function PlanView(p) {
         ) : (
           <>
             <h1 className="prog-name">No programme</h1>
-            <p className="meta">No programme loaded. Import a CSV, or start a session from Train and add exercises as you go.</p>
+            <p className="meta">No programme loaded. Choose a plan, or start a session from Train and add exercises as you go.</p>
           </>
         )}
       </section>
@@ -7960,7 +8248,7 @@ const SYNC_KEY = 'fitness_sync_meta';           // { store: { item: [fingerprint
 const SYNC_LISTS = new Set([SESS_KEY, BODY_KEY, GOALS_KEY, GOAL_HIST_KEY, LIB_KEY, PAUSES_KEY, IPOD_KEY, LIFT_GOALS_KEY, PROG_HIST_KEY]);
 const SYNC_DAYS = new Set([WATER_KEY, HABITS_KEY, PROTEIN_KEY, SLEEP_KEY]);
 const SYNC_PLAN = [PLAN_KEY, PROG_KEY, PLAN_DATE_KEY];   // these three only make sense together
-const SYNC_KEYS = BACKUP_KEYS.filter(k => k !== DRAFT_KEY && !SYNC_PLAN.includes(k));   // a workout in progress stays on its own device
+const SYNC_KEYS = BACKUP_KEYS.filter(k => k !== DRAFT_KEY && k !== BUILD_KEY && !SYNC_PLAN.includes(k));   // a workout in progress stays on its own device
 function syncHash(str) {
   let a = 0xdeadbeef, b = 0x41c6ce57;
   for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
@@ -8645,7 +8933,7 @@ function App() {
               onTogglePhotos={handleTogglePhotos} onUploadPhoto={handleUploadPhoto} onDeletePhoto={handleDeletePhoto}/>}
             {tab === 'progress' && <ProgressView key={Object.keys(aliases).length} sessions={sessions} library={library}
               lastMonth={sessions.some(s => ymOf(s.date) === lastMonth) ? lastMonth : null} onOpenReport={openReport}/>}
-            {tab === 'plan' && <PlanView page={planPage} onPage={p => changeTab('plan', p)}
+            {tab === 'plan' && <PlanView library={library} onCreateExercise={handleCreateExercise} page={planPage} onPage={p => changeTab('plan', p)}
               plan={plan} prog={prog} sessions={sessions} bodyEntries={bodyEntries} activeGoal={activeGoal} goalHistory={goalHistory} progHistory={progHistory} aliases={aliases} cloud={cloud}
               onEditSession={setEditing} onReorder={handleReorder} onImport={handleImport} onUpdateGoal={handleUpdateGoal} onNewGoal={handleNewGoal}
               onMerge={handleMerge} onUnmerge={handleUnmerge} onRestored={handleRestored}

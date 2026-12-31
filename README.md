@@ -63,8 +63,8 @@ It now opens full screen like a normal app. It needs a signal when you open it (
 
 ### Load a programme
 
-1. Open the app and go to **Plan > Import a plan**.
-2. Pick `examples/starter-programme.csv` (or your own file, see "Make your own programme" below).
+1. Open the app and go to **Plan > Choose a plan**.
+2. Tap a ready-made plan, or **Build your own** to pick your days and exercises in the app. You can also tap **Import a plan file** and pick `examples/starter-programme.csv` (or your own file, see "Make your own programme" below).
 3. Check the preview, give it a name and tap **Start programme**.
 
 Or skip all that: tap **Start an empty session** and add exercises as you go.
