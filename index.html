@@ -587,7 +587,11 @@
     .pl i.thin:nth-child(even) b { margin-top: 20px; }
     .plate-m { margin-top: 40px; text-align: center; font-size: 15px; color: var(--t2); line-height: 1.45; }
     .plate-m b { color: var(--t1); font-weight: 600; }
-    .bar-pick { justify-content: center; margin-top: 14px; }
+    .bar-h { margin-top: 22px; text-align: center; }
+    .bar-pick { justify-content: center; margin-top: 10px; flex-shrink: 0; } @media (max-width: 359px) { .bar-pick { gap: 6px; } .bar-pick .chip { padding: 0 11px; } }
+    .bar-own { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; font-size: 16px; color: var(--t2); } .bar-own .field { width: 96px; text-align: center; }
+    .bar-note { margin-top: 12px; text-align: center; font-size: 15px; line-height: 1.45; color: var(--t2); }
+    .bar-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; font-size: 15px; color: var(--t2); } .bar-btn b { color: var(--t1); font-weight: 600; } .bar-btn span { margin-left: 4px; text-decoration: underline; text-underline-offset: 3px; }
 
     /* ── Finish ── */
     .fin { min-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 48px); display: flex; flex-direction: column; }
@@ -1476,6 +1480,7 @@ const WEEK_SEEN_KEY   = 'fitness_week_summary_seen'; // 'YYYY-MM-DD': Monday of 
 const RUN_GOAL_KEY    = 'fitness_run_goal_km';       // distance goal for one treadmill run, default 5
 const REPORT_SEEN_KEY = 'fitness_report_seen';      // 'YYYY-MM': the last monthly report that was opened
 const BAR_KEY         = 'fitness_bar_kg';           // bar weight for plate maths, default 20
+const BAR_BY_KEY      = 'fitness_bar_by_exercise';  // { [exercise id]: kg }, where the bar isn't the usual one
 const IPOD_KEY        = 'fitness_ipod_arrivals';    // [{ id, at }]: iPod sessions whose arrival card is still on Home
 
 function readJSON(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } }
@@ -2319,7 +2324,7 @@ const LIFT_GOALS_KEY = 'fitness_lift_goals';    // [{ id, exercise, kg, by: 'YYY
 const PROTEIN_KEY = 'fitness_protein';          // { goal, days: { date: g } }
 const SLEEP_KEY = 'fitness_sleep';              // { days: { date: hours } }, dated by the morning
 const BACKUP_KEYS = [PROTEIN_KEY, SLEEP_KEY, WATER_KEY, HABITS_KEY, LIFT_GOALS_KEY, 'fitness_programme_state', 'fitness_programmes', PLAN_KEY, SESS_KEY, PLAN_DATE_KEY, DRAFT_KEY, BUILD_KEY, BODY_KEY, GOALS_KEY, PREFS_KEY, GOAL_KEY, GOAL_HIST_KEY, LIB_KEY, ALIAS_KEY, APP_PREFS_KEY,
-  PAUSES_KEY, REPORT_SEEN_KEY, BAR_KEY, IPOD_KEY, WEEK_SEEN_KEY, RUN_GOAL_KEY, VITALS_CHAT_KEY];
+  PAUSES_KEY, REPORT_SEEN_KEY, BAR_KEY, BAR_BY_KEY, IPOD_KEY, WEEK_SEEN_KEY, RUN_GOAL_KEY, VITALS_CHAT_KEY];
 
 // ── People on this phone ──
 // The person training now always uses the normal fitness_* keys, so a phone with one person works exactly as
@@ -2481,6 +2486,7 @@ function loadPauses()     { const v = readJSON(PAUSES_KEY, []); return Array.isA
 function savePauses(p)    { writeJSON(PAUSES_KEY, p); }
 function loadReportSeen() { return readJSON(REPORT_SEEN_KEY, null); }
 function loadBarKg()      { const v = Number(readJSON(BAR_KEY, 20)); return v > 0 ? v : 20; }
+function loadBarBy()      { const v = readJSON(BAR_BY_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
 function loadArrivals()   { const v = readJSON(IPOD_KEY, []); return Array.isArray(v) ? v : []; }
 function saveArrivals(a)  { if (a.length) writeJSON(IPOD_KEY, a); else localStorage.removeItem(IPOD_KEY); }
 
@@ -4896,9 +4902,14 @@ function setPreview(st, sug, timed) {
 // ─────────────────────────────────────────
 
 const PLATE_H = { 25: 70, 20: 64, 15: 56, 10: 48, 5: 38, 2.5: 30, 1.25: 24 };
-const BAR_OPTIONS = [20, 15, 10];
+const BAR_OPTIONS = [10, 15, 20];
+const barOk = v => { const n = parseFloat(String(v).replace(',', '.')); return n >= 1 && n <= 100 ? Math.round(n * 100) / 100 : null; };
 
-function PlateSheet({ title, value, sug, barKg, onChange, onBar, onClose }) {
+function PlateSheet({ title, value, sug, barKg, onChange, onBar, onBarAll, onClose }) {
+  const own = !BAR_OPTIONS.includes(barKg);
+  const [typing, setTyping] = useState(own ? fmtNum(barKg) : null);   // the typed bar weight; null while one of the usual bars is picked
+  const before = useRef(barKg);
+  const typeBar = v => { setTyping(v); onBar(barOk(v) ?? before.current); };
   const kg = parseWeight(value) ?? parseWeight(sug) ?? barKg;
   const step = d => { haptic(); onChange(fmtNum(Math.max(0, Math.round((kg + d) * 100) / 100))); };
   const { plates, left } = platesPerSide(kg, barKg);
@@ -4920,9 +4931,14 @@ function PlateSheet({ title, value, sug, barKg, onChange, onBar, onClose }) {
         {plates.length ? <>Each side: <b className="num">{plates.join(' + ')}</b>. </> : kg <= barKg ? <>Just the bar. </> : null}Bar {fmtNum(barKg)} kg.
         {left > 0 && <> {fmtNum(left * 2)} kg of that can’t be made with these plates.</>}
       </p>
+      <h2 className="sec-h bar-h">Bar weight</h2>
       <div className="chips bar-pick" role="group" aria-label="Bar weight">
-        {BAR_OPTIONS.map(b => <button key={b} className={`chip${barKg === b ? ' on' : ''}`} onClick={() => { haptic(); onBar(b); }}>{b} kg bar</button>)}
+        {BAR_OPTIONS.map(b => <button key={b} className={`chip${typing === null && barKg === b ? ' on' : ''}`} aria-pressed={typing === null && barKg === b} onClick={() => { haptic(); before.current = b; setTyping(null); onBar(b); }}>{b} kg</button>)}
+        <button className={`chip${typing !== null ? ' on' : ''}`} aria-pressed={typing !== null} onClick={() => { haptic(); if (typing === null) { before.current = barKg; setTyping(''); } }}>Other</button>
       </div>
+      {typing !== null && <label className="bar-own"><span>My bar</span><input className="field" type="text" inputMode="decimal" autoFocus={!own} value={typing} placeholder="12.5" aria-label="Bar weight in kg" onChange={e => typeBar(e.target.value)}/><span>kg</span></label>}
+      {typing !== null && typing !== '' && barOk(typing) === null && <p className="bar-note" role="status">Type a weight from 1 to 100 kg.</p>}
+      {onBarAll && <p className="bar-note">Saved for this exercise. <button className="link-btn" onClick={() => { haptic('success'); onBarAll(barKg); }}>Use {fmtNum(barKg)} kg for every bar exercise</button></p>}
       <button className="btn btn-primary" style={{ marginTop: 16, flexShrink: 0 }} onClick={() => { haptic(); onClose(); }}>Done</button>
     </Sheet>
   );
@@ -4945,8 +4961,8 @@ const CheckSvg = ({ size = 18, sw = 2.6 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline pathLength="1" points="5 12.5 10 17 19 7.5"/></svg>
 );
 
-function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isToday, appPrefs, barKg, open, glow, focusSet, resting, onHowTo,
-                        onChange, onOpen, onFocus, onTicked, onSwap, onMenu, onBar }) {
+function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isToday, appPrefs, barFor, open, glow, focusSet, resting, onHowTo,
+                        onChange, onOpen, onFocus, onTicked, onSwap, onMenu, onBar, onBarAll, barShared }) {
   const [stamped, setStamped] = useState(null);
   const [plates, setPlates] = useState(null);   // set index whose plate sheet is open
   const blockRef = useRef(), lastTop = useRef(null);
@@ -4960,6 +4976,7 @@ function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isT
   const allDone  = ex.sets.length > 0 && doneSets === ex.sets.length;
   const hit    = bestInExercise(ex, best, true);
   const bar    = !timed && usesBar(ex.exercise, library);
+  const barKg  = barFor(ex.exercise);
   const equip  = equipOf(ex.exercise, library);
 
   // The focus block keeps its place in the DOM while the set under it changes, so when a tick moves it
@@ -5051,6 +5068,7 @@ function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isT
         {last && <span className="faint">, last done {fmtLastSession(last.date)}</span>}
         {up && !ease && <div className="up-note">Up {fmtNum(up.step)} kg to {fmtNum(up.to)} kg: you hit every rep at {fmtNum(up.from)} kg twice in a row.</div>}
       </div>
+      {bar && ex.sets.length > 0 && <button className="bar-btn" onClick={() => { haptic(); setPlates(focusSet ?? 0); }} aria-label={`Bar ${fmtNum(barKg)} kg. Change the bar weight`}>Bar <b className="num">{fmtNum(barKg)} kg</b><span>Change</span></button>}
 
       <div className="sets">
         {ex.sets.map((st, j) => {
@@ -5127,7 +5145,7 @@ function ExerciseCard({ ex, idx, session, planList, sessions, library, ease, isT
       </div>
       <button className="add-set" onClick={() => { haptic(); patch(e => ({ ...e, sets: [...e.sets, blankSet(e.exercise)] })); }}><IconPlus size={16}/> Add set</button>
       {plates !== null && ex.sets[plates] && (
-        <PlateSheet title={`${ex.exercise}, set ${plates + 1}`} value={ex.sets[plates].weight ?? ''} barKg={barKg} onBar={onBar}
+        <PlateSheet title={`${ex.exercise}, set ${plates + 1}`} value={ex.sets[plates].weight ?? ''} barKg={barKg} onBar={kg => onBar(ex.exercise, kg)} onBarAll={barKg === barShared ? null : onBarAll}
           sug={suggestFor(plates, ex, planEx, last, timed, ease, up).weight} onChange={v => setField(plates, 'weight', v)} onClose={() => setPlates(null)}/>
       )}
     </div>
@@ -6151,7 +6169,7 @@ function QuickLog({ onLog }) {
     </form>
   );
 }
-function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, onBar, onChange, onSave, onDiscard, onBack, onCreateExercise, onSetRest, onPlanSwap, toast, onVitals }) {
+function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barFor, onBar, onBarAll, barShared, onChange, onSave, onDiscard, onBack, onCreateExercise, onSetRest, onPlanSwap, toast, onVitals }) {
   const [picker,   setPicker]   = useState(null);   // { mode: 'add' } | { mode: 'swap', idx }
   const [menu,     setMenu]     = useState(false);  // session options
   const [exMenu,   setExMenu]   = useState(null);   // index of the exercise whose options are open
@@ -6326,7 +6344,7 @@ function ActiveSession({ session, weekPlan, sessions, library, appPrefs, barKg, 
 
       {exs.map((e, i) => (
         <ExerciseCard key={`${i}-${e.exercise}`} ex={e} idx={i} session={session} planList={planList} sessions={sessions} library={library}
-          ease={ease} isToday={isToday} appPrefs={appPrefs} barKg={barKg} onBar={onBar} open={isOpen(i)} glow={glow === i}
+          ease={ease} isToday={isToday} appPrefs={appPrefs} barFor={barFor} onBar={onBar} onBarAll={onBarAll} barShared={barShared} open={isOpen(i)} glow={glow === i}
           focusSet={lit && lit.ex === i ? lit.set : null} resting={resting}
           onChange={onChange} onOpen={openEx} onTicked={ticked}
           onFocus={(ex, set) => setFocus({ ex, set })}
@@ -8315,7 +8333,7 @@ function syncSplit(data) {
         let id = base; for (let n = 2; m.has(id); n++) id = `${base}#${n}`;
         m.set(id, JSON.stringify(x));
       });
-    } else if (SYNC_DAYS.has(k) || k === ALIAS_KEY) {
+    } else if (SYNC_DAYS.has(k) || k === ALIAS_KEY || k === BAR_BY_KEY) {
       const { days, ...rest } = JSON.parse(raw) || {};
       Object.entries(rest).forEach(([f, v]) => m.set('x:' + f, JSON.stringify(v)));
       Object.entries(days || {}).forEach(([d, v]) => m.set('d:' + d, JSON.stringify(v)));
@@ -8335,7 +8353,7 @@ function syncJoin(split) {
       if (k === SESS_KEY) list.sort((a, b) => String(a.date).localeCompare(String(b.date)) || (a.finishedAt || 0) - (b.finishedAt || 0));
       if (k === PAUSES_KEY) list.sort((a, b) => a.start - b.start);
       data[k] = JSON.stringify(list);
-    } else if (SYNC_DAYS.has(k) || k === ALIAS_KEY) {
+    } else if (SYNC_DAYS.has(k) || k === ALIAS_KEY || k === BAR_BY_KEY) {
       const o = {}; if (SYNC_DAYS.has(k)) o.days = {};
       m.forEach((v, id) => { if (id.startsWith('d:')) o.days[id.slice(2)] = JSON.parse(v); else o[id.slice(2)] = JSON.parse(v); });
       data[k] = JSON.stringify(o);
@@ -8456,6 +8474,7 @@ function App() {
   const [reportSeen,  setReportSeen]  = useState(loadReportSeen);
   const [reportOpen,  setReportOpen]  = useState(null);   // 'YYYY-MM' of the monthly report on screen
   const [barKg,       setBarKgRaw]    = useState(loadBarKg);
+  const [barBy,       setBarByRaw]    = useState(loadBarBy);
   const [arrivals,    setArrivals]    = useState(loadArrivals);
   const [prog,        setProgRaw]     = useState(() => loadProgState(loadPlan(), loadPlanImportDate()));
   const [progHistory, setProgHistory] = useState(loadProgHistory);
@@ -8606,7 +8625,12 @@ function App() {
     if (!reportSeen || ym > reportSeen) { writeJSON(REPORT_SEEN_KEY, ym); setReportSeen(ym); }
     setReportOpen(ym); window.scrollTo(0, 0);
   }
-  function setBarKg(kg) { writeJSON(BAR_KEY, kg); setBarKgRaw(kg); }
+  // The bar for one exercise: its own, or the usual one.
+  const barFor = name => Number(barBy[canonId(name)]) || barKg;
+  function setBarOf(name, kg) {
+    setBarByRaw(was => { const next = { ...was }; if (kg === barKg) delete next[canonId(name)]; else next[canonId(name)] = kg; writeJSON(BAR_BY_KEY, next); return next; });
+  }
+  function setBarAll(kg) { writeJSON(BAR_KEY, kg); setBarKgRaw(kg); writeJSON(BAR_BY_KEY, {}); setBarByRaw({}); }
   function arrivalDone(id) { const a = loadArrivals().filter(x => x && x.id !== id); saveArrivals(a); setArrivals(a); }
   function handleCarry(o) {
     const next = applyPlanWeight(plan, o.day, o.fromWeek, o.exercise, o.kg);
@@ -8961,7 +8985,7 @@ function App() {
         ) : reportOpen ? (
           <MonthView ym={reportOpen} sessions={sessions} streakOpts={streakOpts} onBack={() => { setReportOpen(null); window.scrollTo(0, 0); }}/>
         ) : inSession ? (
-          <ActiveSession session={session} sessions={sessions} library={library} appPrefs={appPrefs} barKg={barKg} onBar={setBarKg}
+          <ActiveSession session={session} sessions={sessions} library={library} appPrefs={appPrefs} barFor={barFor} onBar={setBarOf} onBarAll={setBarAll} barShared={Object.keys(barBy).length ? null : barKg}
             weekPlan={getPlanWeekData(plan, session.week || prog?.week || 1)} onPlanSwap={handlePlanSwap}
             onChange={updateSession} onSave={handleSave} onDiscard={handleDiscard} onVitals={() => setVitalsOpen(true)}
             onBack={() => { setSessionOpen(false); setTab('week'); setPlanPage(null); }}

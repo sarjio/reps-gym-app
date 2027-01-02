@@ -118,7 +118,7 @@ At the start of a week, Home shows how last week went. It lists the lifts that a
 ### During a workout
 
 - When you hit every rep at the same weight two sessions in a row, the next session starts a step heavier (2.5 kg, or 2 kg for dumbbells) and says why. Miss a rep and the weight holds.
-- Tap the kg box on a barbell lift to see the plates for each side.
+- Tap the kg box on a barbell lift to see the plates for each side. Tap **Bar** to set that exercise's bar to 10, 15, 20 kg or any weight you type.
 
 - After you log a set, the next sets start at the weight you just used.
 - Beat your best on a lift and a **New best** banner shows at the top for a few seconds.
