@@ -36,7 +36,10 @@ process.env.GARMIN_PERSONAL_API_KEY = ' secret-key \n'; process.env.GARMIN_PASSC
 ok('a short passcode is not accepted', (await call({ ping: '1' })).json.needs.join() === 'GARMIN_PASSCODE' && (await call(week, 'short')).status === 503);
 process.env.GARMIN_PASSCODE = process.env.VITALS_PASSCODE = 'long-enough';
 ok('nor the Vitals one', (await call({ ping: '1' })).json.ok === false);
-process.env.VITALS_PASSCODE = 'other';
+ok('says why', (await call({ ping: '1' })).json.passcode === 'same as Vitals');
+process.env.GARMIN_PASSCODE = 'short'; ok('says too short', (await call({ ping: '1' })).json.passcode === 'too short');
+delete process.env.GARMIN_PASSCODE; ok('says missing', (await call({ ping: '1' })).json.passcode === 'missing');
+process.env.GARMIN_PASSCODE = 'long-enough'; process.env.VITALS_PASSCODE = 'other';
 ok('on', (await call({ ping: '1' })).json.ok === true);
 ok('wrong passcode, nothing asked', (await call(week, 'nope')).status === 401 && sent.length === 0);
 ok('no passcode', (await call(week, '')).status === 401 && sent.length === 0);

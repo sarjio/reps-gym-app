@@ -1,7 +1,7 @@
 // Garmin: reads one person's own watch data with Garmin's official Personal API and hands it to
 // their phone. Nothing is kept here: the phone saves it. Personal use only, as Garmin's terms ask.
 //
-//   GET /api/garmin?ping=1            -> { ok } (true once both settings are right), else { ok: false, needs: [names] }
+//   GET /api/garmin?ping=1            -> { ok } (true once both settings are right), else { ok: false, needs: [names], passcode: why }
 //   GET /api/garmin?check=1           -> 200 { ok: true } if header x-garmin-pass is right, else 401
 //   GET /api/garmin?from=D&to=D       -> { days: [...], workouts: [...], missing: [names] } for up to 28 days (header x-garmin-pass)
 //
@@ -24,6 +24,8 @@ function needs() {
   if (pass.length < 8 || pass === env('VITALS_PASSCODE')) out.push('GARMIN_PASSCODE');
   return out;
 }
+// Why the passcode isn't accepted, for whoever is setting it up. Never the passcode, and only while nothing can be read with it.
+const passWhy = () => { const pass = env('GARMIN_PASSCODE'); return !pass ? 'missing' : pass.length < 8 ? 'too short' : 'same as Vitals'; };
 const passOk = given => typeof given === 'string' && !!given && crypto.timingSafeEqual(hash(given), hash(env('GARMIN_PASSCODE')));
 
 // Garmin swaps the key for an access token that lasts 24 hours. Kept in memory while this function stays warm, and only for the same key.
@@ -83,7 +85,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const missing = needs();
   if (req.method !== 'GET') return res.status(405).json({ error: 'method not allowed' });
-  if (req.query.ping) return res.status(200).json(missing.length ? { ok: false, needs: missing } : { ok: true });
+  if (req.query.ping) return res.status(200).json(missing.length ? { ok: false, needs: missing, ...(missing.includes('GARMIN_PASSCODE') && { passcode: passWhy() }) } : { ok: true });
   if (missing.length) return res.status(503).json({ error: 'not configured' });
   if (!passOk(req.headers['x-garmin-pass'])) {
     await new Promise(r => setTimeout(r, 600));   // slows down guessing
