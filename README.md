@@ -94,6 +94,8 @@ That's it. Backups are private, and the server keeps a copy for each day so you 
 | `BACKUP_KEY` | Vercel project | Only for online backup | A passphrase you make up |
 | `ANTHROPIC_API_KEY` | Vercel project | Only for the Claude coach and Vitals | Claude Console > API keys |
 | `GEMINI_API_KEY` | Vercel project | Only for Vitals on Google's free plan | Google AI Studio > API keys |
+| `GARMIN_PERSONAL_API_KEY` | Vercel project | Only for a Garmin watch | Garmin Connect > Personal API key |
+| `GARMIN_PASSCODE` | Vercel project | Only for a Garmin watch | A passcode only you know, 8 characters or more, not the Vitals one |
 | `VITALS_PASSCODE` | Vercel project | Only for the full Vitals chat | A passcode you make up and give to the people you let use it |
 | `REPS_URL` | `.env` on your computer | Only for the iPod sync | Your app's address, e.g. `https://reps-gym-app-yourname.vercel.app` |
 | `REPS_BACKUP_KEY` | `.env` on your computer | Only for the iPod sync | The same passphrase as `BACKUP_KEY` |
@@ -118,7 +120,17 @@ At the start of a week, Home shows how last week went. It lists the lifts that a
 
 ### Readiness and fitness
 
-Tap how long you slept on Home and **Readiness** gives a score out of 100: 25 parts sleep (against 8 hours) and 15 parts how hard the last 7 days of training were against the last 6 weeks. Those are the shares they'd have beside HRV and resting heart rate from a watch, which Reps doesn't read yet. With no sleep logged there's no score. Training counts after 14 days of logs, and your normal sleep range after 14 nights. Progress shows the same two averages as **Fitness and tiredness**. Training load is an estimate: 3 points a set and 1.7 a minute of cardio. It's worked out on your phone, isn't sent anywhere, and isn't medical advice.
+Tap how long you slept on Home and **Readiness** gives a score out of 100: 25 parts sleep (against 8 hours) and 15 parts how hard the last 7 days of training were against the last 6 weeks. Those are the shares they'd have beside HRV and resting heart rate from a watch, which join in once a Garmin is connected (below). With nothing from last night there's no score. Training counts after 14 days of logs, and your normal sleep range after 14 nights. Progress shows the same two averages as **Fitness and tiredness**. Training load is an estimate: 3 points a set and 1.7 a minute of cardio. It's worked out on your phone, isn't sent anywhere, and isn't medical advice.
+
+### Garmin watch (optional)
+
+Reps can read your own sleep, HRV, resting heart rate, steps and workouts with Garmin's official [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-faq/). It's for one person's own, non-commercial use, so it reads the watch of whoever set up the app and nobody else's.
+
+1. On [Garmin's key page](https://connect.garmin.com/app/settings/personalApiToken), choose **Create Key**, one year, and copy it. Garmin shows it once.
+2. In Vercel, under **Settings > Environment Variables**, add `GARMIN_PERSONAL_API_KEY` (the key) and `GARMIN_PASSCODE` (a new passcode, 8 characters or more, not the Vitals one). Redeploy.
+3. In Reps, open **Plan > Garmin watch** and type that passcode.
+
+It loads the last 16 weeks, then updates about once an hour while Reps is open, reading the last 7 days again each time. A workout that's in both Reps and Garmin counts once. Watch data stays on that phone: it isn't in backups, isn't kept on the server and isn't sent to the AI. When a key runs out, make a new one and replace it in Vercel.
 
 ### During a workout
 
@@ -304,6 +316,7 @@ python3 scripts/validate_plan_csv.py examples/starter-programme.csv
 - Progress photos are never sent to the online backup. They're only in the downloaded backup file.
 - Vitals (if you set it up) sends a summary of your training and the chat to Claude, or to Google if you chose Gemini, when you send a message. If you turn on **AI words**, a few facts about a workout or a week also go when you open Home, finish a workout or get the weekly check-in. With AI words off, nothing is sent when you just open the app.
 - With several people on one phone, everyone's data is on that phone. Anyone who can unlock the phone can switch person, so only share a phone with people you'd share your log with.
+- Garmin (if you connect it) sends your watch data through your own Vercel app to your phone. The server keeps none of it.
 - No analytics, no ads, no tracking.
 
 ## Licence
