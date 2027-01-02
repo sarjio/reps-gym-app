@@ -58,5 +58,16 @@ ok('still no personal details', !/Zed|81\.3|77\.7/.test(JSON.stringify(sent[1].b
 answers = [[403, { error: { code: 403, message: 'Not enabled in project 123456789 see https://x.y/z' } }]]; r = await ask(); ok('says why, no project number', r.status === 502 && /403 Not enabled/.test(r.json.error) && !/123456789|https/.test(r.json.error));
 answers = [[200, { promptFeedback: { blockReason: 'SAFETY' } }]]; r = await ask(); ok('blocked question', r.status === 200 && /can’t help/.test(r.json.reply));
 answers = [[200, { candidates: [{ finishReason: 'MAX_TOKENS' }] }]]; r = await ask(); ok('too long', /too long/.test(r.json.reply));
+// Coach words
+const coach = (kind, facts, pass = 'pw') => { sent = []; return call('POST', { pass, body: { coach: kind, facts, context, history: [{ role: 'user', text: 'secret chat' }] } }); };
+const facts = { session: 'Leg Day', name: 'Zed', bodyweightKg: 81.3, lift: { exercise: 'Back Squat', lastTime: '80 kg × 8', aimToday: '80 kg × 9', why: 'one more rep than last time', note: 'Zed' } };
+answers = [good({ reply: '“Leg day. 80 kg for 8 last time, so go for 9.” 💪' })]; r = await coach('before', facts);
+ok('coach: words back, tidied', r.status === 200 && /^“?Leg day\. 80 kg for 8 last time, so go for 9\.”?$/.test(r.json.reply));
+ok('coach: only the listed facts go', /Back Squat/.test(JSON.stringify(sent[0].body)) && !/Zed|81\.3|secret chat|Split/.test(JSON.stringify(sent[0].body)));
+answers = [good({ reply: 'Go for 100 kg today.' })]; r = await coach('before', facts); ok('coach: a made-up number is turned down', r.status === 502 && !r.json.reply);
+answers = [good({ reply: 'word '.repeat(80) })]; ok('coach: too long is turned down', (await coach('before', facts)).status === 502);
+ok('coach: needs the passcode', (await coach('before', facts, 'no')).status === 401 && sent.length === 0);
+ok('coach: unknown kind or no facts', (await coach('toString', facts)).status === 400 && (await coach('week', {})).status === 400 && sent.length === 0);
+answers = [[429, { error: { code: 429 } }]]; ok('coach: gives up after two', (await coach('after', { session: 'Leg Day', sets: 12 })).status === 429 && sent.length === 2);
 process.env.ANTHROPIC_API_KEY = 'x'; ok('claude first with both', (await call('GET', { query: { ping: '1' } })).json.by === 'claude');
 console.log(`vitals api: ${n} checks, ${bad} failed`); process.exit(bad ? 1 : 0);

@@ -1318,6 +1318,15 @@
     .home .greet { margin: 14px 0 44px; font-size: 34px; }
     .home .vt-entry { background: rgba(14, 15, 18, .72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
     .home .vt-entry small { color: #C9CAD0; }
+    .coach-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .coach-h b { font-size: 15px; font-weight: 600; color: var(--now-t); }
+    .coach-h button { flex: none; min-height: 44px; margin: -10px 0; font-size: 14px; font-weight: 500; color: var(--t2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--t3); }
+    .coach-t p { font-size: 18px; line-height: 1.38; font-weight: 500; color: var(--t1); margin: 8px 0 0; text-wrap: pretty; animation: qIn 260ms ease-out; }
+    .coach { border-radius: 22px; background: var(--s1); margin: 4px 0 12px; } .coach .coach-t { padding: 16px 16px 14px; }
+    .home .coach { background: rgba(14, 15, 18, .78); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+    .home .coach .vt-entry { margin: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); border-radius: 0 0 22px 22px; }
+    .coach.solo { margin: 12px 0; } .week-sum .coach-t { margin: 0 0 16px; }
+    .ws-steps { list-style: none; margin: 6px 0 0; padding: 0; counter-reset: s; } .ws-steps li { counter-increment: s; display: grid; grid-template-columns: 24px 1fr; gap: 6px; padding: 7px 0; font-size: 16px; line-height: 1.4; } .ws-steps li::before { content: counter(s); font-weight: 700; color: var(--now-t); }
+    @media (prefers-reduced-motion: reduce) { .coach-t p { animation: none; } }
     .has-fig .lab, .has-fig .today-title, .has-fig .meta, .has-fig .nudge { padding-right: 104px; }
     .has-fig .cta { position: relative; }
     .hero-fig { position: absolute; top: 14px; right: 18px; width: 92px; }
@@ -2319,6 +2328,9 @@ const PROFILES_KEY      = 'fitness_profiles';         // per device: { active, l
 const PROFILE_STORE_KEY = 'fitness_profile_store';    // per device: { [id]: { [key]: raw value } } for the people not active now
 // Device keys stay put when the person changes, and stay out of backups: a backup is one person's
 // training, and must never carry someone else's.
+// Coach words: { on, words: [[key, text]], day, n }. Per person, and not in backups: each phone is asked before anything is sent,
+// and the words can be written again.
+const COACH_KEY = 'fitness_coach_words';
 const DEVICE_KEYS = new Set([VITALS_PASS_KEY, PROFILES_KEY, PROFILE_STORE_KEY, 'fitness_cloud_key', 'fitness_weather']);
 
 const WEATHER_KEY = 'fitness_weather';          // per device: { lat, lon, now }, rounded place, never in backups
@@ -3263,14 +3275,14 @@ function weekSummary(sessions, weekStart) {
 }
 // What last week says about this one: lifts ready for more weight (the same rule as during a workout), and lifts to stay on.
 function weekAdvice(sessions, plan, prog, library, weekStart) {
-  const out = { up: [], hold: [], missed: [] };
+  const out = { up: [], hold: [], missed: [], lifts: [] };
   if (!prog || prog.paused || prog.week > getTotalProgrammeWeeks(plan)) return out;
   const week = getPlanWeekData(plan, prog.week), list = sortSessions(sessionsInWeek(sessions, weekStart)).filter(s => s.programmeId === prog.id).reverse(), seen = new Set();
   list.forEach(s => s.exercises.forEach(ex => {
     const id = canonId(ex.exercise), p = (week[s.day] || []).find(x => canonId(x.exercise) === id);
     if (!p || seen.has(id) || isTimed(ex.exercise)) return;
     const work = ex.sets.filter(st => st.done && parseWeight(st.weight) > 0); if (!work.length) return;
-    seen.add(id);
+    seen.add(id); out.lifts.push(p.exercise);
     const up = progressionFor(sessions, ex, p, null, library), name = p.exercise.replace(/\s*\(.*\)\s*$/, '');
     if (up) { out.up.push({ name, exercise: p.exercise, from: up.from, kg: up.to, days: Object.keys(week).filter(d => week[d].some(x => canonId(x.exercise) === id)) }); return; }
     const was = (getPlanWeekData(plan, s.week)[s.day] || []).find(x => canonId(x.exercise) === id) || p, target = parseInt(was.reps) || 0;
@@ -3283,10 +3295,134 @@ function weekAdvice(sessions, plan, prog, library, weekStart) {
   return out;
 }
 const weightsInPlan = (plan, week, o) => o.days.every(d => (getPlanWeekData(plan, week)[d] || []).filter(x => canonId(x.exercise) === canonId(o.exercise)).every(x => (parseWeight(x.weight) || 0) >= o.kg));
+// ── Coach words: before a workout, after it and for the week ──
+// The app works out every fact and number here and always has its own sentence. With AI words turned on, the same few facts go to
+// /api/vitals, and its sentence takes over when it arrives. It's kept, so each workout and each week is asked for once.
+const shortLift = n => String(n).replace(/\s*\(.*\)\s*$/, '');
+const listAnd = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+const topOfSets = sets => sets.reduce((m, st) => { const w = parseWeight(st.weight), r = parseInt(st.reps) || 0; return w > 0 && r > 0 && (!m || w > m.w || (w === m.w && r > m.r)) ? { w, r } : m; }, null);
+const kgReps = (w, r) => `${fmtNum(w)} kg × ${r}`;
+// The one lift to talk about, and what to aim for: the same suggestion the workout itself makes.
+function liftAim(sessions, list, library, ease) {
+  const all = list.map(p => {
+    if (isTimed(p.exercise) || isCardio(p.exercise)) return null;
+    const last = lastEntryFor(sessions, p.exercise), top = last && topOfSets(last.sets); if (!top) return null;
+    const reps = String(p.reps || '').split(/[-–]/).map(x => parseInt(x, 10)).filter(x => x > 0), goal = reps[reps.length - 1] || top.r, low = reps[0] || goal;
+    const planW = parseWeight(p.weight) || 0, up = progressionFor(sessions, p, p, null, library), o = { exercise: shortLift(p.exercise), last: top };
+    if (ease) return { ...o, kind: 'ease', w: easeWeight(Math.max(top.w, planW)), r: low };
+    if (up) return { ...o, kind: 'up', w: Math.max(up.to, planW), r: low };
+    if (planW > top.w) return { ...o, kind: 'plan', w: planW, r: low };
+    return top.r < goal ? { ...o, kind: 'rep', w: top.w, r: top.r + 1 } : { ...o, kind: 'same', w: top.w, r: goal };
+  }).filter(Boolean);
+  return all.find(a => a.kind === 'up') || all.find(a => a.kind !== 'same') || all[0] || null;
+}
+function coachBefore({ sessions, list, library, prog, name, done, planned }) {
+  const a = liftAim(sessions, list, library, prog.easeBack), lastOne = planned > 1 && done === planned - 1 && !isOptionalDay(name);
+  const why = { ease: 'easing back in after a break, so lighter', up: 'ready for more weight', plan: 'the plan steps up', rep: 'one more rep than last time', same: 'get every set to these reps' };
+  const facts = { session: name, programmeWeek: prog.week, sessionsDoneThisWeek: done, sessionsPlannedThisWeek: planned, lastSessionOfTheWeek: lastOne, firstTime: !lastDoneDate(sessions, name), easingBackIn: !!prog.easeBack,
+    lift: a ? { exercise: a.exercise, lastTime: kgReps(a.last.w, a.last.r), aimToday: kgReps(a.w, a.r), why: why[a.kind] } : null };
+  const own = !a ? 'Start light, and log what you lift. Next time you’ll have a number to beat.'
+    : a.kind === 'ease' ? `Easing back in. Keep ${a.exercise} at ${fmtNum(a.w)} kg and stop while it still feels good.`
+    : a.kind === 'up' ? `${a.exercise} is ready for more. Last time ${fmtNum(a.last.w)} kg, so try ${fmtNum(a.w)} kg today.`
+    : a.kind === 'plan' ? `The plan steps up today: ${a.exercise} at ${fmtNum(a.w)} kg, up from ${fmtNum(a.last.w)} kg.`
+    : a.kind === 'rep' ? `Last time you did ${kgReps(a.last.w, a.last.r)} on ${a.exercise}. Go for ${a.r} today.`
+    : `${a.exercise} stays at ${fmtNum(a.w)} kg. Get ${a.r} reps on every set and it goes up.`;
+  return { facts, own };
+}
+function coachAfter(data) {
+  const wk = data.week, b = data.bests[0], full = data.kind === 'week' || data.kind === 'prog';
+  const facts = { session: data.day, sets: data.totals.sets, minutes: data.totals.mins, newBests: data.bests.slice(0, 3).map(x => ({ exercise: shortLift(x.name), now: x.value, change: gainWords(x.gain) })),
+    sessionsDoneThisWeek: wk ? wk.done.length : null, sessionsPlannedThisWeek: wk ? wk.names.length : null, weekFinished: full && wk ? wk.num : null, programmeFinished: data.kind === 'prog', weeksInARow: data.streak.weeks > 1 ? data.streak.weeks : null };
+  const own = b ? `${shortLift(b.name)} is ${gainWords(b.gain)} on your old best. That’s real progress.` : full ? 'Every session done. That’s how it adds up.' : 'Done and logged. Workouts like this one are what get you there.';
+  return { facts, own };
+}
+// Best estimated max of each of the last three times a lift was done, newest first. Stuck: three times with nothing gained.
+function stuckAt(sessions, name) {
+  const last = recentEntriesFor(sessions, name, null, 3).map(sets => ({ top: topOfSets(sets), e: Math.max(0, ...sets.map(st => (parseWeight(st.weight) || 0) * (1 + Math.min(12, parseInt(st.reps) || 0) / 30))) }));
+  return last.length === 3 && last[2].top && Math.max(last[0].e, last[1].e) <= last[2].e ? { kg: last[0].top ? last[0].top.w : last[2].top.w, workouts: 3 } : null;
+}
+function coachWeek({ sessions, tips, w, ws, need }) {
+  const better = new Map();
+  sortSessions(sessionsInWeek(sessions, ws)).forEach(s => sessionBests(s, sessions).forEach(b => better.set(canonId(b.name), { name: shortLift(b.name), value: b.value, change: gainWords(b.gain) })));
+  const stronger = [...better.values()].slice(0, 4), ready = tips.up.map(o => o.name);
+  const stuck = tips.lifts.filter(n => !better.has(canonId(n)) && !tips.up.some(o => canonId(o.exercise) === canonId(n))).map(n => ({ name: shortLift(n), ...stuckAt(sessions, n) })).filter(x => x.workouts).slice(0, 2)
+    .map(x => ({ ...x, to: easeWeight(x.kg) }));
+  const hold = tips.hold.filter(h => !stuck.some(x => x.name === h.name));
+  const steps = [
+    ready.length && `Go heavier on ${listAnd(ready.length > 2 ? [...ready.slice(0, 2), `${ready.length - 2} more`] : ready)}`,
+    ...stuck.slice(0, 1).map(x => x.to < x.kg ? `${x.name}: get one more rep, or drop to ${fmtNum(x.to)} kg and build back up` : `${x.name}: aim for one more rep`),
+    tips.missed.length && `Train ${listAnd(tips.missed.slice(0, 3))}`,
+    hold.length && `${hold[0].name}: stay at ${fmtNum(hold[0].kg)} kg until you get ${hold[0].sets} × ${hold[0].reps}`,
+    need > 0 && `Get all ${need} sessions done`,
+  ].filter(Boolean).slice(0, 3);
+  const facts = { sessions: w.n, sessionsTheWeekBefore: w.prevN || null, stronger: stronger.map(x => ({ exercise: x.name, now: x.value, change: x.change })), stuck: stuck.map(x => ({ exercise: x.name, at: `${fmtNum(x.kg)} kg`, workouts: x.workouts })),
+    missedMuscles: tips.missed.slice(0, 6), nextSteps: steps };
+  const own = [stronger.length ? `You got stronger on ${listAnd(stronger.slice(0, 2).map(x => x.name))}.` : `${w.n} ${w.n === 1 ? 'session' : 'sessions'} in the log.`,
+    stuck.length && `${stuck[0].name} hasn’t moved for ${stuck[0].workouts} workouts. One more rep is enough to get it going.`,
+    !stuck.length && tips.missed.length && `${listAnd(tips.missed.slice(0, 2))} could use some work this week.`].filter(Boolean).join(' ');
+  return { facts, own, stronger, stuck, hold, steps };
+}
+
+const COACH_A_DAY = 8, coachBusy = new Set();
+let coachRest = 0;   // after a miss, leave it a while
+const coachState = () => ({ on: false, words: [], day: '', n: 0, ...readJSON(COACH_KEY, {}) });
+function saveCoach(next) { writeJSON(COACH_KEY, { ...coachState(), ...next }); window.dispatchEvent(new Event('coach-words')); }
+async function askCoach(kind, key, facts) {
+  const st = coachState(), pass = localStorage.getItem(VITALS_PASS_KEY), n = st.day === todayISO() ? st.n : 0, who = activePerson().id;
+  if (!st.on || !pass || coachBusy.has(key) || Date.now() < coachRest || n >= COACH_A_DAY || navigator.onLine === false || st.words.some(x => x[0] === key)) return;
+  coachBusy.add(key); saveCoach({ day: todayISO(), n: n + 1 });
+  try {
+    const r = await fetch('/api/vitals', { method: 'POST', headers: { 'content-type': 'application/json', 'x-vitals-pass': pass }, body: JSON.stringify({ coach: kind, facts }), signal: AbortSignal.timeout(20000) });
+    const text = r.ok && (await r.json()).reply;
+    if (!text || typeof text !== 'string') throw 0;
+    if (activePerson().id === who && coachState().on) saveCoach({ words: [...coachState().words.filter(x => x[0] !== key), [key, text]].slice(-12) });
+  } catch { coachRest = Date.now() + 15 * 60000; }
+  coachBusy.delete(key);
+}
+// -> { text, ai }: the app's own words, or the AI's for these same facts once they're here.
+function useCoach(kind, id, made) {
+  const [st, setSt] = useState(coachState);
+  useEffect(() => { const f = () => setSt(coachState()); window.addEventListener('coach-words', f); return () => window.removeEventListener('coach-words', f); }, []);
+  const body = made ? JSON.stringify(made.facts) : '', key = made ? `${kind}|${id || [...body].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)}` : '';
+  useEffect(() => {
+    if (!key || !st.on) return;
+    const t = setTimeout(() => askCoach(kind, key, JSON.parse(body)), kind === 'before' ? 900 : 0);   // a moment, in case they're looking through the sessions
+    return () => clearTimeout(t);
+  }, [key, st.on]);
+  const hit = st.on && key && st.words.find(x => x[0] === key);
+  return { text: hit ? hit[1] : made ? made.own : '', ai: !!hit, on: st.on };
+}
+// The words, and the small button that says who wrote them. AI words are only offered where Vitals has its passcode.
+function CoachText({ label, c }) {
+  const [open, setOpen] = useState(false), [by, setBy] = useState('');
+  const offer = !!localStorage.getItem(VITALS_PASS_KEY);
+  useEffect(() => { if (open) fetch('/api/vitals?ping=1', { cache: 'no-store' }).then(r => r.json()).then(j => setBy(j.by || '')).catch(() => {}); }, [open]);
+  const claude = by === 'claude';
+  return (
+    <>
+      <div className="coach-t">
+        <div className="coach-h"><b>{label}</b>{offer && <button onClick={() => { haptic(); setOpen(true); }}>{c.ai ? 'Written by AI' : c.on ? 'AI words on' : 'Use AI words'}</button>}</div>
+        <p key={c.text} aria-live="polite">{c.text}</p>
+      </div>
+      {open && ReactDOM.createPortal(
+        <Sheet onClose={() => setOpen(false)} label="AI words">
+          <div className="sheet-title">AI words</div>
+          <p className="note">{claude ? 'Claude' : 'Google’s Gemini'} can write your message before and after a workout, and your weekly report. Reps still works out every weight and number itself.</p>
+          <p className="note" style={{ marginTop: 10 }}>It gets a short summary, such as “Bench Press 60&nbsp;kg&nbsp;×&nbsp;8, 3 sessions this week”, about once a workout and once a week. Your name, bodyweight, photos and chats are never in it.{claude ? '' : ' On the free plan, Google may read it and use it to improve its products.'}</p>
+          <p className="note" style={{ marginTop: 10 }}>If it’s slow or you’re offline, you see the app’s own words.</p>
+          <button className={`btn ${c.on ? 'btn-secondary' : 'btn-primary now'}`} style={{ marginTop: 18 }} onClick={() => { haptic(c.on ? 'light' : 'success'); coachRest = 0; saveCoach({ on: !c.on, ...(c.on ? { words: [] } : {}) }); setOpen(false); }}>{c.on ? 'Turn AI words off' : 'Turn AI words on'}</button>
+          {!c.on && <button className="btn btn-secondary" style={{ marginTop: 8 }} onClick={() => setOpen(false)}>Not now</button>}
+        </Sheet>, document.body)}
+    </>
+  );
+}
+
 function WeekSummaryCard({ sessions, plan, prog, library, onWeights, onAsk, onClose }) {
   const ws = addDays(getWeekStart(new Date()), -7);
   const w = useMemo(() => weekSummary(sessions, ws), [sessions]);
   const tips = useMemo(() => weekAdvice(sessions, plan, prog, library, ws), [sessions, plan, prog, library]);
+  const made = useMemo(() => coachWeek({ sessions, tips, w, ws, need: prog && !prog.paused && prog.week <= getTotalProgrammeWeeks(plan) ? sessionNames(plan, prog.week).length : 0 }), [sessions, tips]);
+  const coach = useCoach('week', localISO(ws), made);
   const set = tips.up.length > 0 && tips.up.every(o => weightsInPlan(plan, prog.week, o));
   const kgText = v => v >= 1000 ? `${fmtNum(Math.round(v / 100) / 10)}k` : fmtNum(Math.round(v));
   const lines = [];
@@ -3299,21 +3435,34 @@ function WeekSummaryCard({ sessions, plan, prog, library, onWeights, onAsk, onCl
   return (
     <section className="card week-sum" data-sec="last week" aria-label="Last week">
       <div className="ws-top"><div className="label">Last week</div><span className="faint num">{dm(ws)} to {dm(end)}</span></div>
+      <CoachText label="Coach report" c={coach}/>
       <div className="stat-grid">
         <div className="stat"><div className="stat-k">Sessions</div><div className="stat-v">{w.n}</div></div>
         <div className="stat"><div className="stat-k">Lifted</div><div className="stat-v">{kgText(w.volume)}<small>kg</small></div></div>
         <div className="stat"><div className="stat-k">{w.km > 0 ? 'Run' : 'New bests'}</div><div className="stat-v">{w.km > 0 ? <>{fmtNum(w.km)}<small>km</small></> : w.bests}</div></div>
       </div>
       <p className="meta ws-line">{lines.join('. ')}.{w.km > 0 && w.bests ? ` ${w.bests} new ${w.bests === 1 ? 'best' : 'bests'}.` : ''}</p>
+      {made.steps.length > 0 && <div className="ws-tips">
+        <h2 className="sec-h">Do this week</h2>
+        <ol className="ws-steps">{made.steps.map(x => <li key={x}>{x}</li>)}</ol>
+      </div>}
+      {made.stronger.length > 0 && <div className="ws-tips">
+        <h2 className="sec-h">Got stronger</h2>
+        {made.stronger.map(x => <div key={x.name} className="ws-tip"><span>{x.name}<small>{x.change.charAt(0).toUpperCase() + x.change.slice(1)}</small></span><b className="num">{x.value}</b></div>)}
+      </div>}
       {tips.up.length > 0 && <div className="ws-tips">
         <h2 className="sec-h">Ready for more weight</h2>
         {tips.up.map(o => <div key={o.exercise} className="ws-tip"><span>{o.name}</span><b className="num">{fmtNum(o.from)} to {fmtNum(o.kg)} kg</b></div>)}
         {set ? <p className="meta" role="status">These weights are in your plan.</p>
           : <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={() => { haptic('success'); onWeights(tips.up); }}>Use {tips.up.length === 1 ? 'this weight' : 'these weights'} this week</button>}
       </div>}
-      {tips.hold.length > 0 && <div className="ws-tips">
+      {made.stuck.length > 0 && <div className="ws-tips">
+        <h2 className="sec-h">Stuck</h2>
+        {made.stuck.map(x => <div key={x.name} className="ws-tip"><span>{x.name}<small>No gain in {x.workouts} workouts</small></span><b className="num">{fmtNum(x.kg)} kg</b></div>)}
+      </div>}
+      {made.hold.length > 0 && <div className="ws-tips">
         <h2 className="sec-h">Stay here for now</h2>
-        {tips.hold.slice(0, 4).map(o => <div key={o.name} className="ws-tip"><span>{o.name}<small>Aim for {o.sets} × {o.reps} first</small></span><b className="num">{fmtNum(o.kg)} kg</b></div>)}
+        {made.hold.slice(0, 4).map(o => <div key={o.name} className="ws-tip"><span>{o.name}<small>Aim for {o.sets} × {o.reps} first</small></span><b className="num">{fmtNum(o.kg)} kg</b></div>)}
       </div>}
       {tips.missed.length > 0 && <p className="meta" style={{ marginTop: 14 }}>In your plan but not trained last week: {tips.missed.join(', ')}.</p>}
       <div className="ws-end">{localStorage.getItem(VITALS_PASS_KEY) && <button className="link-btn" onClick={() => { haptic(); onAsk('How did last week go, and what should I change this week?'); }}>Ask Vitals about my week</button>}
@@ -3971,7 +4120,10 @@ function HomeView({ library, sessions, bodyEntries, plan, prog, progHistory, pau
 
   const list = weekPlan[current] || [];
   const fig = useMemo(() => sessionFigure(list), [plan, current, prog && prog.week]);
-  const nudge = active && !gap && !prog.paused && current && !session ? closeTo(sessions, list, remaining.length, prog.week) : null;
+  const canStart = active && !gap && !prog.paused && !!current && !session;
+  const before = useMemo(() => canStart ? coachBefore({ sessions, list, library, prog, name: current, done: done.size, planned: names.length }) : null, [canStart, sessions, plan, prog, library, current]);
+  const coach = useCoach('before', '', before);
+  const nudge = canStart ? closeTo(sessions, [], remaining.length, prog.week) : null;   // what to lift is the coach message's job
   const lastOf = current ? lastDoneDate(sessions, current) : null;
   const showRun = sessions.length > 0 || active;
   // Up next is the hero: the name, one line and Start. What's in it and the other sessions are sections further down.
@@ -4054,11 +4206,14 @@ function HomeView({ library, sessions, bodyEntries, plan, prog, progHistory, pau
       <Greeting person={person}/>
       <WeatherLine wx={wx}/>
       <QuoteCard/>
-      <button className="vt-entry" onClick={() => { haptic(); onVitals(); }}>
-        <span className="vt-badge" aria-hidden="true"><IconPulse size={18}/></span>
-        <span><b>Ask Vitals</b><small>Your coach: suggestions, swaps, plans and questions</small></span>
-        <IconRight size={16}/>
-      </button>
+      <div className={before ? 'coach' : undefined}>
+        {before && <CoachText label="Before you start" c={coach}/>}
+        <button className="vt-entry" onClick={() => { haptic(); onVitals(); }}>
+          <span className="vt-badge" aria-hidden="true"><IconPulse size={18}/></span>
+          <span><b>Ask Vitals</b><small>Your coach: suggestions, swaps, plans and questions</small></span>
+          <IconRight size={16}/>
+        </button>
+      </div>
 
       {arrival && !gap ? (
         <>
@@ -6558,6 +6713,7 @@ function FinishView({ data, onDone, onCarry }) {
     const t2 = setTimeout(() => setLanded(true), REDUCED() ? 0 : 2100);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [moment]);
+  const made = useMemo(() => coachAfter(data), [data]), coach = useCoach('after', data.id, made);
   const wk = data.week;
   const offer = data.offers[offerAt];
   const d = n => ({ '--d': `${n}ms` });
@@ -6580,6 +6736,7 @@ function FinishView({ data, onDone, onCarry }) {
           {big && <p className="meta">{data.sentence}</p>}
         </section>
       )}
+      <div className="coach solo arrive" style={d(300)}><CoachText label="From your coach" c={coach}/></div>
       {bests.length > 0 && <BestList bests={bests} className="arrive"/>}
       {bests.length > 0 && <button className="btn btn-secondary arrive again" style={d(480)} onClick={() => { haptic(); setMoment(true); }}>Watch again or share</button>}
       <div className="arrive" style={d(520)}><Trio t={data.totals} roll className={data.kind === 'plain' ? 'lead' : 'second'}/></div>
@@ -8848,7 +9005,6 @@ function App() {
       const pv = volumeOf(prevSame), pct = pv ? Math.round((totals.volume - pv) / pv * 100) : 0;
       sentence = same ? 'Done. Same weights as last time.' : pct >= 3 ? `Done. ${pct}% more volume than your last ${clean.day}.` : 'Done.';
     } else if (totals.sets) sentence = `Done. That’s your first ${clean.day} logged.`;
-    const listAnd = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
     const runLine = streak.weeks > 0 ? ` ${streak.weeks} ${streakWords(streak).join(' ')}.` : '';
     const left = wkNames.filter(n => !wkDone.includes(n));
     const weekLine = !inWeek ? null : weekDone ? `All ${wkNames.length} sessions done.${runLine}` : `${listAnd(left)} to go.${runLine}`;

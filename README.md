@@ -114,7 +114,7 @@ A session whose name ends in **(optional)**, like `Run Day (optional)`, can be d
 
 ### The weekly check-in
 
-At the start of a week, Home shows how last week went. It lists the lifts that are ready for more weight (every planned rep done, two sessions in a row) and the ones to stay on. **Use these weights this week** writes the heavier weights into your plan from this week on. Logged workouts never change. It works offline, without Claude. Once Vitals has its passcode, you can also ask it about your week from there.
+At the start of a week, Home shows how last week went. It lists the lifts that are ready for more weight (every planned rep done, two sessions in a row) and the ones to stay on, what got stronger, any lift with no gain in three workouts, and up to three things to do this week. **Use these weights this week** writes the heavier weights into your plan from this week on. Logged workouts never change. It works offline, without Claude. Once Vitals has its passcode, you can also ask it about your week from there.
 
 ### During a workout
 
@@ -153,6 +153,7 @@ Setting it up:
 - Each message sends a summary of that person's training (exercise names, sets, weights, bodyweight trend; never photos) and the last few messages to Claude (`claude-opus-5-5`). It costs roughly 2 to 5 US cents a message on your Claude account.
 - **For free, with Google Gemini:** get a key from [Google AI Studio](https://aistudio.google.com/apikey), then add `GEMINI_API_KEY` (not `ANTHROPIC_API_KEY`) and `VITALS_PASSCODE` in Vercel and redeploy. Use a Google project without billing so it can't cost anything. On the free plan Google limits how many messages you can send, people at Google may read them, and Google may use them to improve its products. So Reps leaves out your name, bodyweight and weight goal. It sends what you type, this week's plan and your last three workouts. Older workouts and best lifts go only when your question is about them. When the limit is used up, Vitals gives its built-in tips. If both keys are set, Claude answers.
 - **Log water and weight by telling Vitals:** "I drank 2 glasses", "500 ml water" or "I weigh 80 kg". Your phone reads these itself, so they work offline and aren't sent to the AI. A glass is 250 ml and a bottle 500 ml. Each one has an **Undo**.
+- **AI words (off until you turn them on):** Home has a short message before each workout, the finish screen has one after it, and the weekly check-in has a coach report. Reps writes these itself, offline. Once Vitals has its passcode, tap **Use AI words** to let Gemini (or Claude) write them instead. It gets only a few facts, like "Bench Press 60 kg x 8, 3 sessions this week": never your name, bodyweight, photos or chats. Reps works out every weight, and a message with any other number in it is thrown away. Each workout and each week is asked for once, at most 8 a day on each phone. If it's slow or used up, you see the app's own words.
 - Vitals is not a doctor. If you mention pain or injury it tells you to stop and get it checked.
 
 ## Export my workouts
@@ -297,7 +298,7 @@ python3 scripts/validate_plan_csv.py examples/starter-programme.csv
 - Workouts, plans, bodyweight and settings are saved in your browser's storage. Progress photos are saved in the browser's database. None of it leaves your phone unless you switch on the online backup.
 - The online backup goes to a private store on your own Vercel account. Nobody else, including Sam, can see it.
 - Progress photos are never sent to the online backup. They're only in the downloaded backup file.
-- Vitals (if you set it up) sends a summary of your training and the chat to Claude, or to Google if you chose Gemini, when you send a message. Nothing is sent when you just open the app.
+- Vitals (if you set it up) sends a summary of your training and the chat to Claude, or to Google if you chose Gemini, when you send a message. If you turn on **AI words**, a few facts about a workout or a week also go when you open Home, finish a workout or get the weekly check-in. With AI words off, nothing is sent when you just open the app.
 - With several people on one phone, everyone's data is on that phone. Anyone who can unlock the phone can switch person, so only share a phone with people you'd share your log with.
 - No analytics, no ads, no tracking.
 
