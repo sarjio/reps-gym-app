@@ -111,6 +111,10 @@ Before your first set, a workout shows a **Warm up** button. It opens its own pa
 
 A session whose name ends in **(optional)**, like `Run Day (optional)`, can be done any week but doesn't count towards finishing it: the week moves on once the other sessions are done.
 
+### The weekly check-in
+
+At the start of a week, Home shows how last week went. It lists the lifts that are ready for more weight (every planned rep done, two sessions in a row) and the ones to stay on. **Use these weights this week** writes the heavier weights into your plan from this week on. Logged workouts never change. It works offline, without Claude. Once Vitals has its passcode, you can also ask it about your week from there.
+
 ### During a workout
 
 - When you hit every rep at the same weight two sessions in a row, the next session starts a step heavier (2.5 kg, or 2 kg for dumbbells) and says why. Miss a rep and the weight holds.

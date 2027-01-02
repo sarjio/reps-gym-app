@@ -545,6 +545,11 @@
     .ws-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
     .ws-top .label { margin: 0; }
     .ws-line { margin: 12px 0 4px; }
+    @media (max-width: 359px) { .week-sum .stat { padding-left: 10px; padding-right: 6px; } .week-sum .stat-v { font-size: 22px; } }
+    .ws-tips { margin-top: 18px; } .ws-tips .sec-h { margin-bottom: 4px; }
+    .ws-tip { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+    .ws-tip span { min-width: 0; } .ws-tip small { display: block; font-size: 14px; color: var(--t2); } .ws-tip b { flex: none; font-weight: 600; }
+    .ws-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 10px; }
     .segmented.sm { background: var(--s2); }
     .segmented.sm button { font-size: 13px; height: 32px; padding: 0 10px; }
     .segmented.sm button.on { background: var(--t1); color: var(--bg); }
@@ -3233,9 +3238,33 @@ function weekSummary(sessions, weekStart) {
     bests: list.reduce((n, x) => n + sessionBests(x, sessions).length, 0),
   };
 }
-function WeekSummaryCard({ sessions, onClose }) {
+// What last week says about this one: lifts ready for more weight (the same rule as during a workout), and lifts to stay on.
+function weekAdvice(sessions, plan, prog, library, weekStart) {
+  const out = { up: [], hold: [], missed: [] };
+  if (!prog || prog.paused || prog.week > getTotalProgrammeWeeks(plan)) return out;
+  const week = getPlanWeekData(plan, prog.week), list = sortSessions(sessionsInWeek(sessions, weekStart)).filter(s => s.programmeId === prog.id).reverse(), seen = new Set();
+  list.forEach(s => s.exercises.forEach(ex => {
+    const id = canonId(ex.exercise), p = (week[s.day] || []).find(x => canonId(x.exercise) === id);
+    if (!p || seen.has(id) || isTimed(ex.exercise)) return;
+    const work = ex.sets.filter(st => st.done && parseWeight(st.weight) > 0); if (!work.length) return;
+    seen.add(id);
+    const up = progressionFor(sessions, ex, p, null, library), name = p.exercise.replace(/\s*\(.*\)\s*$/, '');
+    if (up) { out.up.push({ name, exercise: p.exercise, from: up.from, kg: up.to, days: Object.keys(week).filter(d => week[d].some(x => canonId(x.exercise) === id)) }); return; }
+    const was = (getPlanWeekData(plan, s.week)[s.day] || []).find(x => canonId(x.exercise) === id) || p, target = parseInt(was.reps) || 0;
+    const top = Math.max(...work.map(st => parseWeight(st.weight))), now = lastEntryFor(sessions, ex.exercise);
+    const nowTop = now ? Math.max(...now.sets.map(st => parseWeight(st.weight) || 0)) : top;
+    if (target && nowTop === top && work.some(st => parseWeight(st.weight) === top && (parseInt(st.reps) || 0) < target)) out.hold.push({ name, kg: top, sets: p.sets, reps: p.reps });
+  }));
+  const trained = muscleSets(sessions, library, weekStart), planned = (sessionFigure(Object.entries(week).filter(([d]) => !isOptionalDay(d)).flatMap(([, l]) => l)) || { sets: {} }).sets;
+  if (list.length) out.missed = MAP_MUSCLES.filter(m => planned[m] && !trained[m]);
+  return out;
+}
+const weightsInPlan = (plan, week, o) => o.days.every(d => (getPlanWeekData(plan, week)[d] || []).filter(x => canonId(x.exercise) === canonId(o.exercise)).every(x => (parseWeight(x.weight) || 0) >= o.kg));
+function WeekSummaryCard({ sessions, plan, prog, library, onWeights, onAsk, onClose }) {
   const ws = addDays(getWeekStart(new Date()), -7);
   const w = useMemo(() => weekSummary(sessions, ws), [sessions]);
+  const tips = useMemo(() => weekAdvice(sessions, plan, prog, library, ws), [sessions, plan, prog, library]);
+  const set = tips.up.length > 0 && tips.up.every(o => weightsInPlan(plan, prog.week, o));
   const kgText = v => v >= 1000 ? `${fmtNum(Math.round(v / 100) / 10)}k` : fmtNum(Math.round(v));
   const lines = [];
   if (w.prevN) {
@@ -3253,7 +3282,19 @@ function WeekSummaryCard({ sessions, onClose }) {
         <div className="stat"><div className="stat-k">{w.km > 0 ? 'Run' : 'New bests'}</div><div className="stat-v">{w.km > 0 ? <>{fmtNum(w.km)}<small>km</small></> : w.bests}</div></div>
       </div>
       <p className="meta ws-line">{lines.join('. ')}.{w.km > 0 && w.bests ? ` ${w.bests} new ${w.bests === 1 ? 'best' : 'bests'}.` : ''}</p>
-      <button className="link-btn" onClick={() => { haptic(); onClose(); }}>Got it</button>
+      {tips.up.length > 0 && <div className="ws-tips">
+        <h2 className="sec-h">Ready for more weight</h2>
+        {tips.up.map(o => <div key={o.exercise} className="ws-tip"><span>{o.name}</span><b className="num">{fmtNum(o.from)} to {fmtNum(o.kg)} kg</b></div>)}
+        {set ? <p className="meta" role="status">These weights are in your plan.</p>
+          : <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={() => { haptic('success'); onWeights(tips.up); }}>Use {tips.up.length === 1 ? 'this weight' : 'these weights'} this week</button>}
+      </div>}
+      {tips.hold.length > 0 && <div className="ws-tips">
+        <h2 className="sec-h">Stay here for now</h2>
+        {tips.hold.slice(0, 4).map(o => <div key={o.name} className="ws-tip"><span>{o.name}<small>Aim for {o.sets} × {o.reps} first</small></span><b className="num">{fmtNum(o.kg)} kg</b></div>)}
+      </div>}
+      {tips.missed.length > 0 && <p className="meta" style={{ marginTop: 14 }}>In your plan but not trained last week: {tips.missed.join(', ')}.</p>}
+      <div className="ws-end">{localStorage.getItem(VITALS_PASS_KEY) && <button className="link-btn" onClick={() => { haptic(); onAsk('How did last week go, and what should I change this week?'); }}>Ask Vitals about my week</button>}
+        <button className="link-btn" onClick={() => { haptic(); onClose(); }}>Got it</button></div>
     </section>
   );
 }
@@ -3859,7 +3900,7 @@ function Dashboard({ sessions, library, streakWeeks }) {
 
 function HomeView({ library, sessions, bodyEntries, plan, prog, progHistory, pauses, activeGoal, session, arrivals, reportYm,
                     onStartSession, onResume, onOpenSession, onGoToTab, onOpenPlan, onCompleteGoal, onGapChoice, onProgAction,
-                    onOpenReport, onArrivalDone, onImport, person, multiPeople, onWho, onVitals }) {
+                    onOpenReport, onArrivalDone, onImport, person, multiPeople, onWho, onVitals, onWeights }) {
   const wx = useWeather();
   const [loadingPlan, setLoadingPlan] = useState(null);
   const lastWeekKey = localISO(addDays(getWeekStart(new Date()), -7));
@@ -4110,7 +4151,7 @@ function HomeView({ library, sessions, bodyEntries, plan, prog, progHistory, pau
           <span>{ymName(reportYm)} report</span><em className="num">{sessions.filter(s => ymOf(s.date) === reportYm).length} sessions</em><IconRight size={16}/>
         </button>
       )}
-      {showWeekSum && !gap && <WeekSummaryCard sessions={sessions} onClose={() => { localStorage.setItem(WEEK_SEEN_KEY, lastWeekKey); setWeekSeen(lastWeekKey); }}/>}
+      {showWeekSum && !gap && <WeekSummaryCard sessions={sessions} plan={plan} prog={prog} library={library} onWeights={onWeights} onAsk={onVitals} onClose={() => { localStorage.setItem(WEEK_SEEN_KEY, lastWeekKey); setWeekSeen(lastWeekKey); }}/>}
       {showRun && !gap && weekSec}
       {!gap && (active || sessions.length > 0) && <section className="sec" data-sec="strength goals"><LiftGoals sessions={sessions} library={library}/></section>}
       {sessions.length > 0 && !gap && <Dashboard sessions={sessions} library={library} streakWeeks={streak.weeks}/>}
@@ -7729,7 +7770,7 @@ function vitalsOffline(text, ctx) {
   return { reply: 'Pick a plan on the Home screen and I can tell you what to train each day.', actions: [] };
 }
 
-function VitalsSheet({ person, hasSession, buildContext, onApply, onOpenWorkout, onClose }) {
+function VitalsSheet({ ask = '', person, hasSession, buildContext, onApply, onOpenWorkout, onClose }) {
   const [msgs, setMsgs]     = useState(() => readJSON(VITALS_CHAT_KEY, []));
   const [text, setText]     = useState('');
   const [busy, setBusy]     = useState(false);
@@ -7743,6 +7784,9 @@ function VitalsSheet({ person, hasSession, buildContext, onApply, onOpenWorkout,
 
   useEffect(() => { fetch('/api/vitals?ping=1', { cache: 'no-store' }).then(r => r.ok ? r.json() : { ok: false }).then(j => setServer(!!j.ok)).catch(() => setServer(false)); }, []);
   useEffect(() => { writeJSON(VITALS_CHAT_KEY, msgs.slice(-60)); endRef.current?.scrollIntoView({ block: 'end' }); }, [msgs, busy]);
+
+  const asked = useRef(false);   // a question handed over by another screen goes once it's known which Vitals answers
+  useEffect(() => { if (ask && server !== null && !asked.current) { asked.current = true; send(ask); } }, [server]);
 
   async function checkPass() {
     const v = passIn.trim(); if (!v) return;
@@ -8569,6 +8613,12 @@ function App() {
     savePlan(next); setPlan(next);
   }
 
+  // The weekly check-in's heavier weights, from this week on. The plan only.
+  function handleWeights(list) {
+    const next = list.reduce((pl, o) => o.days.reduce((q, d) => applyPlanWeight(q, d, prog.week, o.exercise, o.kg), pl), plan);
+    savePlan(next); setPlan(next);
+  }
+
   // ── Swipe between tabs ──
   // Only a quick, flat, deliberate swipe counts. Never while typing, selecting text,
   // logging a session, or when the touch starts on something that scrolls sideways.
@@ -8923,7 +8973,7 @@ function App() {
               onStartSession={handleStartSession} onResume={() => setSessionOpen(true)} onOpenSession={handleOpenSession}
               onGoToTab={changeTab} onOpenPlan={openPlan} onCompleteGoal={handleCompleteGoal}
               onGapChoice={handleGapChoice} onProgAction={handleProgAction} onOpenReport={openReport} onArrivalDone={arrivalDone} onImport={handleImport}
-              person={activePersonName} multiPeople={profiles.list.length > 1} onWho={() => setWhoOpen(true)} onVitals={() => setVitalsOpen(true)}/>}
+              person={activePersonName} multiPeople={profiles.list.length > 1} onWho={() => setWhoOpen(true)} onVitals={q => setVitalsOpen(typeof q === 'string' ? q : true)} onWeights={handleWeights}/>}
             {tab === 'week' && <TrainView plan={plan} sessions={sessions} appPrefs={appPrefs} prog={prog} progHistory={progHistory} bodyEntries={bodyEntries}
               planImportDate={planImportDate} session={session} onResume={() => setSessionOpen(true)}
               onStartSession={handleStartSession} onOpenSession={handleOpenSession}
@@ -8945,7 +8995,7 @@ function App() {
 
       {!hideNav && <BottomNav active={tab} onChange={id => changeTab(id)}/>}
       {toast && <div className="toast" role="status">{toast.msg}{toast.action && <button onClick={toast.action.fn}>{toast.action.label}</button>}</div>}
-      {vitalsOpen && <VitalsSheet person={activePersonName} hasSession={!!session}
+      {vitalsOpen && <VitalsSheet ask={typeof vitalsOpen === 'string' ? vitalsOpen : ''} person={activePersonName} hasSession={!!session}
         buildContext={text => vitalsContext({ person: activePersonName, plan, prog, sessions, bodyEntries, activeGoal, session, library, appPrefs, text })}
         onApply={vitalsApply} onOpenWorkout={() => { setVitalsOpen(false); setSessionOpen(true); }} onClose={() => setVitalsOpen(false)}/>}
       {whoOpen && <WhoSheet profiles={profiles} onClose={() => setWhoOpen(false)}/>}
