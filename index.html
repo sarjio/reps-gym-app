@@ -546,6 +546,9 @@
     .ws-top .label { margin: 0; }
     .ws-line { margin: 12px 0 4px; }
     @media (max-width: 359px) { .week-sum .stat { padding-left: 10px; padding-right: 6px; } .week-sum .stat-v { font-size: 22px; } }
+    .rd-h { margin: 18px 0 10px; } .rd-days { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .rd-ex > span { flex: 1; min-width: 0; } .rd-ex > i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--t3); } .rd-ex > i.on { background: var(--t1); color: #000; box-shadow: none; }
+    .rd-x { color: var(--danger); }
     .ws-tips { margin-top: 18px; } .ws-tips .sec-h { margin-bottom: 4px; }
     .ws-tip { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
     .ws-tip span { min-width: 0; } .ws-tip small { display: block; font-size: 14px; color: var(--t2); } .ws-tip b { flex: none; font-weight: 600; }
@@ -2708,6 +2711,19 @@ function applyPlanWeight(plan, name, fromWeek, exercise, kg) {
     if (parseInt(w) < fromWeek || !next[w][name]) return;
     next[w][name] = next[w][name].map(p => canonId(p.exercise) === canonId(exercise)
       ? { ...p, weight: /^\s*[\d.]+\s*$/.test(String(p.weight)) ? fmtNum(kg) : `${fmtNum(kg)}kg` } : p);
+  });
+  return next;
+}
+
+// Takes a day out of the plan from `fromWeek` on. The exercises in `ids` move to the day `to`, each week's own version of them.
+// Earlier weeks and logged workouts stay. A week that would have no days left keeps its own.
+function removePlanDay(plan, name, fromWeek, to, ids) {
+  const next = JSON.parse(JSON.stringify(plan));
+  Object.keys(next).forEach(w => {
+    const wk = next[w];
+    if (parseInt(w) < fromWeek || !wk[name] || !sessionNames(next, w).some(n => n !== name)) return;
+    if (to && wk[to]) wk[to] = [...wk[to], ...wk[name].filter(x => ids.includes(canonId(x.exercise)) && !wk[to].some(y => canonId(y.exercise) === canonId(x.exercise)))];
+    delete wk[name];
   });
   return next;
 }
@@ -8144,9 +8160,40 @@ function ExportCard({ person, sessions, bodyEntries }) {
 
 const PLAN_PAGES = { goal: 'Bodyweight goal', import: 'Choose a plan', build: 'Build your own', backup: 'Backup', names: 'Exercise names', blocks: 'Previous blocks', fresh: 'Start fresh', people: 'People' };
 
+function RemoveDaySheet({ name, week, weekPlan, others, onRemove, onClose }) {
+  const list = weekPlan[name] || [];
+  const [to, setTo] = useState(null);
+  const inTo = x => !!to && (weekPlan[to] || []).some(y => canonId(y.exercise) === canonId(x.exercise));
+  const [ids, setIds] = useState(() => list.filter(x => !isTimed(x.exercise)).slice(0, 3).map(x => canonId(x.exercise)));   // the day's first three, its main work
+  const moving = to ? list.filter(x => ids.includes(canonId(x.exercise)) && !inTo(x)) : [];
+  return (
+    <Sheet onClose={onClose} label={`Remove ${name}`}>
+      <div className="sheet-title">Remove {name}?</div>
+      <div className="sheet-sub">It goes from week {week} on. Workouts you’ve logged stay.</div>
+      <div className="sheet-scroll">
+        {others.length > 0 && <>
+          <h2 className="sec-h rd-h">Move some exercises?</h2>
+          <div className="rd-days" role="group" aria-label="Move exercises to">
+            <button className={`chip${to === null ? ' on' : ''}`} aria-pressed={to === null} onClick={() => { haptic(); setTo(null); }}>No, remove all</button>
+            {others.map(n => <button key={n} className={`chip${to === n ? ' on' : ''}`} aria-pressed={to === n} onClick={() => { haptic(); setTo(n); }}>To {n}</button>)}
+          </div>
+        </>}
+        {to && list.map(x => { const id = canonId(x.exercise), dup = inTo(x), on = dup || ids.includes(id); return (
+          <button key={id} className="menu-item rd-ex" role="checkbox" aria-checked={on} disabled={dup} onClick={() => { haptic(); setIds(on ? ids.filter(i => i !== id) : [...ids, id]); }}>
+            <span>{x.exercise.replace(/\s*\(.*\)\s*$/, '')}</span><small>{dup ? 'Already there' : `${x.sets} × ${fmtDose(x.reps, isTimed(x.exercise))}`}</small><i className={on ? 'on' : ''}>{on && <IconCheck size={14}/>}</i>
+          </button>); })}
+      </div>
+      <button className="btn btn-primary" style={{ marginTop: 16, flexShrink: 0 }} onClick={() => { haptic('success'); onRemove(to, moving.map(x => canonId(x.exercise))); }}>
+        {moving.length ? `Remove day, move ${moving.length} ${moving.length === 1 ? 'exercise' : 'exercises'}` : 'Remove day'}</button>
+      <button className="link-btn" style={{ marginTop: 8, flexShrink: 0 }} onClick={() => { haptic(); onClose(); }}>Keep it</button>
+    </Sheet>
+  );
+}
+
 function PlanView(p) {
   const { plan, prog, sessions, page, onPage, activeGoal } = p;
-  const [order, setOrder] = useState(null);   // session names while "Change order" is open
+  const [order, setOrder] = useState(null);   // session names while "Edit days" is open
+  const [removing, setRemoving] = useState(null);   // the day being removed
   const total  = getTotalProgrammeWeeks(plan);
   const active = !!prog && total > 0;
   const live   = active && prog.week <= total;
@@ -8236,18 +8283,19 @@ function PlanView(p) {
         <section className="sec wk-rows" data-sec="this week">
           <div className="sec-top" style={{ marginBottom: 4 }}><h2 className="sec-h">This week</h2>
             {allNames.length > 1
-              ? <button className="link-btn" onClick={() => { haptic(); setOrder(order ? null : allNames); }}>{order ? 'Done' : 'Change order'}</button>
+              ? <button className="link-btn" onClick={() => { haptic(); setOrder(order ? null : allNames); }}>{order ? 'Done' : 'Edit days'}</button>
               : <span className="sec-side num">{done.size} of {names.length} done</span>}
           </div>
           {order ? (
             <>
-              <p className="meta" style={{ margin: '0 0 8px' }}>Move sessions up or down to set the order of your days. This applies to every week of the programme.</p>
+              <p className="meta" style={{ margin: '0 0 8px' }}>Move days up or down to change their order in every week, or tap the cross to remove one.</p>
               {order.map((n, i) => (
                 <div key={n} className="row reorder-row">
                   <span>{n}</span>
                   <div style={{ display: 'flex', gap: 4 }}>
                     <button className="mini" onClick={() => moveSession(i, -1)} disabled={i === 0} aria-label={`Move ${n} up`}><IconUp/></button>
                     <button className="mini" onClick={() => moveSession(i, 1)} disabled={i === order.length - 1} aria-label={`Move ${n} down`}><IconDown size={16}/></button>
+                    <button className="mini rd-x" onClick={() => { haptic(); setRemoving(n); }} disabled={!isOptionalDay(n) && names.length < 2} aria-label={`Remove ${n}`}><IconX size={16}/></button>
                   </div>
                 </div>
               ))}
@@ -8262,6 +8310,9 @@ function PlanView(p) {
           ))}
         </section>
       )}
+
+      {removing && <RemoveDaySheet name={removing} week={prog.week} weekPlan={weekPlan} others={allNames.filter(n => n !== removing && !isOptionalDay(n))} onClose={() => setRemoving(null)}
+        onRemove={(to, ids) => { if (p.onRemoveDay(removing, to, ids)) setOrder(null); setRemoving(null); }}/>}
 
       <section className="sec others" data-sec="goal and data">
         <h2 className="sec-h">Goal and data</h2>
@@ -8582,12 +8633,12 @@ function App() {
   }, [cloud.available, cloud.hasKey]);
 
   // Sessions that arrive late can finish a programme week. Tick the programme on, as finishing one on the phone would.
-  function advanceWeeks(all) {
+  function advanceWeeks(all, plan_ = plan) {
     setProgRaw(prev => {
       if (!prev || prev.paused) return prev;
-      let p = prev; const total = getTotalProgrammeWeeks(plan);
+      let p = prev; const total = getTotalProgrammeWeeks(plan_);
       for (let guard = 0; guard < 60 && p.week <= total; guard++) {
-        const names = sessionNames(plan, p.week), wk = weekSessions(all, plan, p);
+        const names = sessionNames(plan_, p.week), wk = weekSessions(all, plan_, p);
         const done = new Set(wk.map(s => s.day));
         if (!names.length || !names.every(n => done.has(n))) break;
         p = { ...p, week: p.week + 1, weekSince: Math.min(Date.now(), Math.max(...wk.map(sessionTime)) + 1), easeBack: false };
@@ -8790,6 +8841,13 @@ function App() {
   function handleReorder(order) {
     const next = renameSessions(plan, order.map(n => ({ from: n, to: n })));
     savePlan(next); setPlan(next);
+  }
+  function handleRemoveDay(name, to, ids) {
+    if (session && (session.day === name || session.day === to)) { showToast(`Finish or discard your open ${session.day} first`); return false; }
+    const was = { plan, prog }, next = removePlanDay(plan, name, prog.week, to, ids);
+    savePlan(next); setPlan(next); advanceWeeks(sessions, next);   // it may have been the last one left this week
+    showToast(`${name} removed`, { label: 'Undo', fn: () => { savePlan(was.plan); setPlan(was.plan); saveProgState(was.prog); setProgRaw(was.prog); setToast(null); } });
+    return true;
   }
   function handlePlanSwap(name, fromEx, toEx) {
     const next = applySwap(plan, name, prog.week, fromEx, toEx);
@@ -9013,7 +9071,7 @@ function App() {
               lastMonth={sessions.some(s => ymOf(s.date) === lastMonth) ? lastMonth : null} onOpenReport={openReport}/>}
             {tab === 'plan' && <PlanView library={library} onCreateExercise={handleCreateExercise} page={planPage} onPage={p => changeTab('plan', p)}
               plan={plan} prog={prog} sessions={sessions} bodyEntries={bodyEntries} activeGoal={activeGoal} goalHistory={goalHistory} progHistory={progHistory} aliases={aliases} cloud={cloud}
-              onEditSession={setEditing} onReorder={handleReorder} onImport={handleImport} onUpdateGoal={handleUpdateGoal} onNewGoal={handleNewGoal}
+              onEditSession={setEditing} onReorder={handleReorder} onRemoveDay={handleRemoveDay} onImport={handleImport} onUpdateGoal={handleUpdateGoal} onNewGoal={handleNewGoal}
               onMerge={handleMerge} onUnmerge={handleUnmerge} onRestored={handleRestored}
               onCloudKey={handleCloudKey} onCloudNow={() => syncRef.current()} onCloudOff={handleCloudOff}
               onRemoveProgramme={handleRemoveProgramme} onDeleteAll={handleDeleteAll} profiles={profiles} onProfiles={setProfiles}/>}
