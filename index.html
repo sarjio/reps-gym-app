@@ -5576,12 +5576,12 @@ const MOVES = {
   },
   preacher: {
     muscles: ['Biceps'], kit: { seat: true, armPad: true, bar: 'line' },
-    a: { anchor: 'hip', at: [90, 140], T: 175, TH: 90, SH: 0, UA: 40, FA: 40 }, b: { anchor: 'hip', at: [90, 140], T: 175, TH: 90, SH: 0, UA: 40, FA: 165 },
+    a: { anchor: 'hip', at: [90, 140], T: 172, TH: 90, SH: 0, UA: 52, FA: 54 }, b: { anchor: 'hip', at: [90, 140], T: 172, TH: 90, SH: 0, UA: 52, FA: 152 },
     cues: ['Backs of your arms flat on the pad', 'Curl up, squeeze at the top', 'Lower until your arms are nearly straight'],
   },
   bayesian: {
     muscles: ['Biceps'], kit: { cable: [20, 160], handle: true },
-    a: { ...STAND, T: 172, TH: 8, TH2: -12, SH2: -4, UA: -28, FA: -28 }, b: { ...STAND, T: 172, TH: 8, TH2: -12, SH2: -4, UA: -28, FA: 130 },
+    a: { ...STAND, T: 172, TH: 8, TH2: -12, SH2: -4, UA: -28, FA: -28 }, b: { ...STAND, T: 172, TH: 8, TH2: -12, SH2: -4, UA: -14, FA: 128 },
     cues: ['Face away from a low cable, arm behind you', 'Curl without moving your elbow', 'Feel the stretch at the bottom'],
   },
   skull: {
@@ -5769,7 +5769,7 @@ const MOVE_OF = {
   'leg swing': 'legSwing', 'arm circles': 'armCircles',
   'bodyweight squat': ['squat', { bar: null }, null, { a: { UA: 90, FA: 90 }, b: { UA: 90, FA: 90 }, also: [], cues: ['Arms out in front for balance', 'Sit down as low as is comfortable', 'Slow and easy, it’s a warm-up'] }],
   'band pull apart': ['reverseFly', { handle: false }, null, { cues: ['Hold a light band at chest height, arms straight', 'Pull it apart until it touches your chest', 'Squeeze your shoulder blades, return slowly'] }],
-  'dead hang': ['pullUp', null, ['Back', 'Shoulders'], { hold: true, b: { T: 180, UA: 180, FA: 180, TH: -8, SH: -70 }, cues: ['Grip the bar, arms straight', 'Relax and let your shoulders stretch', 'Hold for the time, breathing slowly'] }],
+  'dead hang': ['pullUp', null, ['Back', 'Shoulders'], { hold: true, a: { TH: 0, SH: -4 }, b: { T: 180, UA: 180, FA: 180, TH: 0, SH: -4 }, cues: ['Grip the bar, arms straight', 'Relax and let your shoulders stretch', 'Hold for the time, breathing slowly'] }],
   'chest press machine': 'chestPress', 'incline chest press machine': ['chestPress', null, null, { a: { UA: -30, FA: 115 }, b: { UA: 115, FA: 115 } }],
   'push up': 'pushUp', 'pull up': 'pullUp', 'chin up': 'pullUp', 'assisted pull up': 'pullUp',
   'single arm lat pulldown': ['pulldown', { bar: null, handle: true }],
