@@ -18,8 +18,8 @@ async function call(method, { pass = 'pw', body, query = {} } = {}) {
 let sent = [], answers = [];
 globalThis.fetch = async (url, o) => { sent.push({ url: String(url), headers: o.headers, body: JSON.parse(o.body) }); const [status, j] = answers.length > 1 ? answers.shift() : answers[0]; return new Response(JSON.stringify(j), { status }); };
 const good = (out, more = {}) => [200, { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'hmm', thought: true }, { text: JSON.stringify(out) }] }, ...more }] }];
-const context = { name: 'Zed', bodyweight: { latestKg: 81.3 }, goal: { targetKg: 77.7 }, history: { bodyweightKgByMonth: { '2026-12': 81.3 }, totalWorkouts: 5 }, library: ['Face Pull'], recent: [] };
-const ask = () => call('POST', { body: { history: [{ role: 'user', text: 'a' }, { role: 'assistant', text: 'b' }, { role: 'user', text: 'What next?' }], context } });
+const context = { name: 'Zed', bodyweight: { latestKg: 81.3 }, goal: { targetKg: 77.7 }, history: { bodyweightKgByMonth: { '2026-12': 81.3 }, totalWorkouts: 5 }, library: ['Face Pull'], programme: { name: 'Split' }, longestRun: { km: 9 }, recent: [1, 2, 3, 4, 5].map(i => ({ id: `w${i}` })), bests: [{ exercise: 'Barbell Bench Press', kg: 61 }, { exercise: 'Back Squat', kg: 92 }] };
+const ask = (q = 'What next?', old = 1) => call('POST', { body: { history: [...Array.from({ length: old }, (_, i) => [{ role: 'user', text: `old${i}` }, { role: 'assistant', text: 'b' }]).flat(), { role: 'user', text: q }], context } });
 
 delete process.env.ANTHROPIC_API_KEY; delete process.env.GEMINI_API_KEY; process.env.VITALS_PASSCODE = 'pw';
 ok('off without a key', (await call('GET', { query: { ping: '1' } })).json.ok === false);
@@ -35,9 +35,17 @@ r = await ask();
 ok('reply without thoughts', r.status === 200 && r.json.reply === 'Do face pulls.');
 ok('only known exercises', r.json.actions.length === 1 && r.json.actions[0].exercise === 'Face Pull');
 const all = JSON.stringify(sent[0].body);
-ok('no name or bodyweight sent', !/Zed|81\.3|77\.7/.test(all) && /totalWorkouts/.test(all));
-ok('roles', sent[0].body.contents.map(c => c.role).join() === 'user,model,user');
-ok('key in the header only', sent[0].headers['x-goog-api-key'] === 'test-key' && !sent[0].url.includes('test-key') && !all.includes('test-key'));
+ok('no name or bodyweight sent', !/Zed|81\.3|77\.7/.test(all));
+const first = sent[0];
+const got = async (q, old) => { sent = []; await ask(q, old); return JSON.stringify(sent[0].body.contents); };
+let g = await got('What should I train today?', 6);
+ok('everyday question: plan and last 3 workouts only', /Split/.test(g) && /w3/.test(g) && !/w4|Squat|longestRun|totalWorkouts/.test(g));
+ok('only the last few messages', !/old3/.test(g) && /old4/.test(g) && sent[0].body.contents[0].role === 'user');
+g = await got('How am I progressing?'); ok('progress question: older training too, no weight', /w5/.test(g) && /Squat/.test(g) && /totalWorkouts/.test(g) && !/81\.3|77\.7|Zed/.test(g));
+g = await got('Swap my bench press'); ok('only the lift they name', /Bench/.test(g) && !/Squat/.test(g));
+await ask(); 
+ok('roles', first.body.contents.map(c => c.role).join() === 'user,model,user');
+ok('key in the header only', first.headers['x-goog-api-key'] === 'test-key' && !first.url.includes('test-key') && !all.includes('test-key'));
 
 sent = []; answers = [[429, { error: { code: 429 } }], [404, { error: { code: 404 } }], good({ reply: 'Third.', actions: [] })];
 r = await ask(); ok('next model when one is used up', r.json.reply === 'Third.' && new Set(sent.map(s => s.url)).size === 3);

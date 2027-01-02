@@ -3793,6 +3793,7 @@ function WaterTile() {
   useNow(60000);   // a new day starts at midnight even if the app is left open
   const [w, setW] = useState(() => ({ goal: 2500, days: {}, ...readJSON(WATER_KEY, {}) }));
   const [edit, setEdit] = useState(false);
+  useEffect(() => { const f = e => { if (e.detail === WATER_KEY) setW(x => ({ ...x, ...readJSON(WATER_KEY, {}) })); }; window.addEventListener('reps-saved', f); return () => window.removeEventListener('reps-saved', f); }, []);   // Vitals can log water too
   const today = todayISO(), ml = w.days[today] || 0, frac = Math.min(1, ml / w.goal);
   const save = n => { if (writeJSON(WATER_KEY, n)) setW(n); };
   const add = d => { haptic(ml < w.goal && ml + d >= w.goal ? 'success' : 'light'); save({ ...w, days: keepDays({ ...w.days, [today]: Math.max(0, ml + d) }) }); };
@@ -7617,7 +7618,7 @@ function GoalHistory({ history }) {
 // ─────────────────────────────────────────
 
 const IconPulse = ({ size = 20 }) => (<Svg size={size}><polyline points="3 12 7 12 9.5 6 13.5 18 16 12 21 12"/></Svg>);
-const VITALS_STARTERS = ['What should I train today?', 'I only have 30 minutes', 'How am I progressing?', 'What did I do last week?', 'Something feels sore', 'Build me a 3-day plan'];
+const VITALS_STARTERS = ['What should I train today?', 'I only have 30 minutes', 'How am I progressing?', 'What did I do last week?', 'Something feels sore', 'Build me a 3-day plan', 'Log water', 'Log my weight'];
 
 function vSetLine(ex) {
   const done = ex.sets.filter(st => st.done);
@@ -7774,6 +7775,44 @@ function vitalsContext({ person, plan, prog, sessions, bodyEntries, activeGoal, 
   };
 }
 
+// Water and bodyweight, logged by telling Vitals. Read on the phone, so it's instant, works offline and never goes to the AI.
+// -> null when the message isn't about logging, else { log } to apply, or { reply, actions, want } where `want` lets the next message be just the amount.
+const VT_NUMS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, half: .5, 'half a': .5, 'a half': .5 };
+const VT_WATER = [250, 500, 750].map(ml => ({ kind: 'log_water', ml, label: `Add ${ml} ml` }));
+function vitalsLog(text, want, { water, weight }) {
+  const t = String(text).toLowerCase().replace(/[’‘]/g, "'").replace(/(\d),(\d{3})(?!\d)/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2').replace(/[.!?\s]+$/, '').replace(/\s+/g, ' ').trim()
+    .replace(/^(?:(?:hi|hey|hello|ok|okay|so|and|please|vitals|can you|could you)[, ]+)+/, '').replace(/,? (?:please|thanks|thank you)$/, '');
+  const N = `(\\d+(?:\\.\\d+)?|half an?|a half|${Object.keys(VT_NUMS).filter(k => !/ /.test(k)).sort((a, b) => b.length - a.length).join('|')})`;
+  const num = v => VT_NUMS[v] ?? (v === 'half an' ? .5 : parseFloat(v));
+  const WHEN = "(?: (?:today|now|just now|already|so far|more|this morning|this afternoon|this evening|tonight))*";
+  // Water
+  if (/^(?:how much (?:water )?(?:did i (?:drink|have)|have i (?:drunk|drank|drink|had))|how much water(?: today| so far)*$|(?:my )?water (?:today|so far|intake|total)|how is my water)/.test(t))
+    return { reply: water.ml ? `You’ve had ${litres(water.ml)} of ${litres(water.goal)} L today.${water.ml >= water.goal ? ' That’s your goal done.' : ''}` : `No water logged yet today. Your goal is ${litres(water.goal)} L.`, actions: VT_WATER };
+  const w = t.match(new RegExp(`^((?:i(?:'ve| have)? )?(?:just |already )?(?:drank|drunk|drink|had|have|finished|add|added|log|track|record)?)(?: my)? ?(water)?:? ?(?:about |around )?(?:${N}|another) ?(?:more |big |small |full |large )?(ml|mls|millilit(?:er|re)s?|l|lt|lit(?:er|re)s?|glass(?:es)?|cups?|bottles?)((?: of)? water)?${WHEN}$`));
+  if (w && (w[2] || w[5] || want === 'water' || /dr[aiu]nk/.test(w[1]) || (/had|finished/.test(w[1]) && !/^cup/.test(w[4])))) {
+    const ml = Math.round((w[3] ? num(w[3]) : 1) * (/^ml|^milli/.test(w[4]) ? 1 : /^l/.test(w[4]) ? 1000 : /^b/.test(w[4]) ? 500 : 250));
+    return ml >= 10 && ml <= 4000 ? { log: { kind: 'log_water', ml } } : { reply: 'That amount looks off, so I haven’t logged it. Try something like “2 glasses” or “500 ml”.', actions: VT_WATER, want: 'water' };
+  }
+  if (/^(?:i(?:'ve| have)? )?(?:just )?(?:drank|drunk|drink|had|add|log|track|record)(?: some| my| more)? water(?: intake)?(?: today| now)?$/.test(t))
+    return { reply: 'How much? Tap one, or type it, like “2 glasses”, “1 bottle” or “600 ml”. I count a glass as 250 ml and a bottle as 500 ml.', actions: VT_WATER, want: 'water' };
+  // Bodyweight
+  const W = '(?:body ?)?w(?:ei|ie|ai)ght';
+  if (new RegExp(`^(?:what(?:'s| is) my (?:current |last )?${W}|how much do i weigh|my ${W})$`).test(t))
+    return weight.kg ? { reply: `Your last weigh-in was ${fmtNum(weight.kg)} kg, ${fmtAgo(weight.date)}.${weight.target ? ` Your goal is ${fmtNum(weight.target)} kg.` : ''}`, actions: [] }
+      : { reply: 'No weigh-ins yet. What do you weigh today? Type it like “80 kg”.', actions: [], want: 'weight' };
+  const b = t.match(new RegExp(`^(?:(?:(?:log|add|track|record|set|update) )?(?:my )?(?:current )?${W}(?: today)?(?: is| was| to| at| as)?(?: now)?:?|i (?:just )?weigh(?:ed)?(?: in)?(?: at)?(?: about)?|(i(?:'m| am)(?: now)?)|) ?(\\d+(?:\\.\\d+)?) ?(kg|kgs|kilos?|kilograms?|lbs?|pounds?)?${WHEN}$`));
+  if (b && (/w(?:ei|ie|ai)gh/.test(t) || (b[1] && b[3]) || want === 'weight')) {
+    const kg = Math.round(parseFloat(b[2]) * (/^l|^p/.test(b[3] || '') ? .45359237 : 1) * 10) / 10;
+    if (kg < 25 || kg > 300) return { reply: 'That weight looks off, so I haven’t logged it. Type it like “80 kg”.', actions: [], want: 'weight' };
+    if (weight.kg && Math.abs(kg - weight.kg) > weight.kg * .12)
+      return { reply: `${fmtNum(kg)} kg is a big change from your last weigh-in, ${fmtNum(weight.kg)} kg. If it’s right, tap the button. If not, type it again.`, actions: [{ kind: 'log_weight', kg, label: `Log ${fmtNum(kg)} kg` }], want: 'weight' };
+    return { log: { kind: 'log_weight', kg } };
+  }
+  if (new RegExp(`^(?:i want to )?(?:log|add|track|record|update)(?: my)? ${W}(?: today| now)?$`).test(t))
+    return { reply: 'What do you weigh today? Type it like “80 kg”.', actions: [], want: 'weight' };
+  return null;
+}
+
 // The built-in Vitals: plain rules, no network.
 function vitalsOffline(text, ctx) {
   const t = text.toLowerCase(), p = ctx.programme;
@@ -7805,7 +7844,7 @@ function vitalsOffline(text, ctx) {
   return { reply: 'Pick a plan on the Home screen and I can tell you what to train each day.', actions: [] };
 }
 
-function VitalsSheet({ ask = '', person, hasSession, buildContext, onApply, onOpenWorkout, onClose }) {
+function VitalsSheet({ ask = '', person, hasSession, buildContext, logState, onApply, onOpenWorkout, onClose }) {
   const [msgs, setMsgs]     = useState(() => readJSON(VITALS_CHAT_KEY, []));
   const [text, setText]     = useState('');
   const [busy, setBusy]     = useState(false);
@@ -7837,6 +7876,15 @@ function VitalsSheet({ ask = '', person, hasSession, buildContext, onApply, onOp
   async function send(raw) {
     const t = String(raw || '').trim(); if (!t || busy) return;
     haptic(); setText('');
+    const last = msgs[msgs.length - 1];
+    const own = vitalsLog(t, last && last.want, logState());
+    if (own) {
+      let r = own;
+      if (own.log) { const res = onApply(own.log) || {}; r = res.error ? { reply: `I couldn’t log that: ${res.error}.`, actions: [] } : { reply: res.msg, actions: [res.undo] }; haptic(res.error ? 'light' : 'success'); }
+      // `log` keeps both out of what goes to the AI
+      setMsgs(m => [...m, { role: 'user', text: t, log: true, at: Date.now() }, { role: 'assistant', text: r.reply, actions: r.actions, want: r.want, log: true, source: 'local', applied: {}, at: Date.now() }]);
+      return;
+    }
     const mine = { role: 'user', text: t, at: Date.now() };
     const next = [...msgs, mine]; setMsgs(next); setBusy(true);
     const ctx = buildContext(t);
@@ -7844,7 +7892,7 @@ function VitalsSheet({ ask = '', person, hasSession, buildContext, onApply, onOp
     try {
       if (!live) throw null;
       const r = await fetch('/api/vitals', { method: 'POST', headers: { 'content-type': 'application/json', 'x-vitals-pass': pass },
-        body: JSON.stringify({ history: next.slice(-14).map(m => ({ role: m.role, text: m.text })), context: ctx }) });
+        body: JSON.stringify({ history: next.filter(m => !m.log).slice(-14).map(m => ({ role: m.role, text: m.text })), context: ctx }) });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401) { localStorage.removeItem(VITALS_PASS_KEY); setPass(''); throw new Error('the passcode has changed'); }
       if (!r.ok) throw new Error(j.error || `error ${r.status}`);
@@ -7879,7 +7927,7 @@ function VitalsSheet({ ask = '', person, hasSession, buildContext, onApply, onOp
         <div className="vt-pass">
           <div className="vt-pass-t">Enter the Vitals passcode</div>
           <p>Ask the person who set up this app. You only need it once on this phone.</p>
-          {google && <p>Your messages and workouts go to Google’s Gemini. Google may read them and use them to improve its products. Your name and bodyweight are left out.</p>}
+          {google && <p>Your messages, your week’s plan and your last few workouts go to Google’s Gemini, and older workouts when you ask about them. Google may read them and use them to improve its products. Your name and bodyweight are left out, and so is any water or weight you log here.</p>}
           <div className="vt-pass-row">
             <input type="password" value={passIn} onChange={e => setPassIn(e.target.value)} onKeyDown={e => e.key === 'Enter' && checkPass()} aria-label="Vitals passcode" autoComplete="off"/>
             <button className="btn btn-primary now btn-sm" onClick={checkPass}>OK</button>
@@ -7892,6 +7940,7 @@ function VitalsSheet({ ask = '', person, hasSession, buildContext, onApply, onOp
         {msgs.length === 0 && (
           <div className="vt-intro">
             <p>Ask me anything about your training. I can see your plan, your workouts and your progress, and I can change things for you when you tap <b>Apply</b>.</p>
+            <p>Tell me “I drank 2 glasses” or “I weigh 80 kg” and I’ll log it.</p>
             <div className="vt-starters">{VITALS_STARTERS.map(s => <button key={s} className="chip" onClick={() => send(s)}>{s}</button>)}</div>
           </div>
         )}
@@ -7912,7 +7961,7 @@ function VitalsSheet({ ask = '', person, hasSession, buildContext, onApply, onOp
         <div ref={endRef}/>
       </div>
       {hasSession && <button className="link-btn vt-open" onClick={onOpenWorkout}>Open today’s workout</button>}
-      {live && google && <p className="vt-note vt-google">Answers by Google’s Gemini. Google may read this chat, so keep private things out.</p>}
+      {live && google && <p className="vt-note vt-google">Answers by Google’s Gemini. Google may read this chat, so keep private things out. Water and weight you log aren’t sent.</p>}
       <div className="vt-input">
         <textarea ref={inRef} rows={1} value={text} placeholder="Message Vitals" aria-label="Message Vitals" maxLength={1500}
           onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text); } }}/>
@@ -8906,6 +8955,23 @@ function App() {
       handleImport(parsed, a.planName);
       return { msg: `${a.planName} is ready on the Train tab` };
     }
+    if (a.kind === 'log_water' || a.kind === 'undo_water') {
+      const w = { goal: 2500, days: {}, ...readJSON(WATER_KEY, {}) }, d = a.date || todayISO(), ml = Math.max(0, (w.days[d] || 0) + (a.kind === 'undo_water' ? -a.ml : a.ml));
+      if (!writeJSON(WATER_KEY, { ...w, days: keepDays({ ...w.days, [d]: ml }) })) return { error: 'this phone’s storage is full' };
+      if (a.kind === 'undo_water') return { msg: `Taken off. ${litres(ml)} L logged` };
+      return { msg: `${a.ml >= 1000 ? `${litres(a.ml)} L` : `${a.ml} ml`} of water logged. That’s ${litres(ml)} of ${litres(w.goal)} L today${ml >= w.goal ? ', goal done' : ''}.`, undo: { kind: 'undo_water', ml: a.ml, date: d, label: 'Undo' } };
+    }
+    if (a.kind === 'log_weight' || a.kind === 'undo_weight') {
+      const d = a.date || todayISO(), now = bodyEntries.find(e => e.date === d), undo = a.kind === 'undo_weight';
+      if (undo && (!now || Number(now.weight) !== a.kg)) return { error: 'that weigh-in has changed since' };
+      const next = undo && a.before == null ? bodyEntries.filter(e => e !== now)
+        : now ? bodyEntries.map(e => e === now ? { ...e, weight: undo ? a.before : a.kg } : e)
+        : [...bodyEntries, { date: d, weight: a.kg }].sort((x, y) => x.date.localeCompare(y.date));
+      saveBodyEntries(next); setBodyEntries(next);
+      if (undo) return { msg: a.before == null ? 'Weigh-in removed' : `Back to ${fmtNum(a.before)} kg` };
+      const prev = bodyEntries.filter(e => e.date < d && e.weight).sort((x, y) => x.date.localeCompare(y.date)).pop(), diff = prev ? Math.round((a.kg - prev.weight) * 10) / 10 : 0;
+      return { msg: `${fmtNum(a.kg)} kg logged for today.${prev ? ` ${diff ? `${fmtNum(Math.abs(diff))} kg ${diff > 0 ? 'up' : 'down'} from` : 'Same as'} your last weigh-in.` : ''}`, undo: { kind: 'undo_weight', kg: a.kg, date: d, before: now ? now.weight : null, label: 'Undo' } };
+    }
     return { error: 'Vitals asked for something this app can’t do yet' };
   }
 
@@ -9083,6 +9149,8 @@ function App() {
       {toast && <div className="toast" role="status">{toast.msg}{toast.action && <button onClick={toast.action.fn}>{toast.action.label}</button>}</div>}
       {vitalsOpen && <VitalsSheet ask={typeof vitalsOpen === 'string' ? vitalsOpen : ''} person={activePersonName} hasSession={!!session}
         buildContext={text => vitalsContext({ person: activePersonName, plan, prog, sessions, bodyEntries, activeGoal, session, library, appPrefs, text })}
+        logState={() => { const w = { goal: 2500, days: {}, ...readJSON(WATER_KEY, {}) }, l = [...bodyEntries].filter(b => b.weight).sort((a, b) => a.date.localeCompare(b.date)).pop();
+          return { water: { ml: w.days[todayISO()] || 0, goal: w.goal }, weight: { kg: l ? Number(l.weight) : null, date: l?.date, target: activeGoal?.targetWeight || null } }; }}
         onApply={vitalsApply} onOpenWorkout={() => { setVitalsOpen(false); setSessionOpen(true); }} onClose={() => setVitalsOpen(false)}/>}
       {whoOpen && <WhoSheet profiles={profiles} onClose={() => setWhoOpen(false)}/>}
       {editing && prog && <SessionEditor name={editing} plan={plan} prog={prog} library={library}

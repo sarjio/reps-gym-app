@@ -48,6 +48,7 @@ Changes ("actions"):
 - new_plan: write a whole new programme when they ask for one. Fill planName, weeks (1 to 12) and days: each day has a short name (like "Push Day") and 4 to 7 exercises with sets, reps and weightKg (base weights on their history; null if unknown). The same days repeat every week.
 - label is the button text, under 40 characters, e.g. "Add Face Pull 3 x 15".
 - Set fields an action doesn't use to null.
+- Water and bodyweight: you can't log these, the app does it itself when the message says only that. Never say you logged them. If they ask, tell them to send it on its own, like "I drank 2 glasses" or "I weigh 80 kg".
 
 Safety:
 - You are not a doctor or physio. If they mention pain, injury, dizziness, chest pain or illness, tell them to stop, rest and get it checked by a professional. Don't diagnose and don't offer exercises that load the sore area.
@@ -166,18 +167,34 @@ function cleanActions(actions, ctx) {
 
 // ── Google Gemini ──
 // On Google's free plan people may read what is sent, and Google asks for no personal details in it.
-// So the name, bodyweight and weight goal stay out. A model that is busy, used up for the day or
+// So the name, bodyweight and weight goal stay out, and the rest goes only when the question needs it. A model that is busy, used up for the day or
 // retired gives way to the next one.
 // The quickest first: a chat in the gym can't keep someone waiting.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-helium', 'gemini-4-hydrogen'];
 // Kept while this function stays warm, so the next message doesn't wait on a model that just failed.
 const restUntil = new Map(), plainOnly = new Set();
 const rest = (model, minutes) => restUntil.set(model, Date.now() + minutes * 60000);
-const GEMINI_NOTE = '\n\nTheir name, bodyweight and weight goal are left out of the context on purpose. If they ask about those, say this version of Vitals isn\'t given them, and that Body in Reps has them.';
-function withoutPersonal(ctx) {
-  const { name, bodyweight, goal, ...rest } = ctx;
-  if (rest.history && typeof rest.history === 'object') { const { bodyweightKgByMonth, ...h } = rest.history; rest.history = h; }
-  return rest;
+const GEMINI_NOTE = '\n\nTheir name, bodyweight and weight goal are left out of the context on purpose. If they ask about those, say this version of Vitals isn\'t given them, and that Body in Reps has them. Only the parts of the context their question seems to need are included, so others may be missing: never say they have no history or no best lifts because of that. Ask them to name the exercise or the dates instead.';
+// What Google gets: the week's plan and the last three workouts, plus older training only when the question is about it.
+function forGoogle(ctx, message) {
+  const t = String(message).toLowerCase(), has = re => re.test(t);
+  const past = has(/progress|stronger|weaker|improv|history|last (week|month|year|time)|past|previous|ago|month|year|since|compar|best|record|\bpb\b|\bpr\b|how (did|has|have|is|are|am)|been doing|did i|have i/);
+  const plan = has(/\b(plan|programme|program|split|routine)\b/) && has(/build|make|new|create|write|design|give|want|need/);
+  const load = has(/how (heavy|much)|weight|\bkg\b|heavier|lighter|increase|add more/);
+  const out = {};
+  ['today', 'programme', 'inProgress', 'library'].forEach(k => { if (ctx[k] != null) out[k] = ctx[k]; });
+  if (ctx.lookup) out.lookup = ctx.lookup;   // only there when they named a date or an exercise
+  const recent = Array.isArray(ctx.recent) ? ctx.recent : [];
+  out.recent = past ? recent : recent.slice(0, 3);
+  const words = new Set(t.split(/[^a-z]+/).filter(w => w.length > 3));
+  const bests = (Array.isArray(ctx.bests) ? ctx.bests : []).filter(b => past || plan || load || String(b && b.exercise).toLowerCase().split(/[^a-z]+/).some(w => words.has(w)));
+  if (bests.length) out.bests = bests;
+  if ((past || has(/muscle|balance|neglect|miss/)) && ctx.muscleSetsThisWeek) out.muscleSetsThisWeek = ctx.muscleSetsThisWeek;
+  if (past || plan) out.sessionsLast4Weeks = ctx.sessionsLast4Weeks;
+  if (has(/run|ran|cardio|treadmill|\bkm\b|jog/) && ctx.longestRun) out.longestRun = ctx.longestRun;
+  if (has(/rest|break/)) out.restSeconds = ctx.restSeconds;
+  if (past && ctx.history && typeof ctx.history === 'object') { const { bodyweightKgByMonth, ...h } = ctx.history; out.history = h; }
+  return out;
 }
 const fail = (status, message) => Object.assign(new Error(message), { status });
 // -> { text } or { stop: 'refusal' | 'max_tokens' }. Throws an error with the status to send back.
@@ -240,8 +257,9 @@ module.exports = async (req, res) => {
   const messages = cleanHistory(input.history);
   if (!messages.length || messages[messages.length - 1].role !== 'user') return res.status(400).json({ error: 'no message' });
   const ctx = input.context && typeof input.context === 'object' ? input.context : {};
+  if (by === 'google') messages.splice(0, messages.length - 5);   // the last few are enough to follow the chat; still starts with theirs
   // The training summary rides along with the newest message, so the coach always sees today's numbers.
-  messages[messages.length - 1].content = `context: ${JSON.stringify(by === 'google' ? withoutPersonal(ctx) : ctx)}\n\nmessage: ${messages[messages.length - 1].content}`;
+  messages[messages.length - 1].content = `context: ${JSON.stringify(by === 'google' ? forGoogle(ctx, messages[messages.length - 1].content) : ctx)}\n\nmessage: ${messages[messages.length - 1].content}`;
 
   const REFUSED = { reply: 'I can’t help with that one. Ask me about your training instead.', actions: [] };
   const TOO_LONG = { reply: 'That answer got too long for me. Could you ask for a smaller piece of it?', actions: [] };
