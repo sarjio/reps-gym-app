@@ -168,7 +168,11 @@ function cleanActions(actions, ctx) {
 // On Google's free plan people may read what is sent, and Google asks for no personal details in it.
 // So the name, bodyweight and weight goal stay out. A model that is busy, used up for the day or
 // retired gives way to the next one.
-const GEMINI_MODELS = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+// The quickest first: a chat in the gym can't keep someone waiting.
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-helium', 'gemini-4-hydrogen'];
+// Kept while this function stays warm, so the next message doesn't wait on a model that just failed.
+const restUntil = new Map(), plainOnly = new Set();
+const rest = (model, minutes) => restUntil.set(model, Date.now() + minutes * 60000);
 const GEMINI_NOTE = '\n\nTheir name, bodyweight and weight goal are left out of the context on purpose. If they ask about those, say this version of Vitals isn\'t given them, and that Body in Reps has them.';
 function withoutPersonal(ctx) {
   const { name, bodyweight, goal, ...rest } = ctx;
@@ -179,27 +183,29 @@ const fail = (status, message) => Object.assign(new Error(message), { status });
 // -> { text } or { stop: 'refusal' | 'max_tokens' }. Throws an error with the status to send back.
 async function askGemini(messages) {
   const contents = messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
-  const full = { maxOutputTokens: 8000, thinkingConfig: { thinkingLevel: 'LOW' }, responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema: SCHEMA } } };
+  const full = { maxOutputTokens: 8000, thinkingConfig: { thinkingLevel: 'MINIMAL' }, responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema: SCHEMA } } };
   // If a model turns the full request down, it gets a plainer one, with the answer's shape in words.
   const plain = { maxOutputTokens: 8000, responseMimeType: 'application/json' };
   const shape = `\n\nAnswer with one JSON object only, matching this JSON schema:\n${JSON.stringify(SCHEMA)}`;
   const ask = async (model, simple) => {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY.trim() }, signal: AbortSignal.timeout(20000),
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY.trim() }, signal: AbortSignal.timeout(15000),
       body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM + GEMINI_NOTE + (simple ? shape : '') }] }, contents, generationConfig: simple ? plain : full, store: false }) });
     return { r, j: await r.json() };
   };
   let busy = false, last = '';
-  for (const model of GEMINI_MODELS) {
-    let r, j;
+  const awake = GEMINI_MODELS.filter(m => !(restUntil.get(m) > Date.now()));
+  for (const model of awake.length ? awake : GEMINI_MODELS) {
+    const t0 = Date.now(); let r, j;
     try {
-      ({ r, j } = await ask(model, false));
-      if (r.status === 400 && !/API.key/i.test(JSON.stringify(j))) { console.error('gemini', model, 400, JSON.stringify(j).slice(0, 300)); ({ r, j } = await ask(model, true)); }
-    } catch (e) { last = last || (e && e.name === 'TimeoutError' ? 'Google took too long' : 'Google can\'t be reached'); continue; }
+      ({ r, j } = await ask(model, plainOnly.has(model)));
+      if (r.status === 400 && !plainOnly.has(model) && !/API.key/i.test(JSON.stringify(j))) { console.error('gemini', model, 400, JSON.stringify(j).slice(0, 300)); plainOnly.add(model); ({ r, j } = await ask(model, true)); }
+    } catch (e) { rest(model, 1); last = last || (e && e.name === 'TimeoutError' ? 'Google took too long' : 'Google can\'t be reached'); continue; }
     if (!r.ok) {
       const why = JSON.stringify(j.error || {});
       if (r.status === 401 || /API_KEY_INVALID|API key not valid|API key expired/i.test(why)) throw fail(502, 'Gemini API key was refused');
       console.error('gemini', model, r.status, why.slice(0, 300));
+      rest(model, r.status === 404 ? 60 : r.status === 429 ? 5 : 1);
       if (r.status === 429) busy = true;
       // Google's own words, without project numbers or links, so a problem can be put right.
       else last = `${r.status} ${String((j.error && j.error.message) || '').replace(/https?:\S+/g, '').replace(/\d{6,}/g, '…').slice(0, 160)}`.trim();
@@ -210,7 +216,7 @@ async function askGemini(messages) {
     if (c.finishReason === 'MAX_TOKENS') return { stop: 'max_tokens' };
     if (['SAFETY', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'].includes(c.finishReason)) return { stop: 'refusal' };
     const text = ((c.content && c.content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
-    try { const o = JSON.parse(text); if (o && typeof o.reply === 'string') return { text }; } catch {}
+    try { const o = JSON.parse(text); if (o && typeof o.reply === 'string') { console.log('gemini', model, `${Date.now() - t0} ms`); return { text }; } } catch {}
     last = last || 'the answer came back unreadable';
   }
   throw busy ? fail(429, 'the free Gemini limit is used up for now') : fail(502, `Gemini: ${last}`);

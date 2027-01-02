@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 console.error = () => {};
+const say = console.log; console.log = (...a) => { if (a[0] !== 'gemini') say(...a); };
 const handler = createRequire(import.meta.url)(path.join(ROOT, 'api/vitals.js'));
 let n = 0, bad = 0;
 const ok = (name, v) => { n++; if (!v) { bad++; console.log('FAIL', name); } };
@@ -40,6 +41,7 @@ ok('key in the header only', sent[0].headers['x-goog-api-key'] === 'test-key' &&
 
 sent = []; answers = [[429, { error: { code: 429 } }], [404, { error: { code: 404 } }], good({ reply: 'Third.', actions: [] })];
 r = await ask(); ok('next model when one is used up', r.json.reply === 'Third.' && new Set(sent.map(s => s.url)).size === 3);
+sent = []; answers = [good({ reply: 'Quick.', actions: [] })]; r = await ask(); ok('goes straight to the one that worked', r.json.reply === 'Quick.' && sent.length === 1 && !/3\.5-flash-lite/.test(sent[0].url));
 answers = [[429, { error: { code: 429 } }]]; r = await ask(); ok('all used up', r.status === 429 && /limit/.test(r.json.error));
 sent = []; answers = [[400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.' } }]]; r = await ask(); ok('bad key, one call', r.status === 502 && /refused/.test(r.json.error) && sent.length === 1);
 sent = []; answers = [[400, { error: { code: 400, message: 'schema too complex' } }], good({ reply: 'Plain.', actions: [] })]; r = await ask();
