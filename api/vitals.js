@@ -2,7 +2,7 @@
 // (sent by the app with each message) and replies, optionally with changes the person
 // can apply with one tap. Nothing is changed on the server: the app applies actions.
 //
-//   GET  /api/vitals?ping=1    -> { ok } (true once a key and VITALS_PASSCODE are set; by: 'claude' or 'google')
+//   GET  /api/vitals?ping=1    -> { ok } (true once a key and VITALS_PASSCODE are set; by: 'claude' or 'google'), else { ok: false, needs: [names] }
 //   GET  /api/vitals?check=1   -> 200 { ok: true } if header x-vitals-pass is right, else 401
 //   POST /api/vitals           -> { reply, actions: [...] } (header x-vitals-pass)
 //
@@ -23,7 +23,7 @@ const MAX_TURNS = 14;
 const MAX_MSG = 1500;
 
 function passOk(given) {
-  const expected = process.env.VITALS_PASSCODE || '';
+  const expected = (process.env.VITALS_PASSCODE || '').trim();
   if (!expected || typeof given !== 'string' || !given) return false;
   const a = crypto.createHash('sha256').update(given).digest();
   const b = crypto.createHash('sha256').update(expected).digest();
@@ -214,7 +214,7 @@ module.exports = async (req, res) => {
   const by = process.env.ANTHROPIC_API_KEY ? 'claude' : process.env.GEMINI_API_KEY ? 'google' : null;
   const configured = !!(by && process.env.VITALS_PASSCODE);
 
-  if (req.method === 'GET' && req.query.ping) return res.status(200).json(configured ? { ok: true, by } : { ok: false });
+  if (req.method === 'GET' && req.query.ping) return res.status(200).json(configured ? { ok: true, by } : { ok: false, needs: [!by && 'GEMINI_API_KEY', !process.env.VITALS_PASSCODE && 'VITALS_PASSCODE'].filter(Boolean) });
   if (!configured) return res.status(503).json({ error: 'not configured' });
   if (req.method === 'GET' && req.query.check) return passOk(req.headers['x-vitals-pass']) ? res.status(200).json({ ok: true }) : res.status(401).json({ error: 'wrong passcode' });
   if (req.method !== 'POST') return res.status(405).json({ error: 'method not allowed' });

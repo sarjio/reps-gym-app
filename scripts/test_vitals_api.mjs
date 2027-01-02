@@ -22,6 +22,7 @@ const ask = () => call('POST', { body: { history: [{ role: 'user', text: 'a' }, 
 
 delete process.env.ANTHROPIC_API_KEY; delete process.env.GEMINI_API_KEY; process.env.VITALS_PASSCODE = 'pw';
 ok('off without a key', (await call('GET', { query: { ping: '1' } })).json.ok === false);
+ok('says what is missing', (await call('GET', { query: { ping: '1' } })).json.needs.join() === 'GEMINI_API_KEY');
 process.env.GEMINI_API_KEY = 'test-key';
 let r = await call('GET', { query: { ping: '1' } });
 ok('on, by google', r.json.ok === true && r.json.by === 'google');
