@@ -1308,6 +1308,16 @@
     .vbars small { display: block; font-size: 12px; color: var(--t2); margin-bottom: 4px; white-space: nowrap; }
     .vbars i { display: block; border-radius: 6px; background: var(--s3); }
     .vbars i.now { background: var(--ring-b); }
+    .tile.ready, .tile.fit { margin: 12px 0; } .ready .chips { margin-top: 12px; }
+    .ready-edit { min-height: 44px; margin: -12px 0; font-size: 14px; font-weight: 500; color: var(--t2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--t3); }
+    .ready-top { display: grid; grid-template-columns: 92px 1fr; gap: 16px; align-items: center; }
+    .ready-dial { position: relative; display: grid; place-items: center; } .ready-dial svg { width: 100%; transform: rotate(-90deg); } .ready-dial circle { fill: none; stroke-width: 9; stroke: var(--s3); } .ready-dial .fg { stroke: var(--ring-b); stroke-linecap: round; }
+    .ready-dial b { position: absolute; font-family: var(--display); font-size: 30px; font-weight: 700; letter-spacing: -.03em; } .ready-w { display: block; font-size: 19px; font-weight: 600; } .ready-top .meta { margin-top: 4px; }
+    .ready-dial b, .ready-w, .ready-l dt, .ready-l dd { color: var(--t1); }
+    .ready-l { margin: 14px 0 0; } .ready-l > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--line); }
+    .ready-l dt { min-width: 0; font-size: 16px; } .ready-l small { display: block; font-size: 14px; color: var(--t2); } .ready-l dd { margin: 0; text-align: right; font-weight: 600; }
+    .fit .meta b { color: var(--t1); font-weight: 600; } .fit svg { display: block; width: 100%; height: auto; margin-top: 12px; overflow: visible; touch-action: pan-y; cursor: crosshair; }
+    .fit-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 14px; font-size: 15px; color: var(--t2); } .fit-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; } .fit-key b { color: var(--t1); font-weight: 600; } .fit-key em { font-style: normal; margin-left: auto; }
     .share-pic { display: block; width: auto; max-width: 100%; max-height: 56vh; margin: 0 auto; border-radius: 18px; border: 1px solid var(--line); }
     /* ── Sky, daily tiles, strength goals, typed sets ── */
     .home { position: relative; }
@@ -3527,6 +3537,105 @@ function RecoveryTile({ sessions, library }) {
   );
 }
 
+// ── Readiness, and fitness against tiredness ──
+// Training load is an estimate: 3 points a set and 1.7 a minute of cardio, close to what the usual heart rate formula gives for an
+// ordinary workout, so measured heart rate can take its place later. Fitness is its average over about 42 days, tiredness over 7.
+const LOAD_SET = 3, LOAD_MIN = 1.7, FIT_DAYS = 42, TIRED_DAYS = 7, LEARN_DAYS = 14;
+function sessionLoad(s) {
+  return s.exercises.reduce((n, ex) => {
+    const timed = isTimed(ex.exercise), sets = ex.sets.filter(st => st.done || setHasData(st, timed));
+    return n + (isCardio(ex.exercise) ? sets.reduce((m, st) => m + (setSecs(st) || 0), 0) / 60 * LOAD_MIN : sets.length * LOAD_SET);
+  }, 0);
+}
+// One point a day from the first workout to today: { date, load, fit, tired }. Early days count only the days there are, so nobody starts "tired".
+function loadDays(sessions) {
+  const today = todayISO(), by = {};
+  sessions.forEach(s => { if (s.date <= today) by[s.date] = (by[s.date] || 0) + sessionLoad(s); });
+  const first = Object.keys(by).filter(d => by[d] > 0).sort()[0]; if (!first) return [];
+  const a = 1 / FIT_DAYS, b = 1 / TIRED_DAYS, out = [];
+  let f = 0, t = 0;
+  for (let d = new Date(first + 'T12:00:00'), k = 1; localISO(d) <= today; d = addDays(d, 1), k++) {
+    const date = localISO(d), load = by[date] || 0;
+    f += a * (load - f); t += b * (load - t);
+    out.push({ date, load, fit: f / (1 - (1 - a) ** k), tired: t / (1 - (1 - b) ** k) });
+  }
+  return out;
+}
+const between = (x, pts) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return pts[pts.length - 1][1]; };
+// Out of 100. Sleep weighs 25 and recent training 15, the same shares they would have beside HRV and resting heart rate from a watch.
+// No sleep logged, no score. Training counts up to yesterday, so today's workout doesn't move this morning's number.
+function readiness(sleepDays, sessions) {
+  const today = todayISO(), h = sleepDays[today], days = loadDays(sessions), y = days[days.length - 2];
+  const ratio = days.length > LEARN_DAYS && y && y.fit > 0 ? y.tired / y.fit : null;
+  const from = localISO(addDays(new Date(), -60)), past = Object.keys(sleepDays).filter(d => d >= from && d < today && sleepDays[d] > 0).map(d => sleepDays[d]);
+  let normal = null;
+  if (past.length >= LEARN_DAYS) { const m = past.reduce((a, b) => a + b, 0) / past.length, sd = Math.sqrt(past.reduce((a, b) => a + (b - m) ** 2, 0) / past.length); normal = [m - 1.3 * sd, m + 1.3 * sd].map(v => Math.round(v * 2) / 2); }
+  const base = { h: h || null, ratio, normal, nights: past.length };
+  if (!h) return { ...base, score: null };
+  const sleep = Math.max(0, Math.min(100, (h - 4) / (SLEEP_GOAL - 4) * 100));
+  const load = ratio === null ? null : between(ratio, [[.8, 100], [1, 85], [1.3, 60], [1.6, 35], [2, 10]]);
+  return { ...base, score: Math.round(load === null ? sleep : (sleep * 25 + load * 15) / 40) };
+}
+const loadWord = r => r < .8 ? 'Lighter than usual' : r <= 1.2 ? 'About usual' : r <= 1.5 ? 'More than usual' : 'Much more than usual';
+function ReadinessTile({ sessions }) {
+  useNow(60000);
+  const today = todayISO();
+  const [z, setZ] = useState(() => ({ days: {}, ...readJSON(SLEEP_KEY, {}) })), [edit, setEdit] = useState(false);
+  const r = useMemo(() => readiness(z.days, sessions), [z, sessions, today]);
+  const pick = v => { haptic(); const now = { days: {}, ...readJSON(SLEEP_KEY, {}) }, n = { ...now, days: keepDays({ ...now.days, [today]: v }) }; if (writeJSON(SLEEP_KEY, n)) { setZ(n); setEdit(false); } };
+  const [word, tip] = r.score === null ? [] : r.score >= 75 ? ['Ready to push', 'A good day for more weight or one more rep.'] : r.score >= 50 ? ['Train as planned', 'Stick to the plan and see how the first sets feel.'] : ['Take it easier', 'If it feels heavy, stay at last time’s weights or do a set less.'];
+  const C = 2 * Math.PI * 42;
+  return (
+    <div className="tile ready">
+      <div className="sec-top"><h2 className="sec-h">Readiness</h2>{r.score !== null && !edit && <button className="ready-edit" onClick={() => { haptic(); setEdit(true); }}>Change sleep</button>}</div>
+      {r.score === null || edit ? <>
+        <p className="meta" id="ready-q">How long did you sleep last night?</p>
+        <div className="chips wrap" role="group" aria-labelledby="ready-q">{SLEEP_HOURS.map(v => <button key={v} aria-pressed={r.h === v} className={`chip${r.h === v ? ' on' : ''}`} onClick={() => pick(v)}>{v} h</button>)}</div>
+      </> : <>
+        <div className="ready-top">
+          <div className="ready-dial" role="img" aria-label={`Readiness ${r.score} out of 100`}>
+            <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" className="bg"/>{r.score > 0 && <circle cx="50" cy="50" r="42" className="fg" strokeDasharray={`${C * r.score / 100} ${C}`}/>}</svg><b className="num">{r.score}</b>
+          </div>
+          <div><b className="ready-w">{word}</b><p className="meta">{tip}</p></div>
+        </div>
+        <dl className="ready-l">
+          <div><dt>Sleep<small>{r.normal ? r.normal[0] === r.normal[1] ? `Your normal is about ${fmtNum(r.normal[0])} h` : `Your normal is ${fmtNum(r.normal[0])} to ${fmtNum(r.normal[1])} h` : `Learning your normal: ${r.nights} of ${LEARN_DAYS} nights`}</small></dt><dd className="num">{fmtNum(r.h)} h</dd></div>
+          <div><dt>Last 7 days of training<small>{r.ratio === null ? `Counts once you’ve logged for ${LEARN_DAYS} days` : 'Against your last 6 weeks'}</small></dt><dd>{r.ratio === null ? 'Learning' : loadWord(r.ratio)}</dd></div>
+        </dl>
+      </>}
+      <p className="faint dash-note">A rough guide from your sleep and training. Not medical advice.</p>
+    </div>
+  );
+}
+const FIT_C = '#1FA9CC', TIRED_C = '#E8690F';
+function FitnessTile({ sessions }) {
+  const today = todayISO(), all = useMemo(() => loadDays(sessions), [sessions, today]), [sel, setSel] = useState(null);
+  if (!all.length) return null;
+  const head = side => <div className="sec-top"><h2 className="sec-h">Fitness and tiredness</h2>{side}</div>;
+  if (all.length <= LEARN_DAYS) return <div className="tile fit">{head(<span className="sec-side num">{all.length} of {LEARN_DAYS + 1} days</span>)}<p className="meta">Learning what’s normal for you. The chart starts {LEARN_DAYS + 1} days after your first workout.</p></div>;
+  const pts = all.slice(LEARN_DAYS).slice(-56), n = pts.length, last = pts[n - 1], top = Math.max(1, ...pts.flatMap(p => [p.fit, p.tired])) * 1.08;
+  const W = 320, H = 150, x = i => n === 1 ? W - 6 : 2 + i / (n - 1) * (W - 8), y = v => H - 2 - v / top * (H - 10), line = k => pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join('');
+  const ratio = last.fit > 0 ? last.tired / last.fit : 0, i = sel === null ? n - 1 : Math.min(sel, n - 1), at = pts[i];
+  const say = ratio < .8 ? ['You’re fresh.', 'You’ve done less than usual lately, so it’s a good time to push.'] : ratio <= 1.2 ? ['Steady.', 'Your training is about what you’re used to.'] : ratio <= 1.5 ? ['Building up.', 'You’re doing more than you’re used to. Sleep well and keep an easy day in the week.'] : ['A big jump.', 'You’ve done much more than usual this week. An easier day or two would help.'];
+  const move = e => { const b = e.currentTarget.getBoundingClientRect(); setSel(Math.max(0, Math.min(n - 1, Math.round(((e.clientX - b.left) / b.width * W - 2) / (W - 8) * (n - 1))))); };
+  const key = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); setSel(Math.max(0, Math.min(n - 1, i + d))); } };
+  return (
+    <div className="tile fit">
+      {head(null)}
+      <p className="meta"><b>{say[0]}</b> {say[1]}</p>
+      <div className="fit-key"><span><i style={{ background: FIT_C }}/>Fitness <b className="num">{Math.round(at.fit)}</b></span><span><i style={{ background: TIRED_C }}/>Tiredness <b className="num">{Math.round(at.tired)}</b></span><em className="num">{at.date === today ? 'Today' : fmtAxisDate(at.date)}</em></div>
+      <svg viewBox={`0 0 ${W} ${H}`} tabIndex="0" role="slider" aria-label="Fitness and tiredness by day" aria-valuemin={0} aria-valuemax={n - 1} aria-valuenow={i} aria-valuetext={`${fmtAxisDate(at.date)}: fitness ${Math.round(at.fit)}, tiredness ${Math.round(at.tired)}`}
+        onPointerDown={move} onPointerMove={move} onPointerLeave={() => setSel(null)} onBlur={() => setSel(null)} onKeyDown={key}>
+        {[.33, .66, 1].map(g => <line key={g} x1="0" x2={W} y1={y(top / 1.08 * g)} y2={y(top / 1.08 * g)} stroke={C_LINE}/>)}<line x1="0" x2={W} y1={H - 2} y2={H - 2} stroke="#3A3C43"/>
+        {sel !== null && <line x1={x(i)} x2={x(i)} y1="0" y2={H - 2} stroke={C_MARK}/>}
+        {[['tired', TIRED_C], ['fit', FIT_C]].map(([k, c]) => <g key={k}><path d={line(k)} fill="none" stroke={c} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"/><circle cx={x(i)} cy={y(at[k])} r="4.5" fill={c} stroke="var(--s1)" strokeWidth="2"/></g>)}
+      </svg>
+      <div className="cal-foot"><span>{n > 1 ? fmtAxisDate(pts[0].date) : ''}</span><span>Today</span></div>
+      <p className="faint dash-note">Fitness is your average training over 6 weeks, tiredness over the last 7 days. Estimated from your sets and cardio minutes.</p>
+    </div>
+  );
+}
+
 function VolumeTile({ sessions }) {
   const ws = getWeekStart(new Date());
   const weeks = Array.from({ length: VOL_WEEKS }, (_, i) => {
@@ -4305,6 +4414,7 @@ function HomeView({ library, sessions, bodyEntries, plan, prog, progHistory, pau
       {warmFor && !gap && (
         <WarmUpButton names={warmFor.names} label={`Warm up for ${warmFor.day}`} onOpen={() => { setWarmOpen(true); window.scrollTo(0, 0); }}/>
       )}
+      {!gap && (active || sessions.length > 0) && <ReadinessTile sessions={sessions}/>}
       {!gap && <div className="pair"><WaterTile/><HabitsTile/></div>}
       {switching && (
         <Sheet onClose={() => setSwitching(false)} label="Pick today’s session">
@@ -7009,6 +7119,7 @@ function ProgressView({ sessions, library, lastMonth, onOpenReport }) {
         </div>
       )}
 
+      <FitnessTile sessions={sessions}/>
       <MuscleMap sessions={sessions} library={library}/>
       <div className="prog-dash"><CalendarTile sessions={sessions}/><VolumeTile sessions={sessions}/></div>
       {anyRun && <RunGoalCard sessions={sessions}/>}

@@ -116,6 +116,10 @@ A session whose name ends in **(optional)**, like `Run Day (optional)`, can be d
 
 At the start of a week, Home shows how last week went. It lists the lifts that are ready for more weight (every planned rep done, two sessions in a row) and the ones to stay on, what got stronger, any lift with no gain in three workouts, and up to three things to do this week. **Use these weights this week** writes the heavier weights into your plan from this week on. Logged workouts never change. It works offline, without Claude. Once Vitals has its passcode, you can also ask it about your week from there.
 
+### Readiness and fitness
+
+Tap how long you slept on Home and **Readiness** gives a score out of 100: 25 parts sleep (against 8 hours) and 15 parts how hard the last 7 days of training were against the last 6 weeks. Those are the shares they'd have beside HRV and resting heart rate from a watch, which Reps doesn't read yet. With no sleep logged there's no score. Training counts after 14 days of logs, and your normal sleep range after 14 nights. Progress shows the same two averages as **Fitness and tiredness**. Training load is an estimate: 3 points a set and 1.7 a minute of cardio. It's worked out on your phone, isn't sent anywhere, and isn't medical advice.
+
 ### During a workout
 
 - When you hit every rep at the same weight two sessions in a row, the next session starts a step heavier (2.5 kg, or 2 kg for dumbbells) and says why. Miss a rep and the weight holds.
