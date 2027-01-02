@@ -993,6 +993,7 @@
     .vt-msg.me .vt-bubble { background: var(--now); color: #000; border-bottom-right-radius: 6px; }
     .vt-msg.them .vt-bubble { background: var(--s2); color: var(--t1); border-bottom-left-radius: 6px; }
     .vt-note { font-size: 12.5px; color: var(--t3); margin-top: 4px; }
+    .vt-note.vt-google { font-size: 13px; line-height: 1.4; color: var(--t2); margin: 8px 0 0; flex-shrink: 0; }
     .vt-action { margin-top: 6px; }
     .vt-action .btn { width: auto; height: 40px; padding: 0 16px; font-size: 14.5px; }
     .vt-done { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--now-t); }
@@ -7793,6 +7794,7 @@ function VitalsSheet({ ask = '', person, hasSession, buildContext, onApply, onOp
   const [text, setText]     = useState('');
   const [busy, setBusy]     = useState(false);
   const [server, setServer] = useState(null);          // null: checking; true: /api/vitals is set up
+  const [google, setGoogle] = useState(false);         // the full chat runs on Google's free plan
   const [pass, setPass]     = useState(() => localStorage.getItem(VITALS_PASS_KEY) || '');
   const [askPass, setAskPass] = useState(false);
   const [passIn, setPassIn] = useState('');
@@ -7800,7 +7802,7 @@ function VitalsSheet({ ask = '', person, hasSession, buildContext, onApply, onOp
   const endRef = useRef(null), inRef = useRef(null);
   const live = server && !!pass;
 
-  useEffect(() => { fetch('/api/vitals?ping=1', { cache: 'no-store' }).then(r => r.ok ? r.json() : { ok: false }).then(j => setServer(!!j.ok)).catch(() => setServer(false)); }, []);
+  useEffect(() => { fetch('/api/vitals?ping=1', { cache: 'no-store' }).then(r => r.ok ? r.json() : { ok: false }).then(j => { setGoogle(j.by === 'google'); setServer(!!j.ok); }).catch(() => setServer(false)); }, []);
   useEffect(() => { writeJSON(VITALS_CHAT_KEY, msgs.slice(-60)); endRef.current?.scrollIntoView({ block: 'end' }); }, [msgs, busy]);
 
   const asked = useRef(false);   // a question handed over by another screen goes once it's known which Vitals answers
@@ -7861,6 +7863,7 @@ function VitalsSheet({ ask = '', person, hasSession, buildContext, onApply, onOp
         <div className="vt-pass">
           <div className="vt-pass-t">Enter the Vitals passcode</div>
           <p>Ask the person who set up this app. You only need it once on this phone.</p>
+          {google && <p>Your messages and workouts go to Google’s Gemini. Google may read them and use them to improve its products. Your name and bodyweight are left out.</p>}
           <div className="vt-pass-row">
             <input type="password" value={passIn} onChange={e => setPassIn(e.target.value)} onKeyDown={e => e.key === 'Enter' && checkPass()} aria-label="Vitals passcode" autoComplete="off"/>
             <button className="btn btn-primary now btn-sm" onClick={checkPass}>OK</button>
@@ -7893,6 +7896,7 @@ function VitalsSheet({ ask = '', person, hasSession, buildContext, onApply, onOp
         <div ref={endRef}/>
       </div>
       {hasSession && <button className="link-btn vt-open" onClick={onOpenWorkout}>Open today’s workout</button>}
+      {live && google && <p className="vt-note vt-google">Answers by Google’s Gemini. Google may read this chat, so keep private things out.</p>}
       <div className="vt-input">
         <textarea ref={inRef} rows={1} value={text} placeholder="Message Vitals" aria-label="Message Vitals" maxLength={1500}
           onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text); } }}/>

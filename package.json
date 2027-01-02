@@ -8,7 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node scripts/test_inbox_api.mjs",
+    "test": "node scripts/test_inbox_api.mjs && node scripts/test_vitals_api.mjs",
     "check:ipod": "sh scripts/check_gym_lua.sh",
     "check:plan": "python3 scripts/validate_plan_csv.py examples/starter-programme.csv",
     "ipod:sync": "node scripts/ipod_sync.mjs",

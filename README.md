@@ -93,6 +93,7 @@ That's it. Backups are private, and the server keeps a copy for each day so you 
 | `BLOB_READ_WRITE_TOKEN` | Vercel project | Only for online backup | Added for you when you connect a Blob store |
 | `BACKUP_KEY` | Vercel project | Only for online backup | A passphrase you make up |
 | `ANTHROPIC_API_KEY` | Vercel project | Only for the Claude coach and Vitals | Claude Console > API keys |
+| `GEMINI_API_KEY` | Vercel project | Only for Vitals on Google's free plan | Google AI Studio > API keys |
 | `VITALS_PASSCODE` | Vercel project | Only for the full Vitals chat | A passcode you make up and give to the people you let use it |
 | `REPS_URL` | `.env` on your computer | Only for the iPod sync | Your app's address, e.g. `https://reps-gym-app-yourname.vercel.app` |
 | `REPS_BACKUP_KEY` | `.env` on your computer | Only for the iPod sync | The same passphrase as `BACKUP_KEY` |
@@ -131,7 +132,7 @@ In a workout, tap **Ask the coach**, say how much energy you have left (Empty to
 - **Built in:** works with no setup. It finishes today's plan first, skips heavy barbell lifts when you're low, and otherwise picks muscles you haven't trained for a while.
 - **With Claude:** turn on online backup first (above), then in Vercel add `ANTHROPIC_API_KEY` (from the [Claude Console](https://platform.claude.com)) under **Settings > Environment Variables** and redeploy. The coach then sends a short summary of today and your last two weeks (exercise names, sets and weights, never photos or bodyweight) to Claude, which uses `claude-opus-5-5`. It uses your backup passphrase, so only you can run it. Each suggestion costs a fraction of a penny on your Claude account.
 
-## Vitals: chat with your coach (optional Claude upgrade)
+## Vitals: chat with your coach (optional AI upgrade, with a free choice)
 
 Tap **Ask Vitals** on Home, or **Chat with Vitals** in a workout. Ask anything about your training: what to do today, what to do with 30 minutes, how a lift is going, what to swap when something is sore, or for a whole new plan. Vitals sees your plan, your recent workouts, best lifts, bodyweight trend, runs and which muscles you've trained this week, and answers with your real numbers.
 
@@ -150,6 +151,7 @@ Setting it up:
 - **Without anything set up**, Vitals gives built-in tips: today's session, a shorter version for when you're short of time, your best lifts, and rest advice if something hurts.
 - **For the full chat**, add two settings in Vercel under **Settings > Environment Variables**, then redeploy: `ANTHROPIC_API_KEY` from the [Claude Console](https://platform.claude.com), and `VITALS_PASSCODE`, a passcode you make up. The first time someone opens Vitals on a phone, they tap **Passcode** and type it. Anyone without it gets the built-in tips, so strangers who find your link can't run up your bill.
 - Each message sends a summary of that person's training (exercise names, sets, weights, bodyweight trend; never photos) and the last few messages to Claude (`claude-opus-5-5`). It costs roughly 2 to 5 US cents a message on your Claude account.
+- **For free, with Google Gemini:** get a key from [Google AI Studio](https://aistudio.google.com/apikey), then add `GEMINI_API_KEY` (not `ANTHROPIC_API_KEY`) and `VITALS_PASSCODE` in Vercel and redeploy. Use a Google project without billing so it can't cost anything. On the free plan Google limits how many messages you can send, people at Google may read them, and Google may use them to improve its products. So Reps leaves out your name, bodyweight and weight goal, but your workouts and what you type are sent. When the limit is used up, Vitals gives its built-in tips. If both keys are set, Claude answers.
 - Vitals is not a doctor. If you mention pain or injury it tells you to stop and get it checked.
 
 ## Export my workouts
@@ -294,7 +296,7 @@ python3 scripts/validate_plan_csv.py examples/starter-programme.csv
 - Workouts, plans, bodyweight and settings are saved in your browser's storage. Progress photos are saved in the browser's database. None of it leaves your phone unless you switch on the online backup.
 - The online backup goes to a private store on your own Vercel account. Nobody else, including Sam, can see it.
 - Progress photos are never sent to the online backup. They're only in the downloaded backup file.
-- Vitals (if you set it up) sends a summary of your training and the chat to Claude when you send a message. Nothing is sent when you just open the app.
+- Vitals (if you set it up) sends a summary of your training and the chat to Claude, or to Google if you chose Gemini, when you send a message. Nothing is sent when you just open the app.
 - With several people on one phone, everyone's data is on that phone. Anyone who can unlock the phone can switch person, so only share a phone with people you'd share your log with.
 - No analytics, no ads, no tracking.
 

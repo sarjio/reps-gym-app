@@ -1,0 +1,47 @@
+// Test for the Gemini side of api/vitals.js, against a stand-in for Google. Nothing leaves this machine.
+//   node scripts/test_vitals_api.mjs
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+console.error = () => {};
+const handler = createRequire(import.meta.url)(path.join(ROOT, 'api/vitals.js'));
+let n = 0, bad = 0;
+const ok = (name, v) => { n++; if (!v) { bad++; console.log('FAIL', name); } };
+async function call(method, { pass = 'pw', body, query = {} } = {}) {
+  let status = 200, json = null;
+  const res = { setHeader() {}, status(c) { status = c; return this; }, json(j) { json = j; return this; } };
+  await handler({ method, headers: { 'x-vitals-pass': pass }, body, query }, res);
+  return { status, json };
+}
+let sent = [], answers = [];
+globalThis.fetch = async (url, o) => { sent.push({ url: String(url), headers: o.headers, body: JSON.parse(o.body) }); const [status, j] = answers.length > 1 ? answers.shift() : answers[0]; return new Response(JSON.stringify(j), { status }); };
+const good = (out, more = {}) => [200, { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'hmm', thought: true }, { text: JSON.stringify(out) }] }, ...more }] }];
+const context = { name: 'Zed', bodyweight: { latestKg: 81.3 }, goal: { targetKg: 77.7 }, history: { bodyweightKgByMonth: { '2026-12': 81.3 }, totalWorkouts: 5 }, library: ['Face Pull'], recent: [] };
+const ask = () => call('POST', { body: { history: [{ role: 'user', text: 'a' }, { role: 'assistant', text: 'b' }, { role: 'user', text: 'What next?' }], context } });
+
+delete process.env.ANTHROPIC_API_KEY; delete process.env.GEMINI_API_KEY; process.env.VITALS_PASSCODE = 'pw';
+ok('off without a key', (await call('GET', { query: { ping: '1' } })).json.ok === false);
+process.env.GEMINI_API_KEY = 'test-key';
+let r = await call('GET', { query: { ping: '1' } });
+ok('on, by google', r.json.ok === true && r.json.by === 'google');
+ok('wrong passcode', (await call('GET', { pass: 'no', query: { check: '1' } })).status === 401);
+ok('no passcode, no call', (await call('POST', { pass: '', body: {} })).status === 401 && sent.length === 0);
+
+answers = [good({ reply: 'Do face pulls.', actions: [{ kind: 'add_exercise', label: 'Add', exercise: 'face pull', sets: 3, reps: 15, weightKg: null }, { kind: 'add_exercise', label: 'x', exercise: 'Made Up', sets: 3, reps: 1 }] })];
+r = await ask();
+ok('reply without thoughts', r.status === 200 && r.json.reply === 'Do face pulls.');
+ok('only known exercises', r.json.actions.length === 1 && r.json.actions[0].exercise === 'Face Pull');
+const all = JSON.stringify(sent[0].body);
+ok('no name or bodyweight sent', !/Zed|81\.3|77\.7/.test(all) && /totalWorkouts/.test(all));
+ok('roles', sent[0].body.contents.map(c => c.role).join() === 'user,model,user');
+ok('key in the header only', sent[0].headers['x-goog-api-key'] === 'test-key' && !sent[0].url.includes('test-key') && !all.includes('test-key'));
+
+sent = []; answers = [[429, { error: { code: 429 } }], [404, { error: { code: 404 } }], good({ reply: 'Third.', actions: [] })];
+r = await ask(); ok('next model when one is used up', r.json.reply === 'Third.' && new Set(sent.map(s => s.url)).size === 3);
+answers = [[429, { error: { code: 429 } }]]; r = await ask(); ok('all used up', r.status === 429 && /limit/.test(r.json.error));
+sent = []; answers = [[400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.' } }]]; r = await ask(); ok('bad key, one call', r.status === 502 && /refused/.test(r.json.error) && sent.length === 1);
+answers = [[200, { promptFeedback: { blockReason: 'SAFETY' } }]]; r = await ask(); ok('blocked question', r.status === 200 && /can’t help/.test(r.json.reply));
+answers = [[200, { candidates: [{ finishReason: 'MAX_TOKENS' }] }]]; r = await ask(); ok('too long', /too long/.test(r.json.reply));
+process.env.ANTHROPIC_API_KEY = 'x'; ok('claude first with both', (await call('GET', { query: { ping: '1' } })).json.by === 'claude');
+console.log(`vitals api: ${n} checks, ${bad} failed`); process.exit(bad ? 1 : 0);

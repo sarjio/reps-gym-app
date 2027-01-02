@@ -2,14 +2,15 @@
 // (sent by the app with each message) and replies, optionally with changes the person
 // can apply with one tap. Nothing is changed on the server: the app applies actions.
 //
-//   GET  /api/vitals?ping=1    -> { ok } (true once ANTHROPIC_API_KEY and VITALS_PASSCODE are set)
+//   GET  /api/vitals?ping=1    -> { ok } (true once a key and VITALS_PASSCODE are set; by: 'claude' or 'google')
 //   GET  /api/vitals?check=1   -> 200 { ok: true } if header x-vitals-pass is right, else 401
 //   POST /api/vitals           -> { reply, actions: [...] } (header x-vitals-pass)
 //
 // Environment variables on the Vercel project:
-//   ANTHROPIC_API_KEY  from the Claude Console (platform.claude.com)
+//   ANTHROPIC_API_KEY  from the Claude Console (platform.claude.com), or
+//   GEMINI_API_KEY     from Google AI Studio, which has a free plan. With both, Claude answers.
 //   VITALS_PASSCODE    a passcode you share with the people you let use Vitals, so
-//                      strangers with the link can't run up your Claude bill
+//                      strangers with the link can't use up your key
 //
 // Without them the app answers with its own built-in tips instead.
 
@@ -163,11 +164,57 @@ function cleanActions(actions, ctx) {
   return out;
 }
 
+// ── Google Gemini ──
+// On Google's free plan people may read what is sent, and Google asks for no personal details in it.
+// So the name, bodyweight and weight goal stay out. A model that is busy, used up for the day or
+// retired gives way to the next one.
+const GEMINI_MODELS = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+const GEMINI_NOTE = '\n\nTheir name, bodyweight and weight goal are left out of the context on purpose. If they ask about those, say this version of Vitals isn\'t given them, and that Body in Reps has them.';
+function withoutPersonal(ctx) {
+  const { name, bodyweight, goal, ...rest } = ctx;
+  if (rest.history && typeof rest.history === 'object') { const { bodyweightKgByMonth, ...h } = rest.history; rest.history = h; }
+  return rest;
+}
+const fail = (status, message) => Object.assign(new Error(message), { status });
+// -> { text } or { stop: 'refusal' | 'max_tokens' }. Throws an error with the status to send back.
+async function askGemini(messages) {
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM + GEMINI_NOTE }] },
+    contents: messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+    generationConfig: { maxOutputTokens: 8000, thinkingConfig: { thinkingLevel: 'LOW' }, responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema: SCHEMA } } },
+    store: false,
+  });
+  let busy = false, last = 0;
+  for (const model of GEMINI_MODELS) {
+    let r, j;
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY.trim() }, body, signal: AbortSignal.timeout(25000) });
+      j = await r.json();
+    } catch { last = last || 504; continue; }
+    if (!r.ok) {
+      const why = JSON.stringify(j.error || {});
+      if (r.status === 401 || /API_KEY_INVALID|API key not valid|API key expired/i.test(why)) throw fail(502, 'Gemini API key was refused');
+      console.error('gemini', model, r.status, why.slice(0, 300));
+      if (r.status === 429) busy = true;
+      last = r.status; continue;
+    }
+    if (j.promptFeedback && j.promptFeedback.blockReason) return { stop: 'refusal' };
+    const c = (j.candidates || [])[0] || {};
+    if (c.finishReason === 'MAX_TOKENS') return { stop: 'max_tokens' };
+    if (['SAFETY', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'].includes(c.finishReason)) return { stop: 'refusal' };
+    const text = ((c.content && c.content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
+    try { JSON.parse(text); return { text }; } catch { last = 502; }
+  }
+  throw busy ? fail(429, 'the free Gemini limit is used up for now') : fail(502, `Gemini API error ${last}`);
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const configured = !!(process.env.ANTHROPIC_API_KEY && process.env.VITALS_PASSCODE);
+  const by = process.env.ANTHROPIC_API_KEY ? 'claude' : process.env.GEMINI_API_KEY ? 'google' : null;
+  const configured = !!(by && process.env.VITALS_PASSCODE);
 
-  if (req.method === 'GET' && req.query.ping) return res.status(200).json({ ok: configured });
+  if (req.method === 'GET' && req.query.ping) return res.status(200).json(configured ? { ok: true, by } : { ok: false });
   if (!configured) return res.status(503).json({ error: 'not configured' });
   if (req.method === 'GET' && req.query.check) return passOk(req.headers['x-vitals-pass']) ? res.status(200).json({ ok: true }) : res.status(401).json({ error: 'wrong passcode' });
   if (req.method !== 'POST') return res.status(405).json({ error: 'method not allowed' });
@@ -181,7 +228,18 @@ module.exports = async (req, res) => {
   if (!messages.length || messages[messages.length - 1].role !== 'user') return res.status(400).json({ error: 'no message' });
   const ctx = input.context && typeof input.context === 'object' ? input.context : {};
   // The training summary rides along with the newest message, so the coach always sees today's numbers.
-  messages[messages.length - 1].content = `context: ${JSON.stringify(ctx)}\n\nmessage: ${messages[messages.length - 1].content}`;
+  messages[messages.length - 1].content = `context: ${JSON.stringify(by === 'google' ? withoutPersonal(ctx) : ctx)}\n\nmessage: ${messages[messages.length - 1].content}`;
+
+  const REFUSED = { reply: 'I can’t help with that one. Ask me about your training instead.', actions: [] };
+  const TOO_LONG = { reply: 'That answer got too long for me. Could you ask for a smaller piece of it?', actions: [] };
+  const send = text => { const out = JSON.parse(text); return res.status(200).json({ reply: String(out.reply || '').slice(0, 4000), actions: cleanActions(out.actions, ctx) }); };
+
+  if (by === 'google') {
+    try {
+      const out = await askGemini(messages);
+      return out.stop ? res.status(200).json(out.stop === 'refusal' ? REFUSED : TOO_LONG) : send(out.text);
+    } catch (e) { return res.status(e.status || 500).json({ error: String(e && e.message || e) }); }
+  }
 
   try {
     const client = new Anthropic();
@@ -195,11 +253,10 @@ module.exports = async (req, res) => {
       messages,
     });
 
-    if (response.stop_reason === 'refusal') return res.status(200).json({ reply: 'I can’t help with that one. Ask me about your training instead.', actions: [] });
-    if (response.stop_reason === 'max_tokens') return res.status(200).json({ reply: 'That answer got too long for me. Could you ask for a smaller piece of it?', actions: [] });
+    if (response.stop_reason === 'refusal') return res.status(200).json(REFUSED);
+    if (response.stop_reason === 'max_tokens') return res.status(200).json(TOO_LONG);
     const text = response.content.filter(b => b.type === 'text').map(b => b.text).join('');
-    const out = JSON.parse(text);
-    return res.status(200).json({ reply: String(out.reply || '').slice(0, 4000), actions: cleanActions(out.actions, ctx) });
+    return send(text);
   } catch (e) {
     if (e instanceof Anthropic.AuthenticationError) return res.status(502).json({ error: 'Claude API key was refused' });
     if (e instanceof Anthropic.RateLimitError) return res.status(429).json({ error: 'Vitals is busy, try again in a minute' });
