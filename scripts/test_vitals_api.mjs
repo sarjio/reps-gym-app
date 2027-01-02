@@ -42,6 +42,10 @@ sent = []; answers = [[429, { error: { code: 429 } }], [404, { error: { code: 40
 r = await ask(); ok('next model when one is used up', r.json.reply === 'Third.' && new Set(sent.map(s => s.url)).size === 3);
 answers = [[429, { error: { code: 429 } }]]; r = await ask(); ok('all used up', r.status === 429 && /limit/.test(r.json.error));
 sent = []; answers = [[400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.' } }]]; r = await ask(); ok('bad key, one call', r.status === 502 && /refused/.test(r.json.error) && sent.length === 1);
+sent = []; answers = [[400, { error: { code: 400, message: 'schema too complex' } }], good({ reply: 'Plain.', actions: [] })]; r = await ask();
+ok('plainer request when turned down', r.json.reply === 'Plain.' && sent.length === 2 && sent[0].url === sent[1].url && !sent[1].body.generationConfig.responseFormat);
+ok('still no personal details', !/Zed|81\.3|77\.7/.test(JSON.stringify(sent[1].body)));
+answers = [[403, { error: { code: 403, message: 'Not enabled in project 123456789 see https://x.y/z' } }]]; r = await ask(); ok('says why, no project number', r.status === 502 && /403 Not enabled/.test(r.json.error) && !/123456789|https/.test(r.json.error));
 answers = [[200, { promptFeedback: { blockReason: 'SAFETY' } }]]; r = await ask(); ok('blocked question', r.status === 200 && /can’t help/.test(r.json.reply));
 answers = [[200, { candidates: [{ finishReason: 'MAX_TOKENS' }] }]]; r = await ask(); ok('too long', /too long/.test(r.json.reply));
 process.env.ANTHROPIC_API_KEY = 'x'; ok('claude first with both', (await call('GET', { query: { ping: '1' } })).json.by === 'claude');

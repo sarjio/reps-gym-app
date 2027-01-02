@@ -178,35 +178,42 @@ function withoutPersonal(ctx) {
 const fail = (status, message) => Object.assign(new Error(message), { status });
 // -> { text } or { stop: 'refusal' | 'max_tokens' }. Throws an error with the status to send back.
 async function askGemini(messages) {
-  const body = JSON.stringify({
-    systemInstruction: { parts: [{ text: SYSTEM + GEMINI_NOTE }] },
-    contents: messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
-    generationConfig: { maxOutputTokens: 8000, thinkingConfig: { thinkingLevel: 'LOW' }, responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema: SCHEMA } } },
-    store: false,
-  });
-  let busy = false, last = 0;
+  const contents = messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
+  const full = { maxOutputTokens: 8000, thinkingConfig: { thinkingLevel: 'LOW' }, responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema: SCHEMA } } };
+  // If a model turns the full request down, it gets a plainer one, with the answer's shape in words.
+  const plain = { maxOutputTokens: 8000, responseMimeType: 'application/json' };
+  const shape = `\n\nAnswer with one JSON object only, matching this JSON schema:\n${JSON.stringify(SCHEMA)}`;
+  const ask = async (model, simple) => {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY.trim() }, signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM + GEMINI_NOTE + (simple ? shape : '') }] }, contents, generationConfig: simple ? plain : full, store: false }) });
+    return { r, j: await r.json() };
+  };
+  let busy = false, last = '';
   for (const model of GEMINI_MODELS) {
     let r, j;
     try {
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY.trim() }, body, signal: AbortSignal.timeout(25000) });
-      j = await r.json();
-    } catch { last = last || 504; continue; }
+      ({ r, j } = await ask(model, false));
+      if (r.status === 400 && !/API.key/i.test(JSON.stringify(j))) { console.error('gemini', model, 400, JSON.stringify(j).slice(0, 300)); ({ r, j } = await ask(model, true)); }
+    } catch (e) { last = last || (e && e.name === 'TimeoutError' ? 'Google took too long' : 'Google can\'t be reached'); continue; }
     if (!r.ok) {
       const why = JSON.stringify(j.error || {});
       if (r.status === 401 || /API_KEY_INVALID|API key not valid|API key expired/i.test(why)) throw fail(502, 'Gemini API key was refused');
       console.error('gemini', model, r.status, why.slice(0, 300));
       if (r.status === 429) busy = true;
-      last = r.status; continue;
+      // Google's own words, without project numbers or links, so a problem can be put right.
+      else last = `${r.status} ${String((j.error && j.error.message) || '').replace(/https?:\S+/g, '').replace(/\d{6,}/g, '…').slice(0, 160)}`.trim();
+      continue;
     }
     if (j.promptFeedback && j.promptFeedback.blockReason) return { stop: 'refusal' };
     const c = (j.candidates || [])[0] || {};
     if (c.finishReason === 'MAX_TOKENS') return { stop: 'max_tokens' };
     if (['SAFETY', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'].includes(c.finishReason)) return { stop: 'refusal' };
     const text = ((c.content && c.content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
-    try { JSON.parse(text); return { text }; } catch { last = 502; }
+    try { const o = JSON.parse(text); if (o && typeof o.reply === 'string') return { text }; } catch {}
+    last = last || 'the answer came back unreadable';
   }
-  throw busy ? fail(429, 'the free Gemini limit is used up for now') : fail(502, `Gemini API error ${last}`);
+  throw busy ? fail(429, 'the free Gemini limit is used up for now') : fail(502, `Gemini: ${last}`);
 }
 
 module.exports = async (req, res) => {
